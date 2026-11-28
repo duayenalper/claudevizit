@@ -1,4 +1,4 @@
-name: Kartvizit Pages
+name: Claudevizit Pages
 on:
   push:
     branches: [main]
@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: kartvizit-pages-${{ github.ref }}
+  group: claudevizit-pages-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   validate:

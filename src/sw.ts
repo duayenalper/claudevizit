@@ -6,7 +6,9 @@ import { CacheFirst } from 'workbox-strategies'
 declare const self: ServiceWorkerGlobalScope & {__WB_MANIFEST:Array<{url:string;revision:string|null}>}
 precacheAndRoute(self.__WB_MANIFEST)
 cleanupOutdatedCaches()
-registerRoute(new NavigationRoute(createHandlerBoundToURL('/kartvizit/index.html')))
-registerRoute(({url})=>url.origin===self.location.origin && url.pathname.startsWith('/kartvizit/ocr/'),new CacheFirst({cacheName:'kartvizit-ocr-v1'}))
+const appShell=new URL('index.html',self.registration.scope).pathname
+const ocrPath=new URL('ocr/',self.registration.scope).pathname
+registerRoute(new NavigationRoute(createHandlerBoundToURL(appShell)))
+registerRoute(({url})=>url.origin===self.location.origin && url.pathname.startsWith(ocrPath),new CacheFirst({cacheName:'kartvizit-ocr-v1'}))
 self.addEventListener('message',event=>{if(event.data?.type==='SKIP_WAITING') void self.skipWaiting()})
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()))

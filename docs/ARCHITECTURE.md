@@ -1,8 +1,8 @@
-# Kartvizit mimarisi
+# Claudevizit mimarisi
 
 ```mermaid
 flowchart LR
-  P["Statik Kartvizit PWA"] --> O["Yerel Tesseract OCR"]
+  P["Statik Claudevizit PWA"] --> O["Yerel Tesseract OCR"]
   P --> I["IndexedDB / Dexie"]
   P -. "Doğrulanmış bağlantı varsa" .-> A["Claude Artifact"]
   A -. "Belgelenmiş ve doğrulanmış yetenek varsa" .-> M["Claude görsel analizi"]

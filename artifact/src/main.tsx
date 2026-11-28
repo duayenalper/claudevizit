@@ -141,7 +141,7 @@ export function App({ports={}}:{ports?:Ports}){
   }
   async function download(value:string,filename:string,type:string){try{await deliver(new File([value],filename,{type}))}catch{setError(t('Dosya indirilemedi.','Download failed.'))}}
   return <main>
-    <header><div><p className="kicker">KARTVİZİT / CLAUDE</p><h1>{t('Kartvizit çalışma alanı','Business card workspace')}</h1><p>{status}</p></div>
+    <header><div><h1>{t('Claudevizit çalışma alanı','Claudevizit workspace')}</h1><p>{status}</p></div>
       <div className="actions"><button onClick={()=>setLang(lang==='tr'?'en':'tr')} aria-label={t('Switch to English','Türkçeye geç')}>{lang==='tr'?'EN':'TR'}</button><button onClick={()=>setDark(!dark)} aria-pressed={dark}>{t('Koyu tema','Dark mode')}</button></div></header>
     <nav aria-label={t('Çalışma alanı','Workspace')}>{(['scan','archive','transfer'] as const).map(key=><button key={key} aria-current={pane===key?'page':undefined} onClick={()=>{setPane(key);setMessage('');setError('')}}>{({scan:t('Tara','Scan'),archive:t('Arşiv','Archive'),transfer:t('JSON aktarımı','JSON transfer')})[key]}</button>)}</nav>
     {message&&<p role="status" className="notice">{message}</p>}{error&&<p role="alert" className="notice error">{error}</p>}
@@ -169,11 +169,11 @@ export function App({ports={}}:{ports?:Ports}){
         <div className="actions"><button disabled={working||!ready} aria-pressed={c.isFavorite} onClick={()=>void update(cards.map(old=>old.id===c.id?{...c,isFavorite:!c.isFavorite,updatedAt:new Date().toISOString()}:old))}>★ {t('Favori','Favorite')}</button>
         <button onClick={()=>{setDrafts(old=>[...old.filter(d=>d.card.id!==c.id),{card:c,uncertain:[],edit:true}]);setPane('scan')}}>{t('Düzenle','Edit')}</button>
         <button disabled={working||!ready} onClick={()=>{if(window.confirm(t('Kart silinsin mi?','Delete this card?')))void update(cards.filter(old=>old.id!==c.id))}}>{t('Sil','Delete')}</button></div></article>)}
-      <div className="actions"><button onClick={()=>void download(csv(shown),'kartvizit.csv','text/csv')}>CSV</button><button onClick={()=>void copy(clipboardTable(shown))}>{t('Tabloyu kopyala','Copy table')}</button></div>
+      <div className="actions"><button onClick={()=>void download(csv(shown),'claudevizit.csv','text/csv')}>CSV</button><button onClick={()=>void copy(clipboardTable(shown))}>{t('Tabloyu kopyala','Copy table')}</button></div>
     </section>}
     {pane==='transfer'&&<section><h2>{t('Manuel JSON aktarımı','Manual JSON transfer')}</h2>
       <p>{t('Fotoğraf ve ham OCR aktarılmaz. Silmeler karşı tarafa yansımaz.','Photos and raw OCR are excluded. Deletions do not propagate.')}</p>
-      <div className="actions"><button onClick={()=>void download(claudeExport(cards),'kartvizit-claude.json','application/json')}>{t('JSON indir','Download JSON')}</button><button onClick={()=>void copy(claudeExport(cards))}>{t('JSON kopyala','Copy JSON')}</button></div>
+      <div className="actions"><button onClick={()=>void download(claudeExport(cards),'claudevizit-claude.json','application/json')}>{t('JSON indir','Download JSON')}</button><button onClick={()=>void copy(claudeExport(cards))}>{t('JSON kopyala','Copy JSON')}</button></div>
       <label>{t('JSON dosyası','JSON file')}<input type="file" accept=".json,application/json" disabled={working} onChange={e=>{void readTransfer(e.target.files?.[0]);e.target.value=''}}/></label>
       <label>{t('JSON yapıştır','Paste JSON')}<textarea value={json} disabled={working} rows={4} onChange={e=>{setJson(e.target.value);setTransfer(undefined)}}/></label>
       <button disabled={working||!json.trim()} onClick={()=>inspect(json)}>{t('Aktarımı incele','Review transfer')}</button>
@@ -192,7 +192,7 @@ export function App({ports={}}:{ports?:Ports}){
         <div className="actions"><button disabled={!ready||working||!!conflict||!transfer?.cards.length} onClick={()=>void commit()}>{t('Arşive kaydet','Save to archive')}</button><button disabled={working} onClick={()=>{setTransfer(undefined);setDecisions(new Map())}}>{t('İptal','Cancel')}</button></div>
       </article>}
     </section>}
-    <footer><a href="https://duayenalper.github.io/kartvizit/" target="_blank" rel="noopener noreferrer">{t('Kartvizit PWA’ya dön','Return to Kartvizit PWA')} ↗</a></footer>
+    <footer><a href="https://duayenalper.github.io/claudevizit/" target="_blank" rel="noopener noreferrer">{t('Claudevizit PWA’ya dön','Return to Claudevizit PWA')} ↗</a></footer>
   </main>
 }
 

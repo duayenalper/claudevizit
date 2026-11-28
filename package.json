@@ -1,5 +1,5 @@
 {
-  "name": "kartvizit",
+  "name": "claudevizit",
   "version": "1.0.0",
   "description": "Cihazda çalışan kartvizit tarayıcı ve arşiv",
   "scripts": {
@@ -16,14 +16,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/duayenalper/kartvizit.git"
+    "url": "git+https://github.com/duayenalper/claudevizit.git"
   },
   "license": "UNLICENSED",
   "type": "module",
   "bugs": {
-    "url": "https://github.com/duayenalper/kartvizit/issues"
+    "url": "https://github.com/duayenalper/claudevizit/issues"
   },
-  "homepage": "https://github.com/duayenalper/kartvizit#readme",
+  "homepage": "https://github.com/duayenalper/claudevizit#readme",
   "dependencies": {
     "@tesseract.js-data/eng": "1.0.0",
     "@tesseract.js-data/tur": "1.0.0",
