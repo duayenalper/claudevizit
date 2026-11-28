@@ -1,9 +1,9 @@
-# Kartvizit
+# Claudevizit
 
-Kartvizit, fiziksel kartvizitleri Türkçe ve İngilizce OCR ile okuyup yerel bir arşive dönüştüren mobil öncelikli bir PWA’dır.
+Claudevizit, fiziksel kartvizitleri Türkçe ve İngilizce OCR ile okuyup yerel bir arşive dönüştüren mobil öncelikli bir PWA’dır.
 
-- [Kaynak deposu](https://github.com/duayenalper/kartvizit)
-- [GitHub Pages yayın hedefi](https://duayenalper.github.io/kartvizit/)
+- [Kaynak deposu](https://github.com/duayenalper/claudevizit)
+- [GitHub Pages yayın hedefi](https://duayenalper.github.io/claudevizit/)
 
 ## Kullanım
 
@@ -31,7 +31,9 @@ Aktarım önizleme ve açık kullanıcı onayı gerektirir. Fotoğraflar ve ham 
 
 Tesseract.js, WASM motorunu bir Web Worker içinde çalıştırır. Görsel işleme ve kural tabanlı alan ayrıştırma cihazda yapılır. Kartvizitler Dexie üzerinden IndexedDB’ye yazılır. Fotoğraf saklama tercihi varsayılan olarak kapalıdır. Etkinleştirildiğinde yeni taramaların küçültülmüş JPEG kopyaları saklanır.
 
-Ayarlar → Dışa aktar ve yedekle → JSON yoluyla tam bir arşiv yedeği alın. Yedeği uygulama dışında saklayın. Geri yükleme mevcut kimlikleri korur ve yeni kimlikleri ekler. Uygulama cihazlar arasında eşitleme yapmaz. Tarayıcı verileri silindiğinde veya yer açmak için boşaltıldığında yerel arşiv kaybolabilir.
+Ayarlar → Dışa aktar ve yedekle → JSON yoluyla tam bir arşiv yedeği alın. Yedeği uygulama dışında saklayın. `/kartvizit/` adresinden geçişte aynı tarayıcı profilindeki yerel arşiv ve ayarlar kullanılır. Yeni adreste çevrimdışı tarama için OCR kaynaklarını yeniden hazırlayın.
+
+Geri yükleme mevcut kimlikleri korur ve yeni kimlikleri ekler. Uygulama cihazlar arasında eşitleme yapmaz. Tarayıcı verileri silindiğinde veya yer açmak için boşaltıldığında yerel arşiv kaybolabilir.
 
 [Gizlilik politikası / Privacy policy](public/privacy.html) · [Üçüncü taraf lisansları](THIRD_PARTY_NOTICES.md)
 
@@ -51,11 +53,11 @@ npx playwright install chromium
 npm run e2e
 ```
 
-Geliştirme ve önizleme adresi `/kartvizit/` altındadır. Playwright üretim önizlemesinde masaüstü ve mobil Chromium profilleriyle çalışır. Sentetik Türkçe ve İngilizce kartvizitler test sırasında Canvas ile üretilir. `PLAYWRIGHT_CHROMIUM_EXECUTABLE` mevcut bir Chromium ikilisine işaret edebilir.
+Geliştirme ve önizleme adresi `/claudevizit/` altındadır. Playwright üretim önizlemesinde masaüstü ve mobil Chromium profilleriyle çalışır. Sentetik Türkçe ve İngilizce kartvizitler test sırasında Canvas ile üretilir. `PLAYWRIGHT_CHROMIUM_EXECUTABLE` mevcut bir Chromium ikilisine işaret edebilir.
 
 ## Yayın
 
-GitHub Pages kaynağı **GitHub Actions** olarak ayarlandığında `main` dalına yapılan push, kilitli kurulum, lint, TypeScript, Vitest, üretim derlemesi, Playwright ve Pages dağıtımı adımlarını çalıştırır. Depo görünürlüğü ve Pages erişimi GitHub hesabının planına bağlıdır. Uygulama içi gezinme aynı `/kartvizit/` sayfasında yürür.
+GitHub Pages kaynağı **GitHub Actions** olarak ayarlandığında `main` dalına yapılan push, kilitli kurulum, lint, TypeScript, Vitest, üretim derlemesi, Playwright ve Pages dağıtımı adımlarını çalıştırır. Depo görünürlüğü ve Pages erişimi GitHub hesabının planına bağlıdır. Uygulama içi gezinme aynı `/claudevizit/` sayfasında yürür.
 
 ## Bilinen kısıtlamalar
 

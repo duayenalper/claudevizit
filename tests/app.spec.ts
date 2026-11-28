@@ -13,7 +13,8 @@ const fixture=async(page:Page,lines:string[])=>Buffer.from(await page.evaluate(l
 },lines),'base64')
 const nav=(page:Page,name:string)=>page.getByRole('navigation').getByRole('button',{name,exact:true}).filter({visible:true})
 const home=async(page:Page)=>{
-  await page.goto('/kartvizit/')
+  await page.goto('/claudevizit/')
+  await expect(page).toHaveTitle('Claudevizit')
   await expect(page.getByRole('heading',{name:'Kartvizitler',exact:true})).toBeVisible()
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth))
 }
@@ -75,8 +76,8 @@ test('yerel arşiv, düzenleme, favori, arama, çoklu işlemler ve yedek',async(
 })
 test('gerçek Türkçe ve İngilizce OCR, çevrimdışı kabuk ve dosya çıktısı',async({page,context})=>{
   await home(page)
-  const manifest=await page.request.get('/kartvizit/manifest.webmanifest')
-  expect((await manifest.json()).scope).toBe('/kartvizit/')
+  const manifest=await page.request.get('/claudevizit/manifest.webmanifest')
+  expect(await manifest.json()).toMatchObject({name:'Claudevizit',id:'/kartvizit/',start_url:'/claudevizit/',scope:'/claudevizit/'})
   await nav(page,'Tara').click()
   await page.getByRole('button',{name:/^Cihazda Tara/}).click()
   await page.getByRole('button',{name:'OCR kaynaklarını indir'}).click()
@@ -196,7 +197,7 @@ test('Claude aktarım seçimi, dosya, pano alanı, çakışma ve tekrar aktarım
 
 test('bağımsız Artifact önizlemesinde geçici arşiv ve JSON dönüştürme',async({page},testInfo)=>{
   await page.goto(pathToFileURL(resolve('work-artifact/kartvizit-artifact.html')).href)
-  await expect(page.getByRole('heading',{name:'Kartvizit çalışma alanı'})).toBeVisible()
+  await expect(page.getByRole('heading',{name:'Claudevizit çalışma alanı'})).toBeVisible()
   await expect(page.getByText(/Geçici oturum/)).toBeVisible()
   await expect(page.getByText(/görsel analizi bağlı değil/)).toBeVisible()
   if(process.env.KARTVIZIT_SCREENSHOTS)await page.screenshot({path:testInfo.outputPath('artifact.png'),fullPage:true})

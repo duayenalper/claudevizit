@@ -96,7 +96,7 @@ export function ClaudeTransfer({t,notify,online,setup=false}:{t:Translate;notify
     try{
       const value=claudeExport(await cards.toArray())
       if(mode==='copy')await navigator.clipboard.writeText(value)
-      else await deliver(new File([value],'kartvizit-claude.json',{type:'application/json'}),mode==='share')
+      else await deliver(new File([value],'claudevizit-claude.json',{type:'application/json'}),mode==='share')
       notify(t('Fotoğrafsız aktarım hazır.','Photo-free transfer ready.'))
     }catch{setError(t('Aktarım hazırlanamadı. Dosya indirmeyi deneyin.','Could not prepare transfer. Try downloading the file.'))}
     finally{setBusy(false)}

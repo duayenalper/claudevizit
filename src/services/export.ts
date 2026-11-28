@@ -16,7 +16,7 @@ export async function restore(incoming:Card[]) {
   })
 }
 export async function makeFile(data:Card[], format:Format) {
-  const name='kartvizit-'+new Date().toISOString().slice(0,10)+'.'+format
+  const name='claudevizit-'+new Date().toISOString().slice(0,10)+'.'+format
   if(format==='xlsx'){
     const {default:write}=await import('write-excel-file/browser')
     const output=await write(rows(data).map(r=>r.map(value=>({value,type:String})))).toBlob()
