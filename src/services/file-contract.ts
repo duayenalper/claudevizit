@@ -38,14 +38,15 @@ export function readBackup(text:string) {
   return cards
 }
 export async function deliver(file:File,share=false) {
-  if(share && navigator.canShare?.({files:[file]})){
-    try {await navigator.share({files:[file]});return}
-    catch(error){if(error instanceof DOMException && error.name==='AbortError') return}
+  if(share && typeof navigator.share==='function' && navigator.canShare?.({files:[file]})){
+    try {await navigator.share({files:[file]});return 'shared' as const}
+    catch(error){if(error instanceof DOMException && error.name==='AbortError') return 'cancelled' as const
+      throw error}
   }
   const url=URL.createObjectURL(file)
   const a=document.createElement('a')
   a.href=url
   a.download=file.name
-  a.click()
-  setTimeout(()=>URL.revokeObjectURL(url),1500)
+  try{a.click()}finally{setTimeout(()=>URL.revokeObjectURL(url),1500)}
+  return 'downloaded' as const
 }

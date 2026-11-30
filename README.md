@@ -70,3 +70,6 @@ GitHub Pages kaynağı **GitHub Actions** olarak ayarlandığında `main` dalın
 
 React, strict TypeScript, Vite, Tailwind CSS, Lucide, Tesseract.js, Dexie, Zod, write-excel-file ve Workbox. OCR sağlayıcısı ile ayrıştırıcı ayrı modüllerdir.
 
+
+### Akıllı yedekleme (P0)
+Ayarlar → Veri ve yedekleme altında kayıt sayısıyla tam JSON yedeği oluşturun veya sistem paylaşımını açın. Dosya paylaşımı desteklenmezse indirme başlatılır; iptal halinde son yedek değişmez. Son yedekle karşılaştırılan net ekleme, düzenleme ve silme sayıları yereldir. İlk yedek, 10 yeni kayıt, 5 düzenlenen/silinen kayıt veya değişmiş arşivde 30 gün sonra hatırlatma gösterilir; 7 gün erteleyebilir veya kapatabilirsiniz. Geri yükleme önizlemesi mevcut kimlikleri korur, yeni kimlikleri atomik olarak ekler. Depolama tahminleri tüm origin kullanımını içerir. Kalıcı depolama isteği desteklenirse kullanılabilir; izin verilmesi harici yedek yerine geçmez.

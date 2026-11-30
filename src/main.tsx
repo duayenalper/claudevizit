@@ -10,6 +10,8 @@ import { Detail } from './features/Detail'
 import { Dialog as Modal } from './features/Dialog'
 import { Editor } from './features/Editor'
 import { Scanner, type ScanPreview } from './features/Scanner'
+import { createBackup } from './services/backup'
+import { BackupControls,useBackup } from './features/Backup'
 import { Settings } from './features/Settings'
 import { loadSettings } from './i18n'
 import { cards, labelOf, newCard, type Card } from './services/cards'
@@ -18,13 +20,14 @@ import { ocrReady, prepareOcr } from './services/ocr'
 import './styles.css'
 
 type Page='archive'|'scan'|'favorites'|'settings'
-type Dialog={kind:'export'|'delete'|'tags';items:Card[];all?:boolean}
+type Dialog={kind:'export'|'delete'|'tags';items:Card[];all?:boolean;fullBackup?:boolean}
 const empty:Card[]=[]
 function App(){
   const [page,setPage]=useState<Page>('archive')
   const [method,setMethod]=useState<'device'|'claude'|'claude-scan'>()
   const [settings,setSettings]=useState(loadSettings)
   const [data,setData]=useState(empty)
+  const [archiveReady,setArchiveReady]=useState(false)
   const [detail,setDetail]=useState<string>()
   const [editor,setEditor]=useState<{card:Card;scanId?:string;previews?:ScanPreview[]}>()
   const [saved,setSaved]=useState<string[]>([])
@@ -34,6 +37,7 @@ function App(){
   const [busy,setBusy]=useState(false)
   const [toast,setToast]=useState('')
   const [storageError,setStorageError]=useState(false)
+  const backupState=useBackup(data,archiveReady&&!storageError)
   const [online,setOnline]=useState(navigator.onLine)
   const [ocrStatus,setOcrStatus]=useState<string|boolean>(false)
   const [hasUpdate,setHasUpdate]=useState(false)
@@ -41,7 +45,7 @@ function App(){
   const update=useRef<ReturnType<typeof registerSW>|undefined>(undefined)
   const t=(tr:string,en:string)=>settings.language==='tr'?tr:en
   useEffect(()=>{
-    const subscription=liveQuery(()=>cards.toArray()).subscribe({next:setData,error:()=>setStorageError(true)})
+    const subscription=liveQuery(()=>cards.toArray()).subscribe({next:rows=>{setData(rows);setArchiveReady(true);setStorageError(false)},error:()=>setStorageError(true)})
     return()=>subscription.unsubscribe()
   },[])
   useEffect(()=>{
@@ -88,7 +92,7 @@ function App(){
     catch{setToast(t('İşlem tamamlanamadı. Cihaz izinlerini ve depolama alanını kontrol edin.','The operation failed. Check device permissions and available storage.'))}
     finally{setBusy(false)}
   }
-  function exportItems(items:Card[],format:Format,share=false){void operation(async()=>deliver(await makeFile(items,format),share),false)}
+  function exportItems(items:Card[],format:Format,share=false,fullBackup=false){void operation(async()=>{if(format==='json'&&fullBackup){const result=await createBackup(items,share);setToast(result==='cancelled'?t('Paylaşım iptal edildi.','Sharing cancelled.'):t('Yedek oluşturuldu; cihaz dışında saklandığı doğrulanamaz.','Backup created; external storage cannot be verified.'))}else await deliver(await makeFile(items,format),share)},false)}
   const navigation=[{id:'archive',name:t('Kartvizitler','Cards'),Icon:ArchiveIcon},{id:'scan',name:t('Tara','Scan'),Icon:ScanLine},{id:'favorites',name:t('Favoriler','Favorites'),Icon:Star},{id:'settings',name:t('Ayarlar','Settings'),Icon:SettingsIcon}] as const
   const current=data.find(c=>c.id===detail)
   const isArchive=page==='archive'||page==='favorites'
@@ -105,7 +109,7 @@ function App(){
     { id:'vcf', label:'vCard', hint:t('Telefon rehberi','Phone contacts') },
     { id:'json', label:'JSON', hint:t('Tam cihaz yedeği','Full device backup') },
   ] as const
-  const openExport=(items:Card[])=>{setShareExport(false);setDialog({kind:'export',items})}
+  const openExport=(items:Card[])=>{setShareExport(false);setDialog({kind:'export',items,fullBackup:archiveReady&&!storageError&&items===data})}
   return <div className="layout" data-editing={!!editor}>
     <a className="skip-link" href="#content">{t('İçeriğe geç','Skip to content')}</a>
     <aside className="sidebar">
@@ -135,18 +139,18 @@ function App(){
           setToast(t('Kartvizit kaydedildi.','Card saved.'))
         }}/>:
           current?<Detail c={current} t={t} back={()=>setDetail(undefined)} edit={()=>openEditor(current)} favorite={()=>void favorite(current)} remove={()=>setDialog({kind:'delete',items:[current]})} exportCard={share=>exportItems([current],'vcf',share)}/>:
-          isArchive?<Archive key={page} data={data} favorites={page==='favorites'} t={t} scan={()=>go('scan')} claude={()=>{go('scan');setMethod('claude')}} manual={()=>openEditor(newCard())} detail={showDetail} favorite={c=>void favorite(c)} exportCards={openExport} deleteCards={items=>setDialog({kind:'delete',items})} tagCards={items=>{setTags('');setDialog({kind:'tags',items})}} openArchive={()=>go('archive')}/>:
-          page==='settings'?<Settings t={t} value={settings} change={setSettings} prepare={()=>void prepare()} ocrStatus={status} ocrState={ocrState} onExport={()=>openExport(data)} onDelete={()=>setDialog({kind:'delete',items:data,all:true})} notify={setToast}/>:null}
+          isArchive?<>{page==='archive'&&<BackupControls data={data} state={backupState} t={t} compact/>}<Archive key={page} data={data} favorites={page==='favorites'} t={t} scan={()=>go('scan')} claude={()=>{go('scan');setMethod('claude')}} manual={()=>openEditor(newCard())} detail={showDetail} favorite={c=>void favorite(c)} exportCards={openExport} deleteCards={items=>setDialog({kind:'delete',items})} tagCards={items=>{setTags('');setDialog({kind:'tags',items})}} openArchive={()=>go('archive')}/></>:
+          page==='settings'?<Settings backupState={backupState} data={data} t={t} value={settings} change={setSettings} prepare={()=>void prepare()} ocrStatus={status} ocrState={ocrState} onExport={()=>openExport(data)} onDelete={()=>setDialog({kind:'delete',items:data,all:true})} notify={setToast}/>:null}
       </main>
     </div>
     <nav className="bottom-nav" aria-label={t('Alt menü','Bottom navigation')}>{navigation.map(({id,name,Icon})=><button key={id} className={(id===page?'active ':'')+(id==='scan'?'scan-nav':'')} aria-current={id===page?'page':undefined} onClick={()=>go(id)}><Icon/>{name}</button>)}</nav>
     {toast&&<div className="toast" role="status"><Check/>{toast}<button className="icon-button" aria-label={t('Bildirimi kapat','Dismiss notification')} onClick={()=>setToast('')}><X/></button></div>}
     {dialog&&<Modal title={dialog.kind==='export'?t('Dışa aktar','Export'):dialog.kind==='tags'?t('Etiket ekle','Add tags'):t('Silme işlemini onayla','Confirm deletion')} close={()=>{if(!busy)setDialog(undefined)}}>
       {dialog.kind==='export'?<><p>{dialog.items.length} {t('kartvizit','cards')}</p><div className="export-formats">
-        {exportFormats.map(({id,label,hint})=><button aria-label={label} disabled={busy} key={id} onClick={()=>exportItems(dialog.items,id,shareExport)}><Download/><span><strong>{label}</strong><small>{hint}</small></span></button>)}
+        {exportFormats.map(({id,label,hint})=><button aria-label={label} disabled={busy} key={id} onClick={()=>exportItems(dialog.items,id,shareExport,dialog.fullBackup)}><Download/><span><strong>{label}</strong><small>{hint}</small></span></button>)}
       </div><div className="actions">
         <button disabled={busy} onClick={()=>void operation(async()=>{await navigator.clipboard.writeText(clipboardTable(dialog.items));setToast(t('Tablo panoya kopyalandı.','Table copied.'))},false)}><Copy/>{t('Tabloyu kopyala','Copy table')}</button>
-        <button disabled={busy} onClick={()=>void operation(async()=>deliver(new File([claudeExport(dialog.items)],'claudevizit-claude.json',{type:'application/json'}),shareExport),false)}><Download/>{t('Fotoğrafsız JSON indir','Download photo-free JSON')}</button>
+        <button disabled={busy} onClick={()=>void operation(async()=>{await deliver(new File([claudeExport(dialog.items)],'claudevizit-claude.json',{type:'application/json'}),shareExport)},false)}><Download/>{t('Fotoğrafsız JSON indir','Download photo-free JSON')}</button>
         <button disabled={busy} onClick={()=>void operation(async()=>{await navigator.clipboard.writeText(claudeExport(dialog.items));setToast(t('Fotoğrafsız JSON kopyalandı.','Photo-free JSON copied.'))},false)}><Copy/>{t('Fotoğrafsız JSON kopyala','Copy photo-free JSON')}</button>
       </div>{typeof navigator.canShare==='function'&&<label className="check"><input type="checkbox" checked={shareExport} onChange={e=>setShareExport(e.target.checked)}/>{t('Dosyayı paylaş','Share the file')}</label>}</>:dialog.kind==='delete'?<><p>{dialog.items.length===1&&labelOf(dialog.items[0])?<><strong>{labelOf(dialog.items[0])}</strong> {t('cihazdan silinecek. Bu işlem geri alınamaz.','will be removed from this device. This cannot be undone.')}</>:t(`${dialog.items.length} kartvizit cihazdan silinecek. Bu işlem geri alınamaz.`,`${dialog.items.length} cards will be removed from this device. This cannot be undone.`)}</p><div className="actions"><button onClick={()=>setDialog(undefined)} disabled={busy}>{t('İptal','Cancel')}</button><button className="danger danger-confirm" disabled={busy} onClick={()=>void operation(async()=>{if(dialog.all)await cards.clear();else await cards.bulkDelete(dialog.items.map(c=>c.id));setDetail(undefined);setToast(t('Kayıtlar silindi.','Cards deleted.'))})}>{dialog.all?t('Tümünü kalıcı sil','Permanently delete all'):t('Kalıcı sil','Permanently delete')}</button></div></>:<form className="screen-flow" onSubmit={e=>{e.preventDefault();void operation(async()=>{
         const added=tags.split(',').map(s=>s.trim()).filter(Boolean)

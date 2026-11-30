@@ -12,3 +12,6 @@ flowchart LR
 ```
 
 PWA ve Artifact aynı kart şemasını, telefon normalizasyonunu ve aktarım motorunu kullanır. PWA kendi servis çalışanını, OCR worker'ını ve tam yerel yedeğini korur. Artifact paketi ayrı derlenir, Pages hizmetine dağıtılmaz. Üretim backend'i, otomatik eşitleme veya silme yayılımı yoktur. Çakışma kararları aktarım yazılırken IndexedDB işlemi içinde yeniden denetlenir.
+
+## P0 yerel yedekleme
+Dexie v2 yalnızca `backupMeta` tablosunu ekler; mevcut kart tablosu ve v1 JSON sözleşmesi değişmez. Son başarılı indirme başlatma veya sistem paylaşımı sonrasında kayıt kimlikleri ve SHA-256 içerik özetleri saklanır. Güncel arşivle karşılaştırma, favori/etiket/fotoğraf dahil tüm yazma yollarını kapsar. Sayılar net değişikliklerdir; eklenip silinen veya eski haline döndürülen kayıtlar değişiklik sayılmaz. Hatırlatma tercihleri aynı yerel tabloda saklanır.

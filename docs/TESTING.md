@@ -4,3 +4,5 @@
 - Playwright masaüstü ve Pixel 7 adlı Chromium profillerini kullanır. Cihaz benzetimi fiziksel kamera, mobil Claude uygulaması veya gerçek PWA kurulumu değildir.
 - Ünite testleri: fotoğraf/OCR ayıklama, yerel fotoğraf koruması, geçersiz satır sayımı, eski v1 biçimi, çakışma, tekrar yükleme, kesin şema ve depolama hatası.
 - Canlı kanıt kontrol listesi: özel Artifact açılış ve girişe dönüş; sentetik ön/arka yüz analizi; onay, kayıt ve yeniden açma; Artifact → PWA ve PWA → Artifact JSON; tekrar yükleme; PWA offline; iki hesapla izolasyon ve dış ziyaretçi AI; servis hatası/kota; fiziksel telefon. Oturum önizlemesi bunların yerine geçmez.
+
+P0 otomatik testleri: v1 yedek dosya adı ve içerik turu, fotoğraf dahil içerik değişikliği, tarih/eşik/erteleme/kapama, yerel tercih kalıcılığı, desteklenmeyen ve reddedilen StorageManager; masaüstü/mobil Chromium'da indirme alternatifi, paylaşım iptali, yeniden yükleme sonrası durum, geçersiz dosya, çevrimdışı geri yükleme ve iki dil. Gerçek sistem paylaşım menüsü ve Safari/Android kurulumları fiziksel cihazda ayrıca doğrulanmalıdır.
