@@ -1,5 +1,7 @@
-import { useEffect,useState } from 'react'
+import { useEffect,useMemo,useState } from 'react'
 import { liveQuery } from 'dexie'
+import {networking} from '../services/networking-store'
+import type {NetworkRecord} from '../services/networking-contract'
 import { personalCards } from '../services/my-card-store'
 import type { PersonalCard } from '../services/my-card-contract'
 import type { Card } from '../services/cards'
@@ -10,20 +12,22 @@ import { storageStatus,requestPersistence } from '../services/storage'
 export function useBackup(data:Card[],ready:boolean){
   const [meta,setMeta]=useState<{snapshot?:BackupSnapshot;preferences:ReminderPreferences}>()
   const [personal,setPersonal]=useState<PersonalCard[]>()
-  const [current,setCurrent]=useState<{data:Card[];personal:PersonalCard[];hashes:Record<string,string>}>()
+  const [network,setNetwork]=useState<NetworkRecord[]>()
+  const [archiveHash,setArchiveHash]=useState<{data:Card[];hashes:Record<string,string>}>()
+  const [personalHash,setPersonalHash]=useState<{data:PersonalCard[];hashes:Record<string,string>}>()
+  const [networkHash,setNetworkHash]=useState<{data:NetworkRecord[];hashes:Record<string,string>}>()
   const [error,setError]=useState(false)
   useEffect(()=>{
     const sub=liveQuery(()=>backupMeta.toArray()).subscribe({next:rows=>setMeta({snapshot:rows.find(r=>r.id==='snapshot')?.snapshot,preferences:rows.find(r=>r.id==='preferences')?.preferences??reminderDefaults}),error:()=>setError(true)})
     return()=>sub.unsubscribe()
   },[])
   useEffect(()=>{const sub=liveQuery(()=>personalCards.toArray()).subscribe({next:setPersonal,error:()=>setError(true)});return()=>sub.unsubscribe()},[])
-  useEffect(()=>{
-    let active=true
-    if(ready&&personal)void fingerprint(data,personal).then(hashes=>{if(active)setCurrent({data,personal,hashes})}).catch(()=>{if(active)setError(true)})
-    return()=>{active=false}
-  },[data,personal,ready])
-  const hashes=current?.data===data&&current.personal===personal?current.hashes:undefined
-  return {meta,hashes,error,personal,ready:ready&&!!meta&&!!personal}
+  useEffect(()=>{const sub=liveQuery(()=>networking.toArray()).subscribe({next:setNetwork,error:()=>setError(true)});return()=>sub.unsubscribe()},[])
+  useEffect(()=>{let active=true;if(ready)void fingerprint(data).then(hashes=>{if(active)setArchiveHash({data,hashes})}).catch(()=>{if(active)setError(true)});return()=>{active=false}},[data,ready])
+  useEffect(()=>{let active=true;if(personal)void fingerprint([],personal).then(hashes=>{if(active)setPersonalHash({data:personal,hashes})}).catch(()=>{if(active)setError(true)});return()=>{active=false}},[personal])
+  useEffect(()=>{let active=true;if(network)void fingerprint([],[],network).then(hashes=>{if(active)setNetworkHash({data:network,hashes})}).catch(()=>{if(active)setError(true)});return()=>{active=false}},[network])
+  const hashes=useMemo(()=>archiveHash?.data===data&&personalHash?.data===personal&&networkHash?.data===network&&personalHash&&networkHash?{...archiveHash.hashes,...personalHash.hashes,...networkHash.hashes}:undefined,[archiveHash,personalHash,networkHash,data,personal,network])
+  return {meta,hashes,error,personal,network,ready:ready&&!!meta&&!!personal&&!!network}
 }
 type State=ReturnType<typeof useBackup>
 export function BackupControls({data,state,t,compact=false}:{data:Card[];state:State;t:Translate;compact?:boolean}){
@@ -34,12 +38,15 @@ export function BackupControls({data,state,t,compact=false}:{data:Card[];state:S
   useEffect(()=>{if(!compact||!message||busy)return;const timer=setTimeout(()=>setMessage(''),5500);return()=>clearTimeout(timer)},[compact,message,busy])
   const snapshot=state.meta?.snapshot
   const changes=state.hashes?backupChanges(state.hashes,snapshot):undefined
+  const networkHashes=state.hashes?Object.fromEntries(Object.entries(state.hashes).filter(([k])=>k.startsWith('network:'))):undefined
+  const networkChanges=networkHashes&&backupChanges(networkHashes,snapshot?{...snapshot,fingerprints:Object.fromEntries(Object.entries(snapshot.fingerprints).filter(([k])=>k.startsWith('network:')))}:undefined)
+  const archiveChanged=changes&&networkChanges&&changes.added+changes.edited+changes.deleted>networkChanges.added+networkChanges.edited+networkChanges.deleted
   const prefs=state.meta?.preferences??reminderDefaults
   const remind=!!state.hashes&&!!state.meta&&shouldRemind(state.hashes,snapshot,prefs,clock)
   async function run(share:boolean){
     setBusy(true);setMessage(t('Yedek hazırlanıyor…','Preparing backup…'))
     try{
-      const result=await createBackup(data,share,state.personal??[])
+      const result=await createBackup(data,share,state.personal??[],state.network??[])
       setMessage(result==='cancelled'?t('Paylaşım iptal edildi.','Sharing cancelled.'):result==='shared'?t('Yedek oluşturuldu; paylaşım işlemi tamamlandı. Alıcıya ulaştığı doğrulanamaz.','Backup created; sharing completed. Receipt cannot be verified.'):t('Yedek oluşturuldu; indirme başlatıldı. Dosyayı güvenli bir yerde saklayın.','Backup created; download started. Keep the file somewhere safe.'))
     }catch{setMessage(t('Yedekleme tamamlanamadı. Dosya ve depolama durumunu kontrol edin.','Backup could not be completed. Check the file and storage.'))}
     finally{setBusy(false)}
@@ -51,16 +58,17 @@ export function BackupControls({data,state,t,compact=false}:{data:Card[];state:S
   if(compact&&!remind&&!busy&&!message)return null
   return <div className={compact?'panel screen-flow':'screen-flow'}>
     {!compact&&<>
-      <p role="status">{state.error?t('Yedekleme durumu okunamadı.','Could not read backup status.'):!state.ready||!changes?t('Arşiv kontrol ediliyor…','Checking archive…'):!snapshot?t('Henüz yedek oluşturulmadı.','No backup created yet.'):changes.changed?t('Son yedekten sonra arşiviniz değişti.','Your archive has changed since the last backup.'):t('Yedek oluşturuldu.','Backup created.')}</p>
-      <p>{t('Son yedek','Last backup')}: {snapshot?new Date(snapshot.date).toLocaleString(t('tr-TR','en-US')):'—'} · {t('Yedekteki kartvizit','Cards in backup')}: {snapshot?Object.keys(snapshot.fingerprints).filter(k=>!k.startsWith('personal:')).length:'—'}</p>
+      <p role="status">{state.error?t('Yedekleme durumu okunamadı.','Could not read backup status.'):!state.ready||!changes?t('Arşiv kontrol ediliyor…','Checking archive…'):!snapshot?t('Henüz yedek oluşturulmadı.','No backup created yet.'):changes.changed?(archiveChanged?t('Son yedekten sonra arşiviniz değişti.','Your archive has changed since the last backup.'):t('Son yedekten sonra iletişim verileri değişti.','Networking data changed since the last backup.')):t('Yedek oluşturuldu.','Backup created.')}</p>
+      <p>{t('Son yedek','Last backup')}: {snapshot?new Date(snapshot.date).toLocaleString(t('tr-TR','en-US')):'—'} · {t('Yedekteki kartvizit','Cards in backup')}: {snapshot?Object.keys(snapshot.fingerprints).filter(k=>!k.includes(':')).length:'—'}</p>
       <p>{t('Mevcut kartvizit','Current cards')}: {state.ready?data.length:'—'}</p>
       {snapshot&&changes&&<p>{t('Eklenen','Added')}: {changes.added} · {t('Değiştirilen','Edited')}: {changes.edited} · {t('Silinen','Deleted')}: {changes.deleted}</p>}
       <p>{t('Kişisel kartvizitler','Personal business cards')}: {state.personal?.length??'—'} · {t('Son yedekte','In last backup')}: {snapshot?Object.keys(snapshot.fingerprints).filter(k=>k.startsWith('personal:')).length:'—'}</p>
-      {state.ready&&!data.length&&!state.personal?.length&&<p>{t('Arşiv boş. Boş bir JSON yedeği oluşturabilirsiniz.','Archive is empty. You can create an empty JSON backup.')}</p>}
+      <p>{t('İletişim/Takip/Etkinlik kayıtları','Networking records')}: {state.network?.length??'—'} · {t('Değişiklik','Changes')}: {networkChanges?networkChanges.added+networkChanges.edited+networkChanges.deleted:'—'}</p>
+      {state.ready&&!data.length&&!state.personal?.length&&!state.network?.length&&<p>{t('Arşiv boş. Boş bir JSON yedeği oluşturabilirsiniz.','Archive is empty. You can create an empty JSON backup.')}</p>}
     </>}
     {remind&&<p>{t('Yeni bir yedek oluşturmanız öneriliyor.','Creating a new backup is recommended.')}</p>}
     <div className="actions">
-      {(!compact||remind)&&<button className="primary" disabled={busy||!state.ready||state.error} onClick={()=>void run(false)}>{compact?t('Şimdi yedekle','Back up now'):t('Yedek oluştur','Create backup')} ({data.length+(state.personal?.length??0)})</button>}
+      {(!compact||remind)&&<button className="primary" disabled={busy||!state.ready||state.error} onClick={()=>void run(false)}>{compact?t('Şimdi yedekle','Back up now'):t('Yedek oluştur','Create backup')} ({data.length+(state.personal?.length??0)+(state.network?.length??0)})</button>}
       {!compact&&<button disabled={busy||!state.ready||state.error} onClick={()=>void run(true)}>{t('Yedeği paylaş','Share backup')}</button>}
       {remind&&<><button onClick={()=>void preference(snoozeReminder())}>{t('Daha sonra hatırlat','Remind later')}</button><button onClick={()=>void preference({enabled:false,snoozedUntil:0})}>{t('Hatırlatıcıyı kapat','Turn off reminders')}</button></>}
     </div>

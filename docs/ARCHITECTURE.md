@@ -24,3 +24,6 @@ Geçici kişiler React oturum durumunda; dosya ayrıştırma Vite ES module work
 
 ## P3 My Business Card
 Dexie v3 personalCards tablosu; profesyonel arşivden bağımsız. Tek publicContact projeksiyonu QR/PNG/VCF/metin/isimlendirmeyi besler. Kart Canvas ve QR üretimi cihazda, modül ve QR bağımlılığı dinamik yüklenir; Workbox precache kapsar. Tam yedekte isteğe bağlı personalCards alanı ve personal: parmak izleri, eski v1 ve Artifact DTO değişmeden.
+
+## P4 Networking
+Dexie v4 networking tablosu kind/cardId/eventId indeksleriyle şablon, görüşme, takip, etkinlik ve bağlantı satırlarını saklar. Kart ve etkinlik ilişkileri transaction içinde yazılır; kişi silme/gerçek birleştirme ilişkileri atomik temizler/taşır. UI dinamik yüklenir, P0 fingerprint grupları bağımsız hesaplanır. P4 tam yedekte isteğe bağlı, Artifact ve P2 aktarımında yoktur.

@@ -82,3 +82,6 @@ Ana menüden VCF (2.1/3.0/4.0), CSV ve XLSX kişi listelerini cihazdaki geçici 
 
 ### P3 Kartvizitim
 Kendi kartvizitlerinizi yerel olarak oluşturun, dört şablon ve renk seçenekleriyle düzenleyin, paylaşılacak alanları seçin. QR/PNG/VCF/metin çıktıları cihazda üretilir; dinamik profil URL'si yoktur. Tam P0 yedeği kişisel kartları da içerir. [Kullanım ve cihaz kabul planı](docs/MY-BUSINESS-CARD.md).
+
+### P4 Profesyonel ilişkiler
+Hazır/özel WhatsApp ve e-posta taslakları, manuel görüşmeler, takip merkezi ve ICS takvim dosyaları; etkinlik bağlamında mevcut OCR taraması ve etkinlik bazında kişi yönetimi. Tamamen yerel, otomatik mesaj gönderimi veya takvim API'si yok. [Kullanım ve fiziksel kabul testi](docs/PROFESSIONAL-NETWORKING.md).

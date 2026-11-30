@@ -11,3 +11,5 @@ P1 teknik ölçümleri varsayılan olarak cihazda tutulur (son 200 deneme). Moto
 P2 dosyalar yalnızca kullanıcı seçimiyle cihazda okunur. Geçici çalışma alanı sayfadan ayrılınca veya yenilemede silinir. Arşive ancak açık kullanıcı onayıyla yazılır. Harici resim/URL istekleri, otomatik rehber erişimi, telemetri veya senkronizasyon yoktur. VCF/CSV/XLSX/JSON çıktıları kişisel veri içerebilir; paylaşım kullanıcı tarafından başlatılır.
 
 P3 kişisel kartlar cihazda IndexedDB'de saklanır. Fotoğraf/logo Canvas ile yeniden kodlanır; QR doğrudan seçili vCard verisini taşır, sunucu veya takip yoktur. Paylaşım seçimi gizli alanları çıktıdan çıkarır. Tam JSON yedeği ise özel alanlar ve görseller dahil her şeyi içerir; güvenli yerde saklayın. Paylaşım kullanıcı tarafından başlatılır.
+
+P4 şablonlar, manuel görüşme notları, takipler ve etkinlikler yalnızca cihazda saklanır. Tam yedek bunları içerir; paylaşım ve ICS kullanıcı tarafından başlatılır. WhatsApp/e-posta geçmişi okunmaz, otomatik mesaj gönderilmez, harici API/telemetri yoktur. Açılan harici uygulamanın kendi veri işleme koşulları geçerlidir.
