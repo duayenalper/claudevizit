@@ -1,4 +1,5 @@
 import { cards, db, type Card } from './cards'
+import type { PersonalCard } from './my-card-contract'
 import { backup, deliver } from './file-contract'
 
 export type BackupSnapshot = { date:string; fingerprints:Record<string,string> }
@@ -13,12 +14,12 @@ function canonical(value:unknown):unknown {
   if(value && typeof value==='object') return Object.fromEntries(Object.entries(value).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>[k,canonical(v)]))
   return value
 }
-export async function fingerprint(data:Card[]) {
+export async function fingerprint(data:Card[],personal:PersonalCard[]=[]) {
   const entries:[string,string][]=[]
-  for(const card of data){
+  for(const [id,card] of [...data.map(c=>[c.id,c] as const),...personal.map(c=>['personal:'+c.id,c] as const)]){
     const bytes=new TextEncoder().encode(JSON.stringify(canonical(card)))
     const hash=await crypto.subtle.digest('SHA-256',bytes)
-    entries.push([card.id,Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('')])
+    entries.push([id,Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('')])
   }
   return Object.fromEntries(entries)
 }
@@ -34,17 +35,17 @@ export function shouldRemind(current:Record<string,string>,snapshot:BackupSnapsh
   const changes=backupChanges(current,snapshot)
   return !snapshot?Object.keys(current).length>0:changes.changed&&(changes.added>=reminderThresholds.added||changes.edited+changes.deleted>=reminderThresholds.changed||now-Date.parse(snapshot.date)>=reminderThresholds.days*day)
 }
-export function backupFile(data:Card[],date=new Date()){
+export function backupFile(data:Card[],date=new Date(),personal:PersonalCard[]=[]){
   const two=(n:number)=>String(n).padStart(2,'0')
   const stamp=[date.getFullYear(),two(date.getMonth()+1),two(date.getDate())].join('-')+'-'+two(date.getHours())+two(date.getMinutes())
-  return new File([backup(data)],'claudevizit-yedek-'+stamp+'.json',{type:'application/json'})
+  return new File([personal.length?JSON.stringify({...JSON.parse(backup(data)),personalCards:personal}):backup(data)],'claudevizit-yedek-'+stamp+'.json',{type:'application/json'})
 }
-export async function createBackup(data:Card[],share=false){
+export async function createBackup(data:Card[],share=false,personal:PersonalCard[]=[]){
   const date=new Date()
-  const file=backupFile(data,date)
+  const file=backupFile(data,date,personal)
   const result=await deliver(file,share)
   if(result==='cancelled')return result
-  const fingerprints=await fingerprint(data)
+  const fingerprints=await fingerprint(data,personal)
   await db.transaction('rw',backupMeta,async()=>{
     const existing=await backupMeta.get('snapshot')
     if(!existing?.snapshot||existing.snapshot.date<=date.toISOString())await backupMeta.put({id:'snapshot',snapshot:{date:date.toISOString(),fingerprints}})

@@ -22,7 +22,7 @@ function foldLine(line:string) {
 }
 export const vcard=(data:Card[])=>data.map(c=>[
   'BEGIN:VCARD','VERSION:3.0','FN:'+esc(labelOf(c)),'N:'+esc(c.lastName)+';'+esc(c.firstName)+';;;',
-  ...(c.company?['ORG:'+esc(c.company)+';'+esc(c.department)]:[]),
+  ...(c.company||c.department?['ORG:'+esc(c.company)+';'+esc(c.department)]:[]),
   ...(c.jobTitle?['TITLE:'+esc(c.jobTitle)]:[]),
   ...c.phoneNumbers.map(p=>'TEL;TYPE='+({mobile:'CELL',work:'WORK',fax:'FAX',other:'VOICE'}[p.kind])+':'+esc(p.number)),
   ...c.emailAddresses.map(e=>'EMAIL:'+esc(e)),...[...c.websites,...c.socialLinks].map(w=>'URL:'+esc(w)),

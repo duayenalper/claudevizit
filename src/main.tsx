@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import { liveQuery } from 'dexie'
 import { registerSW } from 'virtual:pwa-register'
@@ -21,9 +21,10 @@ import { clipboardTable, deliver, makeFile, type Format } from './services/expor
 import { ocrReady, prepareOcr } from './services/ocr'
 import './styles.css'
 
-type Page='archive'|'scan'|'favorites'|'settings'|'bridge'
+type Page='archive'|'scan'|'favorites'|'settings'|'bridge'|'personal'
 type Dialog={kind:'export'|'delete'|'tags';items:Card[];all?:boolean;fullBackup?:boolean}
 const empty:Card[]=[]
+const MyBusinessCard=lazy(()=>import('./features/MyBusinessCard').then(m=>({default:m.MyBusinessCard})))
 function App(){
   const [intro,setIntro]=useState(()=>!existingInstall())
   const [forceIntro,setForceIntro]=useState(false)
@@ -98,8 +99,8 @@ function App(){
     catch{setToast(t('İşlem tamamlanamadı. Cihaz izinlerini ve depolama alanını kontrol edin.','The operation failed. Check device permissions and available storage.'))}
     finally{setBusy(false)}
   }
-  function exportItems(items:Card[],format:Format,share=false,fullBackup=false){void operation(async()=>{if(format==='json'&&fullBackup){const result=await createBackup(items,share);setToast(result==='cancelled'?t('Paylaşım iptal edildi.','Sharing cancelled.'):t('Yedek oluşturuldu; cihaz dışında saklandığı doğrulanamaz.','Backup created; external storage cannot be verified.'))}else await deliver(await makeFile(items,format),share)},false)}
-  const navigation=[{id:'archive',name:t('Kartvizitler','Cards'),Icon:ArchiveIcon},{id:'scan',name:t('Tara','Scan'),Icon:ScanLine},{id:'favorites',name:t('Favoriler','Favorites'),Icon:Star},{id:'bridge',name:t('Rehber','Contacts'),Icon:ArrowLeftRight},{id:'settings',name:t('Ayarlar','Settings'),Icon:SettingsIcon}] as const
+  function exportItems(items:Card[],format:Format,share=false,fullBackup=false){void operation(async()=>{if(format==='json'&&fullBackup){if(!backupState.ready||backupState.error)throw new Error('Backup not ready');const result=await createBackup(items,share,backupState.personal??[]);setToast(result==='cancelled'?t('Paylaşım iptal edildi.','Sharing cancelled.'):t('Yedek oluşturuldu; cihaz dışında saklandığı doğrulanamaz.','Backup created; external storage cannot be verified.'))}else await deliver(await makeFile(items,format),share)},false)}
+  const navigation=[{id:'archive',name:t('Kartvizitler','Cards'),Icon:ArchiveIcon},{id:'scan',name:t('Tara','Scan'),Icon:ScanLine},{id:'favorites',name:t('Favoriler','Favorites'),Icon:Star},{id:'bridge',name:t('Rehber','Contacts'),Icon:ArrowLeftRight},{id:'personal',name:t('Kartvizitim','My Card'),Icon:ContactRound},{id:'settings',name:t('Ayarlar','Settings'),Icon:SettingsIcon}] as const
   const current=data.find(c=>c.id===detail)
   const isArchive=page==='archive'||page==='favorites'
   const status=ocrStatus==='prepared'?t('OCR kaynakları hazır; çevrimdışı kullanım için uygulama önbelleği etkinleşmeli.','OCR resources ready; offline use requires the app cache to activate.'):ocrStatus==='failed'?t('OCR kaynakları indirilemedi. Yeniden deneyin.','OCR resource download failed. Retry.'):typeof ocrStatus==='string'?t('Kaynaklar indiriliyor','Downloading resources')+' · '+ocrStatus:ocrStatus?t('Çevrimdışı tarama hazır','Offline scanning ready'):t('Çevrimdışı tarama için OCR kaynaklarını indirin. İlk taramada gereken dosyalar internetten alınır (yaklaşık 17 MB).','Download OCR resources for offline scanning. The first scan fetches the required files online (about 17 MB).')
@@ -146,7 +147,7 @@ function App(){
         }}/>:
           current?<Detail c={current} t={t} back={()=>setDetail(undefined)} edit={()=>openEditor(current)} favorite={()=>void favorite(current)} remove={()=>setDialog({kind:'delete',items:[current]})} exportCard={share=>exportItems([current],'vcf',share)}/>:
           isArchive?<>{page==='archive'&&intro&&archiveReady&&(!data.length||forceIntro)&&<Onboarding t={t} close={dismissIntro} scan={()=>{go('scan');setMethod('device')}}/>}{page==='archive'&&<BackupControls data={data} state={backupState} t={t} compact/>}<Archive key={page} data={data} favorites={page==='favorites'} t={t} scan={()=>go('scan')} claude={()=>{go('scan');setMethod('claude')}} manual={()=>openEditor(newCard())} detail={showDetail} favorite={c=>void favorite(c)} exportCards={openExport} deleteCards={items=>setDialog({kind:'delete',items})} tagCards={items=>{setTags('');setDialog({kind:'tags',items})}} openArchive={()=>go('archive')}/></>:
-          page==='bridge'?<ContactBridge t={t} archive={data}/>:page==='settings'?<Settings showIntro={()=>{go('archive');setForceIntro(true);setIntro(true)}} backupState={backupState} data={data} t={t} value={settings} change={setSettings} prepare={()=>void prepare()} ocrStatus={status} ocrState={ocrState} onExport={()=>openExport(data)} onDelete={()=>setDialog({kind:'delete',items:data,all:true})} notify={setToast}/>:null}
+          page==='personal'?<Suspense fallback={<p role="status">{t('Kartvizitim yükleniyor…','Loading My Card…')}</p>}><MyBusinessCard t={t} profiles={backupState.personal} archive={data}/></Suspense>:page==='bridge'?<ContactBridge t={t} archive={data}/>:page==='settings'?<Settings showIntro={()=>{go('archive');setForceIntro(true);setIntro(true)}} backupState={backupState} data={data} t={t} value={settings} change={setSettings} prepare={()=>void prepare()} ocrStatus={status} ocrState={ocrState} onExport={()=>openExport(data)} onDelete={()=>setDialog({kind:'delete',items:data,all:true})} notify={setToast}/>:null}
       </main>
     </div>
     <nav className="bottom-nav" aria-label={t('Alt menü','Bottom navigation')}>{navigation.map(({id,name,Icon})=><button key={id} className={(id===page?'active ':'')+(id==='scan'?'scan-nav':'')} aria-current={id===page?'page':undefined} onClick={()=>go(id)}><Icon/>{name}</button>)}</nav>

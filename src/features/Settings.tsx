@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Database, Download, HardDrive, ShieldCheck, Smartphone, SlidersHorizontal, Trash2, Upload } from 'lucide-react'
 import type { Settings as SettingsData,Translate } from '../i18n'
-import { readRestoreFile, restore } from '../services/export'
+import { readFullRestoreFile, restoreFull } from '../services/export'
 import { ClaudeTransfer } from './ClaudeTransfer'
 import { ScanPerformance } from './ScanPerformance'
 import { Dialog } from './Dialog'
@@ -12,12 +12,12 @@ import type { Card } from '../services/cards'
 export function Settings({showIntro,data,backupState,t,value,change,prepare,ocrStatus,ocrState,onExport,onDelete,notify}:{showIntro:()=>void;data:Card[];backupState:ReturnType<typeof useBackup>;t:Translate;value:SettingsData;change:(value:SettingsData)=>void;prepare:()=>void;ocrStatus:string;ocrState:'idle'|'loading'|'ready';onExport:()=>void;onDelete:()=>void;notify:(message:string)=>void}) {
   const [importing,setImporting]=useState(false)
   const [restoreError,setRestoreError]=useState('')
-  const [pending,setPending]=useState<{name:string;records:Awaited<ReturnType<typeof readRestoreFile>>;opener:HTMLElement;added:number;skipped:number;preserved:number}>()
+  const [pending,setPending]=useState<{name:string;records:Awaited<ReturnType<typeof readFullRestoreFile>>['records'];personal:Awaited<ReturnType<typeof readFullRestoreFile>>['personal'];opener:HTMLElement;added:number;skipped:number;preserved:number}>()
   async function read(file:File|undefined,opener:HTMLElement){
     if(!file)return
     setRestoreError('')
     setImporting(true)
-    try{const records=await readRestoreFile(file);setPending({name:file.name,records,opener,...await previewRestore(records)})}
+    try{const {records,personal}=await readFullRestoreFile(file);setPending({name:file.name,records,personal,opener,...await previewRestore(records)})}
     catch{setRestoreError(t('Yedek açılamadı. Geçerli bir Kartvizit JSON dosyası seçin (en fazla 50 MB).','Could not restore. Select a valid Kartvizit JSON backup (up to 50 MB).'))}
     finally{setImporting(false)}
   }
@@ -26,9 +26,9 @@ export function Settings({showIntro,data,backupState,t,value,change,prepare,ocrS
     setRestoreError('')
     setImporting(true)
     try{
-      const result=await restore(pending.records)
+      const result=await restoreFull(pending.records,pending.personal)
       setPending(undefined)
-      notify(t(`${result.added} kayıt eklendi, ${result.skipped} mevcut kayıt korundu.`,`${result.added} records added, ${result.skipped} existing records preserved.`))
+      notify(t(`${result.added} kayıt eklendi, ${result.skipped} mevcut kayıt korundu.`,`${result.added} records added, ${result.skipped} existing records preserved.`)+(pending.personal.length?t(` Kişisel kartvizit: ${result.personalAdded} eklendi, ${result.personalSkipped} korundu.`,` Personal cards: ${result.personalAdded} added, ${result.personalSkipped} preserved.`):''))
     }catch{setRestoreError(t('Yedek geri yüklenemedi. Cihaz depolama alanını kontrol edin.','Could not restore the backup. Check device storage.'))}
     finally{setImporting(false)}
   }
@@ -51,7 +51,7 @@ export function Settings({showIntro,data,backupState,t,value,change,prepare,ocrS
     </div>
     <div className="panel screen-flow">
       <h2><Database/>{t('Veri ve yedekleme','Data and backup')}</h2>
-      <p>{t('JSON yedeğini cihaz dışında saklayarak arşivinizi koruyabilirsiniz. İçe aktarma mevcut kayıtları korur.','Keep a JSON backup outside this device to protect your archive. Importing preserves existing records.')}</p>
+      <p>{t('JSON yedeğini cihaz dışında saklayın. Tam yedek kişisel kartvizitlerin gizli alanlarını ve görsellerini de içerir. İçe aktarma mevcut kayıtları korur.','Keep a JSON backup outside this device. Full backups include hidden personal card fields and images. Importing preserves existing records.')}</p>
       <BackupControls data={data} state={backupState} t={t}/>
       <StorageControls t={t}/>
       <div className="actions"><button onClick={onExport}><Download/>{t('Dışa aktar ve yedekle','Export and back up')}</button><label className="button file-button"><Upload/>{t('Yedeği geri yükle','Restore backup')}<input disabled={importing} type="file" accept=".json,application/json" aria-label={t('Yedek dosyası','Backup file')} onChange={e=>{void read(e.currentTarget.files?.[0],e.currentTarget);e.currentTarget.value=''}}/></label><button className="danger" onClick={onDelete}><Trash2/>{t('Tüm kayıtları sil','Delete all cards')}</button></div>
@@ -76,7 +76,8 @@ export function Settings({showIntro,data,backupState,t,value,change,prepare,ocrS
       <p className="backup-summary"><strong>{pending.name}</strong><span>{pending.records.length} {t('kartvizit bulundu','cards found')}</span></p>
       <p>{pending.added} {t('yeni kayıt eklenecek','new records will be added')} · {pending.skipped} {t('eşleşen kimlik korunacak','matching IDs will be preserved')}</p>
       <p>{t(`${pending.preserved} mevcut arşiv kaydının tamamı korunacak.`,`All ${pending.preserved} existing archive records will be preserved.`)}</p>
-      {!pending.records.length&&<p>{t('Bu yedek boş; arşiv değişmeyecek.','This backup is empty; the archive will not change.')}</p>}
+      {!!pending.personal.length&&<p>{pending.personal.length} {t('kişisel kartvizit bulundu; mevcut kimlikler korunur.','personal cards found; existing IDs are preserved.')}</p>}
+      {!pending.records.length&&!pending.personal.length&&<p>{t('Bu yedek boş; arşiv değişmeyecek.','This backup is empty; the archive will not change.')}</p>}
       <p>{t('Mevcut kayıtlar korunur. Yalnızca yeni kartvizitler eklenir.','Existing records are kept. Only new cards are added.')}</p>
       {restoreError&&<p className="notice" role="alert">{restoreError}</p>}
       <div className="actions"><button disabled={importing} onClick={()=>setPending(undefined)}>{t('İptal','Cancel')}</button><button className="primary" disabled={importing} onClick={()=>void commitRestore()}>{importing?t('Geri yükleniyor…','Restoring…'):t('Geri yüklemeyi onayla','Confirm restore')}</button></div>

@@ -21,3 +21,6 @@ OCR önbelleği kilitli npm varlıklarından oluşturulan SHA-256 manifestiyle d
 
 ## P2 Contact Bridge
 Geçici kişiler React oturum durumunda; dosya ayrıştırma Vite ES module worker'da. XLSX read-excel-file/universal dinamik yüklenir, worker ve bağımlılıkları Workbox precache kapsamındadır. VCF özgün blokları geçici tutulur. Arşiv aktarımı indeksli aday bulma ve tek Dexie transaction kullanır; mevcut modelde sadece isteğe bağlı importSource yeni alanı vardır. P0/P1 tabloları/ölçümleri değişmez.
+
+## P3 My Business Card
+Dexie v3 personalCards tablosu; profesyonel arşivden bağımsız. Tek publicContact projeksiyonu QR/PNG/VCF/metin/isimlendirmeyi besler. Kart Canvas ve QR üretimi cihazda, modül ve QR bağımlılığı dinamik yüklenir; Workbox precache kapsar. Tam yedekte isteğe bağlı personalCards alanı ve personal: parmak izleri, eski v1 ve Artifact DTO değişmeden.

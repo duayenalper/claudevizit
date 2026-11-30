@@ -5,4 +5,5 @@ export * from './card-contract'
 export const db = new Dexie('kartvizit')
 db.version(1).stores({cards:'id, createdAt, company, isFavorite, *tags'})
 db.version(2).stores({backupMeta:'id'})
+db.version(3).stores({personalCards:'id'})
 export const cards: Table<Card,string> = db.table('cards')
