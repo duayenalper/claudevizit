@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { cards, combine, duplicates, fold, matches, newCard, normalizePhone, safeUrl } from '../src/services/cards'
 import { backup, csv, formulaSafe, makeFile, readBackup, readRestoreFile, restore, vcard } from '../src/services/export'
 import { claudeExport, parseClaudeTransfer, importClaudeTransfer, inspectTransfer, transferState } from '../src/services/claude-transfer'
@@ -148,4 +148,70 @@ describe('İncelenen aktarım ve Artifact sözleşmesi',()=>{
     await expect(personal.save([draft.card])).rejects.toThrow('denied')
     expect(await personal.load()).toEqual([])
   })
+})
+
+describe('P0 backup status and storage',()=>{
+  it('detects additions, edits, deletions and photo changes by content',async()=>{
+    const {fingerprint,backupChanges,backupFile,shouldRemind,reminderDefaults}=await import('../src/services/backup')
+    const a=newCard(),b=newCard(),c=newCard()
+    const snapshot={date:new Date().toISOString(),fingerprints:await fingerprint([a,b])}
+    const next=await fingerprint([{...a,photos:['data:image/jpeg;base64,AAAA']},c])
+    expect(backupChanges(next,snapshot)).toEqual({added:1,edited:1,deleted:1,changed:true})
+    expect(backupChanges(await fingerprint([a,b]),snapshot).changed).toBe(false)
+    expect(shouldRemind(next,undefined,reminderDefaults)).toBe(true)
+    expect(shouldRemind(next,snapshot,reminderDefaults)).toBe(false)
+    expect(shouldRemind({...snapshot.fingerprints,...Object.fromEntries(Array.from({length:10},(_,i)=>['new'+i,'hash']))},snapshot,reminderDefaults)).toBe(true)
+    expect(shouldRemind({}, {date:snapshot.date,fingerprints:Object.fromEntries(Array.from({length:5},(_,i)=>['old'+i,'hash']))},reminderDefaults)).toBe(true)
+    expect(shouldRemind(next,snapshot,reminderDefaults,Date.now()+31*86400000)).toBe(true)
+    expect(shouldRemind(next,undefined,{enabled:false,snoozedUntil:0})).toBe(false)
+    expect(shouldRemind(next,undefined,{enabled:true,snoozedUntil:Date.now()+10000})).toBe(false)
+    const file=backupFile([a,b],new Date(2026,10,30,15,30))
+    expect(file.name).toBe('claudevizit-yedek-2026-11-30-1530.json')
+    expect(readBackup(await file.text())).toEqual([a,b])
+    expect(readBackup(await backupFile([]).text())).toEqual([])
+  })
+  it('supports unavailable and denied storage APIs',async()=>{
+    const {storageStatus,requestPersistence}=await import('../src/services/storage')
+    const unavailable={} as StorageManager
+    expect(await storageStatus(unavailable)).toEqual({usage:undefined,quota:undefined,persisted:undefined,supported:false})
+    expect(await requestPersistence(unavailable)).toBe(false)
+    const denied={estimate:async()=>({usage:8,quota:10}),persisted:async()=>false,persist:async()=>false} as StorageManager
+    expect(await storageStatus(denied)).toEqual({usage:8,quota:10,persisted:false,supported:true})
+    expect(await requestPersistence(denied)).toBe(false)
+  })
+  it('keeps reminder preferences on reopening IndexedDB',async()=>{
+    const {backupMeta,saveReminder}=await import('../src/services/backup')
+    await saveReminder({enabled:false,snoozedUntil:0})
+    cards.db.close()
+    await cards.db.open()
+    expect((await backupMeta.get('preferences'))?.preferences?.enabled).toBe(false)
+    await backupMeta.clear()
+  })
+})
+
+it('records only completed backup actions and falls back when file sharing is unavailable',async()=>{
+  const {backupMeta,createBackup}=await import('../src/services/backup')
+  const card=newCard()
+  await backupMeta.clear()
+  try{
+    vi.stubGlobal('navigator',{canShare:()=>true,share:async()=>{throw new DOMException('Cancelled','AbortError')}})
+    expect(await createBackup([card],true)).toBe('cancelled')
+    expect(await backupMeta.get('snapshot')).toBeUndefined()
+    vi.stubGlobal('navigator',{canShare:()=>true,share:async()=>{throw new Error('share failed')}})
+    await expect(createBackup([card],true)).rejects.toThrow('share failed')
+    expect(await backupMeta.get('snapshot')).toBeUndefined()
+    vi.stubGlobal('navigator',{canShare:()=>false})
+    const click=vi.fn()
+    vi.stubGlobal('document',{createElement:()=>({click})})
+    expect(await createBackup([card],true)).toBe('downloaded')
+    expect(click).toHaveBeenCalledOnce()
+    const snapshot=await backupMeta.get('snapshot')
+    expect(Object.keys(snapshot!.snapshot!.fingerprints)).toEqual([card.id])
+    vi.stubGlobal('document',{createElement:()=>({click:()=>{throw new Error('download failed')}})})
+    await expect(createBackup([],false)).rejects.toThrow('download failed')
+    expect(await backupMeta.get('snapshot')).toEqual(snapshot)
+    vi.stubGlobal('navigator',{canShare:()=>true,share:async()=>{}})
+    expect(await createBackup([],true)).toBe('shared')
+    expect(Object.keys((await backupMeta.get('snapshot'))!.snapshot!.fingerprints)).toHaveLength(0)
+  }finally{vi.unstubAllGlobals();await backupMeta.clear()}
 })
