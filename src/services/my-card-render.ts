@@ -55,3 +55,11 @@ export async function cardCanvas(p:PersonalCard){
   return canvas
 }
 export async function canvasFile(canvas:HTMLCanvasElement,name:string){const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('png')),'image/png'));return new File([blob],name,{type:'image/png'})}
+export async function urlQrCanvas(url:string){
+ const {default:QR}=await import('qrcode')
+ const matrix=QR.create(url,{errorCorrectionLevel:'M'}).modules,scale=12
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=(matrix.size+8)*scale
+ const ctx=canvas.getContext('2d')!;ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#000'
+ for(let y=0;y<matrix.size;y++)for(let x=0;x<matrix.size;x++)if(matrix.get(y,x))ctx.fillRect((x+4)*scale,(y+4)*scale,scale,scale)
+ return canvas
+}

@@ -135,10 +135,10 @@ export function ContactNetworking({c,t,rows,profiles,initialAction,eventId}:{c:C
     {deleting&&<Dialog title={t('Kaydı sil','Delete record')} close={()=>setDeleting(undefined)}><p>{t('Bu kayıt kalıcı olarak silinecek.','This record will be permanently deleted.')}</p><button onClick={()=>{run(networking.delete(deleting));setDeleting(undefined)}}>{t('Silmeyi onayla','Confirm deletion')}</button></Dialog>}
   </section>
 }
-export function NetworkingHub({t,rows,cards,openContact,startScan,exportCards}:{t:Translate;rows:NetworkRecord[];cards:Card[];openContact:(id:string,action?:'message'|'follow',eventId?:string)=>void;startScan:(eventId:string)=>void;exportCards:(items:Card[])=>void}){
+export function NetworkingHub({t,rows,cards,openContact,startScan,exportCards,initialGroup='all'}:{initialGroup?:string;t:Translate;rows:NetworkRecord[];cards:Card[];openContact:(id:string,action?:'message'|'follow',eventId?:string)=>void;startScan:(eventId:string)=>void;exportCards:(items:Card[])=>void}){
   const [tab,setTab]=useState<'follow'|'event'|'template'>('follow')
   const [form,setForm]=useState<Editable>()
-  const [group,setGroup]=useState('all')
+  const [group,setGroup]=useState(initialGroup)
   const [followLimit,setFollowLimit]=useState(100)
   const [eventId,setEventId]=useState('')
   const [query,setQuery]=useState('')

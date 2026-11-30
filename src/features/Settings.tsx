@@ -1,3 +1,4 @@
+import {Discovery} from './Discovery'
 import { useState } from 'react'
 import { Database, Download, HardDrive, ShieldCheck, Smartphone, SlidersHorizontal, Trash2, Upload } from 'lucide-react'
 import type { Settings as SettingsData,Translate } from '../i18n'
@@ -9,7 +10,7 @@ import { BackupControls,StorageControls,type useBackup } from './Backup'
 import { previewRestore } from '../services/backup'
 import type { Card } from '../services/cards'
 
-export function Settings({showIntro,data,backupState,t,value,change,prepare,ocrStatus,ocrState,onExport,onDelete,notify}:{showIntro:()=>void;data:Card[];backupState:ReturnType<typeof useBackup>;t:Translate;value:SettingsData;change:(value:SettingsData)=>void;prepare:()=>void;ocrStatus:string;ocrState:'idle'|'loading'|'ready';onExport:()=>void;onDelete:()=>void;notify:(message:string)=>void}) {
+export function Settings({discover,showIntro,data,backupState,t,value,change,prepare,ocrStatus,ocrState,onExport,onDelete,notify}:{discover:(page:'archive'|'bridge'|'personal'|'networking'|'insights')=>void;showIntro:()=>void;data:Card[];backupState:ReturnType<typeof useBackup>;t:Translate;value:SettingsData;change:(value:SettingsData)=>void;prepare:()=>void;ocrStatus:string;ocrState:'idle'|'loading'|'ready';onExport:()=>void;onDelete:()=>void;notify:(message:string)=>void}) {
   const [importing,setImporting]=useState(false)
   const [restoreError,setRestoreError]=useState('')
   const [pending,setPending]=useState<{name:string;records:Awaited<ReturnType<typeof readFullRestoreFile>>['records'];personal:Awaited<ReturnType<typeof readFullRestoreFile>>['personal'];network:Awaited<ReturnType<typeof readFullRestoreFile>>['network'];tools:Awaited<ReturnType<typeof readFullRestoreFile>>['tools'];opener:HTMLElement;added:number;skipped:number;preserved:number}>()
@@ -34,7 +35,7 @@ export function Settings({showIntro,data,backupState,t,value,change,prepare,ocrS
   }
   return <section className="screen-flow settings-screen">
     <div className="page-heading"><h1>{t('Ayarlar','Settings')}</h1></div>
-    <div className="settings-grid">
+    <div className="settings-grid"><Discovery t={t} discover={discover}/>
     <div className="panel screen-flow">
       <h2><SlidersHorizontal/>{t('Uygulama tercihleri','Preferences')}</h2>
       <div className="form-grid">

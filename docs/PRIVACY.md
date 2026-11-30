@@ -15,3 +15,5 @@ P3 kişisel kartlar cihazda IndexedDB'de saklanır. Fotoğraf/logo Canvas ile ye
 P4 şablonlar, manuel görüşme notları, takipler ve etkinlikler yalnızca cihazda saklanır. Tam yedek bunları içerir; paylaşım ve ICS kullanıcı tarafından başlatılır. WhatsApp/e-posta geçmişi okunmaz, otomatik mesaj gönderilmez, harici API/telemetri yoktur. Açılan harici uygulamanın kendi veri işleme koşulları geçerlidir.
 
 P5: Normal deletion retains the contact and its relationships locally in Trash for 30 days; expired entries are removed on app startup. Full JSON backups include Trash, saved smart lists and ignored suggestions. Permanent deletion removes the local trash snapshot, not previously exported backups. Health analysis and formatting checks are entirely local and do not verify contact ownership or reachability. Temporary undo snapshots are held in memory for up to one minute.
+
+P6 personal insights are calculated locally from existing active records. Shareable summaries contain aggregate values only; product sharing uses the public URL without tracking parameters. Static guides do not read local contacts or load the application bundle.
