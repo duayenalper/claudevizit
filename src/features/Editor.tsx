@@ -3,12 +3,13 @@ import { FileText, ScanLine, Save, Plus, Trash2, TriangleAlert, X } from 'lucide
 import { cardSchema, cards, combine, duplicates, labelOf, normalizePhone, phoneKinds, type Card } from '../services/cards'
 import type { Translate } from '../i18n'
 import { correctionCount,updateMetric } from '../services/scan-metrics'
+import {networking,linkInTransaction,moveContactLinks} from '../services/networking-store'
 import type { ScanPreview } from './Scanner'
 
 export const phoneLabel=(t:Translate,kind:Card['phoneNumbers'][number]['kind'])=>({mobile:t('Cep telefonu','Mobile'),work:t('İş telefonu','Work'),fax:t('Faks','Fax'),other:t('Diğer','Other')})[kind]
 const keys=['fullName','firstName','lastName','company','department','jobTitle'] as const
 const autocomplete=['name','given-name','family-name','organization','off','organization-title']
-export function Editor({metricId,initial,previews,t,close,onSaved,rescan}:{metricId?:string;initial:Card;previews?:ScanPreview[];t:Translate;close:()=>void;onSaved:(id:string)=>void;rescan?:()=>void}) {
+export function Editor({existingCard=false,eventId,metricId,initial,previews,t,close,onSaved,rescan}:{existingCard?:boolean;eventId?:string;metricId?:string;initial:Card;previews?:ScanPreview[];t:Translate;close:()=>void;onSaved:(id:string)=>void;rescan?:()=>void}) {
   const [draft,setDraft]=useState(initial)
   const [candidate,setCandidate]=useState<Card[]>([])
   const [target,setTarget]=useState('')
@@ -40,19 +41,23 @@ export function Editor({metricId,initial,previews,t,close,onSaved,rescan}:{metri
       if(!labelOf(next) && !next.phoneNumbers.length && !next.emailAddresses.length) {
         setError(t('Bir ad, şirket, telefon veya e-posta girin.','Enter a name, company, phone or email.'));return
       }
-      const id=await cards.db.transaction('rw',cards,async()=>{
+      const id=await cards.db.transaction('rw',cards,networking,async()=>{
         const matches=duplicates(next,await cards.toArray())
         if(matches.length&&!mode){
           setCandidate(matches);setTarget(matches[0].id);return
         }
         const existing=mode==='replace'||mode==='merge'?matches.find(m=>m.id===target):undefined
         if((mode==='replace'||mode==='merge')&&!existing)throw new Error('Duplicate changed')
-        const record=cardSchema.parse(existing?combine(existing,next,mode==='merge'):next)
+        const merged=existing?combine(existing,next,mode==='merge'):next
+        if(mode==='merge'&&existing){const photos=[...new Set([...(existing.photos??[]),...(next.photos??[])])];if(photos.length>2)throw new Error('Photo limit');if(photos.length)merged.photos=photos;merged.isFavorite=existing.isFavorite||next.isFavorite}
+        const record=cardSchema.parse(merged)
         await cards.put(record)
+        if(mode==='merge'&&existing&&initial.id!==record.id&&await cards.get(initial.id)){await moveContactLinks(initial.id,record.id);await cards.delete(initial.id)}
+        if(eventId)await linkInTransaction(record.id,eventId)
         return record.id
       })
       if(id){if(metricId)updateMetric(metricId,{saved:true,corrections:correctionCount(initial,next),error:undefined});onSaved(id)}
-    } catch {if(metricId)updateMetric(metricId,{error:'storage'});setError(t('Kayıt tamamlanamadı. Alanları ve cihaz depolama alanını kontrol edin.','Save failed. Check the fields and device storage.'))}
+    } catch (error) {if(metricId)updateMetric(metricId,{error:'storage'});setError(error instanceof Error&&error.message==='Photo limit'?t('İki kartta toplam ikiden fazla fotoğraf var. Fotoğrafları kaybetmemek için ayrı kayıt olarak saklayın.','More than two photos across both cards. Keep separate records to avoid losing photos.'):t('Kayıt tamamlanamadı. Alanları ve cihaz depolama alanını kontrol edin.','Save failed. Check the fields and device storage.'))}
     finally {setSaving(false)}
   }
   return <form className="screen-flow" onSubmit={e=>{e.preventDefault();void save()}}>
@@ -116,7 +121,8 @@ export function Editor({metricId,initial,previews,t,close,onSaved,rescan}:{metri
       ] as const).map(([card,label])=>
         <div key={label}><h3>{label}</h3><strong>{labelOf(card)}</strong><p>{card.company}</p><p>{[...card.emailAddresses,...card.phoneNumbers.map(phone=>phone.number)].join(' · ')}</p></div>
       )}</div>}
-      <div className="actions"><button disabled={saving} type="button" onClick={()=>void save('replace')}>{t('Mevcut kaydı güncelle','Update existing')}</button><button disabled={saving} type="button" onClick={()=>void save('merge')}>{t('İki kaydı birleştir','Merge records')}</button><button disabled={saving} type="button" onClick={()=>void save('new')}>{t('Yeni kayıt olarak ekle','Save as new')}</button><button type="button" onClick={close}>{t('İşlemi iptal et','Cancel operation')}</button></div>
+      {existingCard&&<p className="notice">{t('Birleştir seçeneği kaynak arşiv kaydını kaldırır; görüşmeler, takipler ve etkinlik bağlantıları hedef kayda taşınır.','Merge removes the source archive record and moves interactions, follow-ups and event links to the target.')}</p>}
+      <div className="actions"><button disabled={saving} type="button" onClick={()=>void save('replace')}>{t('Mevcut kaydı güncelle','Update existing')}</button><button disabled={saving} type="button" title={t('Mevcut kayıtlar birleştirilirse kaynak kayıt silinir; takip ve geçmiş hedefe taşınır.','When merging stored contacts, source is removed and relationships move to target.')} onClick={()=>void save('merge')}>{t('İki kaydı birleştir','Merge records')}</button><button disabled={saving} type="button" onClick={()=>void save('new')}>{t('Yeni kayıt olarak ekle','Save as new')}</button><button type="button" onClick={close}>{t('İşlemi iptal et','Cancel operation')}</button></div>
     </section>}
     {error&&<p className="notice" role="alert">{error}</p>}
     <div className="actions form-actions"><button className="primary" disabled={saving} type="submit"><Save/>{t('Kaydet','Save')}</button><button type="button" onClick={close}>{t('İptal','Cancel')}</button>{rescan&&<button type="button" onClick={rescan}>{t('Tarama ekranına dön','Return to scanner')}</button>}</div>

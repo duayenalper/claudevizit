@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client'
 import { liveQuery } from 'dexie'
 import { registerSW } from 'virtual:pwa-register'
 import { Archive as ArchiveIcon, ArrowLeftRight, Check, Cloud, ContactRound, Copy, Download, HardDrive, Plus, ScanLine, Settings as SettingsIcon, ShieldCheck, Star, Wifi, WifiOff, X } from 'lucide-react'
+import {FollowSummary} from './features/FollowSummary'
+import {deleteContacts,eventsOf} from './services/networking-store'
 import { ContactBridge } from './features/ContactBridge'
 import { Archive } from './features/Archive'
 import { ClaudeScan, ClaudeTransfer } from './features/ClaudeTransfer'
@@ -21,9 +23,11 @@ import { clipboardTable, deliver, makeFile, type Format } from './services/expor
 import { ocrReady, prepareOcr } from './services/ocr'
 import './styles.css'
 
-type Page='archive'|'scan'|'favorites'|'settings'|'bridge'|'personal'
+type Page='archive'|'scan'|'favorites'|'settings'|'bridge'|'personal'|'networking'
 type Dialog={kind:'export'|'delete'|'tags';items:Card[];all?:boolean;fullBackup?:boolean}
 const empty:Card[]=[]
+const ContactNetworking=lazy(()=>import('./features/Networking').then(m=>({default:m.ContactNetworking})))
+const NetworkingHub=lazy(()=>import('./features/Networking').then(m=>({default:m.NetworkingHub})))
 const MyBusinessCard=lazy(()=>import('./features/MyBusinessCard').then(m=>({default:m.MyBusinessCard})))
 function App(){
   const [intro,setIntro]=useState(()=>!existingInstall())
@@ -34,7 +38,11 @@ function App(){
   const [data,setData]=useState(empty)
   const [archiveReady,setArchiveReady]=useState(false)
   const [detail,setDetail]=useState<string>()
-  const [editor,setEditor]=useState<{card:Card;scanId?:string;previews?:ScanPreview[];metricId?:string}>()
+  const [detailAction,setDetailAction]=useState<'message'|'follow'>()
+  const [detailEvent,setDetailEvent]=useState<string>()
+  const [captureEvent,setCaptureEvent]=useState('')
+  const [archiveEvent,setArchiveEvent]=useState('')
+  const [editor,setEditor]=useState<{card:Card;scanId?:string;previews?:ScanPreview[];metricId?:string;eventId?:string}>()
   const [saved,setSaved]=useState<string[]>([])
   const [dialog,setDialog]=useState<Dialog>()
   const [tags,setTags]=useState('')
@@ -43,6 +51,11 @@ function App(){
   const [toast,setToast]=useState('')
   const [storageError,setStorageError]=useState(false)
   const backupState=useBackup(data,archiveReady&&!storageError)
+  const networkRows=backupState.network??[]
+  const events=eventsOf(networkRows)
+  const activeEvent=events.find(e=>e.collecting&&e.status==='active')
+  const eventIds=archiveEvent?new Set(networkRows.filter(r=>r.kind==='link'&&r.eventId===archiveEvent).map(r=>r.kind==='link'?r.cardId:'')):undefined
+  const archiveData=eventIds?data.filter(c=>eventIds.has(c.id)):data
   const [online,setOnline]=useState(navigator.onLine)
   const [ocrStatus,setOcrStatus]=useState<string|boolean>(false)
   const [hasUpdate,setHasUpdate]=useState(false)
@@ -71,9 +84,10 @@ function App(){
   },[settings])
   useEffect(()=>{if(!toast)return;const timer=setTimeout(()=>setToast(''),5500);return()=>clearTimeout(timer)},[toast])
   function dismissIntro(){finishOnboarding();setIntro(false);setForceIntro(false)}
-  function go(next:Page){dismissIntro();setPage(next);setEditor(undefined);setDetail(undefined);if(next!=='scan'){setSaved([]);setMethod(undefined)};window.scrollTo(0,0)}
-  function showDetail(id:string){setDetail(id);window.scrollTo(0,0)}
-  function openEditor(card:Card,scanId?:string,previews?:ScanPreview[],metricId?:string){setEditor({card,scanId,previews,metricId});window.scrollTo(0,0)}
+  function go(next:Page){dismissIntro();setPage(next);setEditor(undefined);setDetail(undefined);setDetailAction(undefined);setDetailEvent(undefined);if(next==='scan')setCaptureEvent(activeEvent?.id??'');if(next!=='scan'){setSaved([]);setMethod(undefined)};window.scrollTo(0,0)}
+  function showDetail(id:string){setDetailAction(undefined);setDetailEvent(undefined);setDetail(id);window.scrollTo(0,0)}
+  function openNetworkContact(id:string,action?:'message'|'follow',eventId?:string){go('archive');setDetail(id);setDetailAction(action);setDetailEvent(eventId)}
+  function openEditor(card:Card,scanId?:string,previews?:ScanPreview[],metricId?:string){setEditor({card,scanId,previews,metricId,eventId:page==='scan'?captureEvent||undefined:!data.some(c=>c.id===card.id)?activeEvent?.id:undefined});window.scrollTo(0,0)}
   function closeEditor(){
     setEditor(undefined)
     window.scrollTo(0,0)
@@ -99,7 +113,7 @@ function App(){
     catch{setToast(t('İşlem tamamlanamadı. Cihaz izinlerini ve depolama alanını kontrol edin.','The operation failed. Check device permissions and available storage.'))}
     finally{setBusy(false)}
   }
-  function exportItems(items:Card[],format:Format,share=false,fullBackup=false){void operation(async()=>{if(format==='json'&&fullBackup){if(!backupState.ready||backupState.error)throw new Error('Backup not ready');const result=await createBackup(items,share,backupState.personal??[]);setToast(result==='cancelled'?t('Paylaşım iptal edildi.','Sharing cancelled.'):t('Yedek oluşturuldu; cihaz dışında saklandığı doğrulanamaz.','Backup created; external storage cannot be verified.'))}else await deliver(await makeFile(items,format),share)},false)}
+  function exportItems(items:Card[],format:Format,share=false,fullBackup=false){void operation(async()=>{if(format==='json'&&fullBackup){if(!backupState.ready||backupState.error)throw new Error('Backup not ready');const result=await createBackup(items,share,backupState.personal??[],backupState.network??[]);setToast(result==='cancelled'?t('Paylaşım iptal edildi.','Sharing cancelled.'):t('Yedek oluşturuldu; cihaz dışında saklandığı doğrulanamaz.','Backup created; external storage cannot be verified.'))}else await deliver(await makeFile(items,format),share)},false)}
   const navigation=[{id:'archive',name:t('Kartvizitler','Cards'),Icon:ArchiveIcon},{id:'scan',name:t('Tara','Scan'),Icon:ScanLine},{id:'favorites',name:t('Favoriler','Favorites'),Icon:Star},{id:'bridge',name:t('Rehber','Contacts'),Icon:ArrowLeftRight},{id:'personal',name:t('Kartvizitim','My Card'),Icon:ContactRound},{id:'settings',name:t('Ayarlar','Settings'),Icon:SettingsIcon}] as const
   const current=data.find(c=>c.id===detail)
   const isArchive=page==='archive'||page==='favorites'
@@ -131,6 +145,7 @@ function App(){
         {storageError&&<p className="notice" role="alert">{t('Yerel arşiv açılamadı. Tarayıcının depolama izinlerini kontrol edin.','The local archive could not open. Check browser storage permissions.')}</p>}
         {page==='scan'&&<div hidden={!!editor} className="screen-flow">
           <div className="page-heading"><h1>{t('Kartvizit ekle','Add a business card')}</h1><button onClick={()=>openEditor(newCard())}><Plus/>{t('Manuel ekle','Add manually')}</button></div>
+          {events.some(e=>e.status==='active')&&<label>{t('Tarama etkinliği','Scan event')}<select aria-label={t('Tarama etkinliği','Scan event')} value={captureEvent} onChange={e=>setCaptureEvent(e.target.value)}><option value="">{t('Etkinlik yok','No event')}</option>{events.filter(e=>e.status==='active').map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</select></label>}
           <div className="scan-methods" data-chosen={!!method} role="group" aria-label={t('Ekleme yöntemi','Adding method')}>
             {scanMethods.map(({id,Icon,name,description})=><button key={id} aria-label={name} aria-describedby={`method-${id}-hint`} aria-pressed={method===id} onClick={()=>setMethod(id)}>
               <span className="method-icon"><Icon/></span><span><strong>{name}</strong><small id={`method-${id}-hint`}>{description}</small></span>
@@ -140,14 +155,14 @@ function App(){
           {method==='claude'&&<ClaudeTransfer t={t} notify={setToast} online={online}/>}
           {method&&<div hidden={method!=='device'} className="screen-flow"><div className="scan-status" data-state={ocrState}><HardDrive/><span role="status">{status}</span>{ocrStatus!==true&&<button className="plain" disabled={ocrState==='loading'} onClick={()=>void prepare()}>{t('OCR kaynaklarını indir','Download OCR resources')}</button>}</div><Scanner t={t} settings={settings} onReview={openEditor} saved={saved}/></div>}
         </div>}
-        {editor?<Editor key={editor.card.id} initial={editor.card} metricId={editor.metricId} previews={editor.previews} t={t} close={closeEditor} rescan={editor.scanId?closeEditor:undefined} onSaved={id=>{
+        {editor?<>{events.some(e=>e.status==='active')&&<div className="panel"><label>{t('Kaydedilecek etkinlik','Event for this card')}<select aria-label={t('Kaydedilecek etkinlik','Event for this card')} value={editor.eventId??''} onChange={e=>setEditor(old=>old?{...old,eventId:e.target.value||undefined}:old)}><option value="">{t('Etkinlik yok','No event')}</option>{events.filter(e=>e.status==='active').map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</select></label></div>}<Editor existingCard={data.some(c=>c.id===editor.card.id)} eventId={editor.eventId} key={editor.card.id} initial={editor.card} metricId={editor.metricId} previews={editor.previews} t={t} close={closeEditor} rescan={editor.scanId?closeEditor:undefined} onSaved={id=>{
           if(editor.scanId){setSaved(old=>[...old,editor.scanId!]);closeEditor()}
           else {go('archive');showDetail(id)}
           setToast(t('Kartvizit kaydedildi.','Card saved.'))
-        }}/>:
-          current?<Detail c={current} t={t} back={()=>setDetail(undefined)} edit={()=>openEditor(current)} favorite={()=>void favorite(current)} remove={()=>setDialog({kind:'delete',items:[current]})} exportCard={share=>exportItems([current],'vcf',share)}/>:
-          isArchive?<>{page==='archive'&&intro&&archiveReady&&(!data.length||forceIntro)&&<Onboarding t={t} close={dismissIntro} scan={()=>{go('scan');setMethod('device')}}/>}{page==='archive'&&<BackupControls data={data} state={backupState} t={t} compact/>}<Archive key={page} data={data} favorites={page==='favorites'} t={t} scan={()=>go('scan')} claude={()=>{go('scan');setMethod('claude')}} manual={()=>openEditor(newCard())} detail={showDetail} favorite={c=>void favorite(c)} exportCards={openExport} deleteCards={items=>setDialog({kind:'delete',items})} tagCards={items=>{setTags('');setDialog({kind:'tags',items})}} openArchive={()=>go('archive')}/></>:
-          page==='personal'?<Suspense fallback={<p role="status">{t('Kartvizitim yükleniyor…','Loading My Card…')}</p>}><MyBusinessCard t={t} profiles={backupState.personal} archive={data}/></Suspense>:page==='bridge'?<ContactBridge t={t} archive={data}/>:page==='settings'?<Settings showIntro={()=>{go('archive');setForceIntro(true);setIntro(true)}} backupState={backupState} data={data} t={t} value={settings} change={setSettings} prepare={()=>void prepare()} ocrStatus={status} ocrState={ocrState} onExport={()=>openExport(data)} onDelete={()=>setDialog({kind:'delete',items:data,all:true})} notify={setToast}/>:null}
+        }}/></>:
+          current?<><Detail c={current} t={t} back={()=>setDetail(undefined)} edit={()=>openEditor(current)} favorite={()=>void favorite(current)} remove={()=>setDialog({kind:'delete',items:[current]})} exportCard={share=>exportItems([current],'vcf',share)}/><Suspense fallback={<p role="status">{t('İletişim yükleniyor…','Loading communication…')}</p>}><ContactNetworking key={current.id+':'+(detailAction??'')+':'+(detailEvent??'')} c={current} t={t} rows={networkRows} profiles={backupState.personal??[]} initialAction={detailAction} eventId={detailEvent}/></Suspense></>:
+          isArchive?<>{page==='archive'&&intro&&archiveReady&&(!data.length||forceIntro)&&<Onboarding t={t} close={dismissIntro} scan={()=>{go('scan');setMethod('device')}}/>}{page==='archive'&&<><BackupControls data={data} state={backupState} t={t} compact/><FollowSummary rows={networkRows} t={t} open={()=>go('networking')}/>{events.length>0&&<div className="panel"><label>{t('Etkinliğe göre filtrele','Filter by event')}<select aria-label={t('Etkinliğe göre filtrele','Filter by event')} value={archiveEvent} onChange={e=>setArchiveEvent(e.target.value)}><option value="">{t('Tüm kişiler','All contacts')}</option>{events.map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</select></label></div>}</>}<Archive key={page+':'+archiveEvent} data={page==='archive'?archiveData:data} favorites={page==='favorites'} t={t} scan={()=>go('scan')} claude={()=>{go('scan');setMethod('claude')}} manual={()=>openEditor(newCard())} detail={showDetail} favorite={c=>void favorite(c)} exportCards={openExport} deleteCards={items=>setDialog({kind:'delete',items})} tagCards={items=>{setTags('');setDialog({kind:'tags',items})}} openArchive={()=>go('archive')}/></>:
+          page==='networking'?<Suspense fallback={<p role="status">{t('İlişkiler yükleniyor…','Loading networking…')}</p>}><NetworkingHub t={t} rows={networkRows} cards={data} openContact={openNetworkContact} startScan={eventId=>{go('scan');setCaptureEvent(eventId);setMethod('device')}} exportCards={openExport}/></Suspense>:page==='personal'?<Suspense fallback={<p role="status">{t('Kartvizitim yükleniyor…','Loading My Card…')}</p>}><MyBusinessCard t={t} profiles={backupState.personal} archive={data}/></Suspense>:page==='bridge'?<ContactBridge t={t} archive={data}/>:page==='settings'?<Settings showIntro={()=>{go('archive');setForceIntro(true);setIntro(true)}} backupState={backupState} data={data} t={t} value={settings} change={setSettings} prepare={()=>void prepare()} ocrStatus={status} ocrState={ocrState} onExport={()=>openExport(data)} onDelete={()=>setDialog({kind:'delete',items:data,all:true})} notify={setToast}/>:null}
       </main>
     </div>
     <nav className="bottom-nav" aria-label={t('Alt menü','Bottom navigation')}>{navigation.map(({id,name,Icon})=><button key={id} className={(id===page?'active ':'')+(id==='scan'?'scan-nav':'')} aria-current={id===page?'page':undefined} onClick={()=>go(id)}><Icon/>{name}</button>)}</nav>
@@ -159,7 +174,7 @@ function App(){
         <button disabled={busy} onClick={()=>void operation(async()=>{await navigator.clipboard.writeText(clipboardTable(dialog.items));setToast(t('Tablo panoya kopyalandı.','Table copied.'))},false)}><Copy/>{t('Tabloyu kopyala','Copy table')}</button>
         <button disabled={busy} onClick={()=>void operation(async()=>{await deliver(new File([claudeExport(dialog.items)],'claudevizit-claude.json',{type:'application/json'}),shareExport)},false)}><Download/>{t('Fotoğrafsız JSON indir','Download photo-free JSON')}</button>
         <button disabled={busy} onClick={()=>void operation(async()=>{await navigator.clipboard.writeText(claudeExport(dialog.items));setToast(t('Fotoğrafsız JSON kopyalandı.','Photo-free JSON copied.'))},false)}><Copy/>{t('Fotoğrafsız JSON kopyala','Copy photo-free JSON')}</button>
-      </div>{typeof navigator.canShare==='function'&&<label className="check"><input type="checkbox" checked={shareExport} onChange={e=>setShareExport(e.target.checked)}/>{t('Dosyayı paylaş','Share the file')}</label>}</>:dialog.kind==='delete'?<><p>{dialog.items.length===1&&labelOf(dialog.items[0])?<><strong>{labelOf(dialog.items[0])}</strong> {t('cihazdan silinecek. Bu işlem geri alınamaz.','will be removed from this device. This cannot be undone.')}</>:t(`${dialog.items.length} kartvizit cihazdan silinecek. Bu işlem geri alınamaz.`,`${dialog.items.length} cards will be removed from this device. This cannot be undone.`)}</p><div className="actions"><button onClick={()=>setDialog(undefined)} disabled={busy}>{t('İptal','Cancel')}</button><button className="danger danger-confirm" disabled={busy} onClick={()=>void operation(async()=>{if(dialog.all)await cards.clear();else await cards.bulkDelete(dialog.items.map(c=>c.id));setDetail(undefined);setToast(t('Kayıtlar silindi.','Cards deleted.'))})}>{dialog.all?t('Tümünü kalıcı sil','Permanently delete all'):t('Kalıcı sil','Permanently delete')}</button></div></>:<form className="screen-flow" onSubmit={e=>{e.preventDefault();void operation(async()=>{
+      </div>{typeof navigator.canShare==='function'&&<label className="check"><input type="checkbox" checked={shareExport} onChange={e=>setShareExport(e.target.checked)}/>{t('Dosyayı paylaş','Share the file')}</label>}</>:dialog.kind==='delete'?<><p>{dialog.items.length===1&&labelOf(dialog.items[0])?<><strong>{labelOf(dialog.items[0])}</strong> {t('cihazdan silinecek. Bu işlem geri alınamaz.','will be removed from this device. This cannot be undone.')}</>:t(`${dialog.items.length} kartvizit cihazdan silinecek. Bu işlem geri alınamaz.`,`${dialog.items.length} cards will be removed from this device. This cannot be undone.`)}</p><p>{t('Bu kişilere bağlı takip, iletişim geçmişi ve etkinlik ilişkileri de silinir.','Related follow-ups, interaction history and event links will also be deleted.')}</p><div className="actions"><button onClick={()=>setDialog(undefined)} disabled={busy}>{t('İptal','Cancel')}</button><button className="danger danger-confirm" disabled={busy} onClick={()=>void operation(async()=>{await deleteContacts(dialog.all?undefined:dialog.items.map(c=>c.id));setDetail(undefined);setToast(t('Kayıtlar silindi.','Cards deleted.'))})}>{dialog.all?t('Tümünü kalıcı sil','Permanently delete all'):t('Kalıcı sil','Permanently delete')}</button></div></>:<form className="screen-flow" onSubmit={e=>{e.preventDefault();void operation(async()=>{
         const added=tags.split(',').map(s=>s.trim()).filter(Boolean)
         await cards.db.transaction('rw',cards,async()=>{
           const latest=await cards.bulkGet(dialog.items.map(c=>c.id))
