@@ -60,10 +60,12 @@ export async function applyPlans(plans:{before:Card[];after:Card}[]){
 }
 export async function undoPlans(){
   const op=last;if(!op||op.expires<Date.now())throw new Error('Expired undo')
-  await db.transaction('rw',cards,networking,async()=>{
+  await db.transaction('rw',cards,networking,archiveTools,async()=>{
     const ids=op.before.map(c=>c.id),current=await cards.bulkGet(ids)
-    if(!same(current,ids.map(id=>op.after.find(c=>c.id===id))))throw new Error('Newer changes')
+    if(!same(current,ids.map(id=>op.after.find(c=>c.id===id)))||(await archiveTools.bulkGet(ids.map(id=>'trash:'+id))).some(Boolean))throw new Error('Newer changes')
     const relations=await networking.where('cardId').anyOf(ids).toArray()
+    const reserved=new Set((await archiveTools.where('kind').equals('trash').toArray()).flatMap(r=>r.kind==='trash'?r.relations.map(x=>x.id):[]))
+    if(op.beforeRelations.some(r=>reserved.has(r.id)))throw new Error('Newer relations')
     if(!same(relations,op.afterRelations))throw new Error('Newer relations')
     await networking.bulkDelete(relations.map(r=>r.id));await cards.bulkPut(op.before);await networking.bulkAdd(op.beforeRelations)
   });last=undefined;clearTimeout(undoTimer)

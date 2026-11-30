@@ -1,11 +1,13 @@
 import {db} from './cards'
 import {personalSchema,personalLimit,type PersonalCard} from './my-card-contract'
 export const personalCards=db.table<PersonalCard,string>('personalCards')
-export async function savePersonal(input:PersonalCard){
+export async function savePersonal(input:PersonalCard,expectedExists?:boolean){
   const item=personalSchema.parse({...input,updatedAt:new Date().toISOString()})
   if(!item.contact.fullName.trim()&&!item.contact.firstName.trim()&&!item.contact.lastName.trim()&&!item.contact.company.trim())throw new Error('identity')
   await db.transaction('rw',personalCards,async()=>{
     const all=await personalCards.toArray()
+    const previous=all.find(c=>c.id===item.id)
+    if(expectedExists!==undefined&&!!previous!==expectedExists||previous&&previous.updatedAt!==input.updatedAt)throw new Error('Stale profile')
     if(!all.some(c=>c.id===item.id)&&all.length>=personalLimit)throw new Error('limit')
     item.isDefault=item.isDefault||!all.some(c=>c.isDefault)
     if(item.isDefault)await personalCards.bulkPut(all.filter(c=>c.id!==item.id&&c.isDefault).map(c=>({...c,isDefault:false,updatedAt:item.updatedAt})))

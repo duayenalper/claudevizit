@@ -12,6 +12,7 @@ const keys=['fullName','firstName','lastName','company','department','jobTitle']
 const autocomplete=['name','given-name','family-name','organization','off','organization-title']
 export function Editor({existingCard=false,eventId,metricId,initial,previews,t,close,onSaved,rescan}:{existingCard?:boolean;eventId?:string;metricId?:string;initial:Card;previews?:ScanPreview[];t:Translate;close:()=>void;onSaved:(id:string,undoable?:boolean)=>void;rescan?:()=>void}) {
   const [draft,setDraft]=useState(initial)
+  const [wasExisting]=useState(existingCard)
   const [candidate,setCandidate]=useState<Card[]>([])
   const [target,setTarget]=useState('')
   const [error,setError]=useState('')
@@ -44,12 +45,14 @@ export function Editor({existingCard=false,eventId,metricId,initial,previews,t,c
       }
       let undo:Undo|undefined
       const id=await cards.db.transaction('rw',cards,networking,async()=>{
+        const current=await cards.get(initial.id)
+        if(wasExisting&&JSON.stringify(current)!==JSON.stringify(initial)||!wasExisting&&current)throw new Error('Stale card')
         const matches=duplicates(next,await cards.toArray())
         if(matches.length&&!mode){
           setCandidate(matches);setTarget(matches[0].id);return
         }
         const existing=mode==='replace'||mode==='merge'?matches.find(m=>m.id===target):undefined
-        if((mode==='replace'||mode==='merge')&&!existing)throw new Error('Duplicate changed')
+        if((mode==='replace'||mode==='merge')&&(!existing||JSON.stringify(existing)!==JSON.stringify(duplicate)))throw new Error('Duplicate changed')
         const merged=existing?combine(existing,next,mode==='merge'):next
         if(mode==='merge'&&existing){const photos=[...new Set([...(existing.photos??[]),...(next.photos??[])])];if(photos.length>2)throw new Error('Photo limit');if(photos.length)merged.photos=photos;merged.isFavorite=existing.isFavorite||next.isFavorite}
         const record=cardSchema.parse(merged)
@@ -63,7 +66,7 @@ export function Editor({existingCard=false,eventId,metricId,initial,previews,t,c
         return record.id
       })
       if(id){if(metricId)updateMetric(metricId,{saved:true,corrections:correctionCount(initial,next),error:undefined});if(undo)registerUndo(undo);onSaved(id,!!undo)}
-    } catch (error) {if(metricId)updateMetric(metricId,{error:'storage'});setError(error instanceof Error&&error.message==='Photo limit'?t('İki kartta toplam ikiden fazla fotoğraf var. Fotoğrafları kaybetmemek için ayrı kayıt olarak saklayın.','More than two photos across both cards. Keep separate records to avoid losing photos.'):t('Kayıt tamamlanamadı. Alanları ve cihaz depolama alanını kontrol edin.','Save failed. Check the fields and device storage.'))}
+    } catch (error) {if(metricId)updateMetric(metricId,{error:'storage'});setError(error instanceof Error&&['Stale card','Duplicate changed'].includes(error.message)?t('Kayıt başka bir işlemde değişti. Düzenleyiciyi kapatıp güncel kaydı yeniden açın.','The record changed in another operation. Close the editor and reopen the current record.'):error instanceof Error&&error.message==='Photo limit'?t('İki kartta toplam ikiden fazla fotoğraf var. Fotoğrafları kaybetmemek için ayrı kayıt olarak saklayın.','More than two photos across both cards. Keep separate records to avoid losing photos.'):t('Kayıt tamamlanamadı. Alanları ve cihaz depolama alanını kontrol edin.','Save failed. Check the fields and device storage.'))}
     finally {setSaving(false)}
   }
   return <form className="screen-flow" onSubmit={e=>{e.preventDefault();void save()}}>

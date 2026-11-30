@@ -940,3 +940,35 @@ test('P6 static pages and allowed direct tool entry',async({page,context})=>{
  const nojs=await context.browser()!.newContext({javaScriptEnabled:false})
  try{const p=await nojs.newPage();await p.goto('http://127.0.0.1:4173/claudevizit/en/vcf-converter/');await expect(p.getByRole('heading',{name:'VCF, CSV and Excel converter'})).toBeVisible()}finally{await nojs.close()}
 })
+
+test('R1-FINAL stale editor does not overwrite newer contact',async({page,context})=>{
+ await home(page);await create(page,'Synthetic Concurrent')
+ await page.getByRole('button',{name:/Synthetic Concurrent Örnek/}).click()
+ await page.getByRole('button',{name:'Düzenle',exact:true}).click()
+ await page.getByLabel('Notlar',{exact:true}).fill('Older draft')
+ const other=await context.newPage()
+ try{await other.goto('http://127.0.0.1:4173/claudevizit/')
+ await other.getByRole('button',{name:/Synthetic Concurrent Örnek/}).click()
+ await other.getByRole('button',{name:'Düzenle',exact:true}).click()
+ await other.getByLabel('Notlar',{exact:true}).fill('Newer committed note')
+ await other.getByRole('button',{name:'Kaydet',exact:true}).click()
+ await expect(other.getByText('Newer committed note')).toBeVisible()
+ await page.getByRole('button',{name:'Kaydet',exact:true}).click()
+ await expect(page.getByText(/Kayıt başka bir işlemde değişti/)).toBeVisible()
+ await other.reload();await other.getByRole('button',{name:/Synthetic Concurrent Örnek/}).click()
+ await expect(other.getByText('Newer committed note')).toBeVisible()
+ }finally{await other.close()}
+})
+
+test('R1-FINAL responsive overview and core tools at seven widths',async({page})=>{
+ await home(page);await create(page,'Synthetic Long Contact '+ 'Example '.repeat(8))
+ for(const width of [320,375,390,430,768,1024,1440]){
+   await page.setViewportSize({width,height:900})
+   for(const tool of ['bridge','my-card','insights','health']){
+     await page.goto('/claudevizit/?tool='+tool)
+     await expect(page.getByRole('main')).toBeVisible()
+     await expect(page.getByRole('heading',{name:({bridge:'Rehber Köprüsü','my-card':'Kartvizitim',insights:'İstatistikler',health:'Kartvizitler'})[tool],exact:true})).toBeVisible()
+     expect(await page.evaluate(()=>document.documentElement.scrollWidth),width+' '+tool).toBeLessThanOrEqual(width)
+   }
+ }
+})

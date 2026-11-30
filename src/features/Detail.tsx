@@ -1,5 +1,5 @@
 import { ArrowLeft, Building2, Download, Mail, MapPin, MessageCircle, Pencil, Phone, ScanLine, Share2, Star, Trash2 } from 'lucide-react'
-import { labelOf, normalizePhone, safeUrl, type Card } from '../services/cards'
+import { labelOf, dialablePhone, safeUrl, type Card } from '../services/cards'
 import { addressText } from '../services/export'
 import type { Translate } from '../i18n'
 import { phoneLabel } from './Editor'
@@ -20,8 +20,8 @@ export function Detail({c,t,back,edit,favorite,remove,exportCard}:{c:Card;t:Tran
     <div className="panel screen-flow">
       <h2>{t('İletişim bilgileri','Contact information')}</h2>
       {c.phoneNumbers.map((p,i)=>{
-        const number=c.importSource?p.number.trim().replace(/^00/,'+').replace(/[^0-9+]/g,''):normalizePhone(p.number)
-        return <div key={i} className="actions"><a className="button" href={/^[+]?[0-9]{7,15}$/.test(number)?'tel:'+number:undefined}><Phone/>{phoneLabel(t,p.kind)} · {p.number}</a>{p.kind!=='fax'&&/^\+[1-9]\d{6,14}$/.test(number)&&<a className="button" href={'https://wa.me/'+number.slice(1)} target="_blank" rel="noopener noreferrer"><MessageCircle/>WhatsApp</a>}</div>
+        const number=dialablePhone(p.number,!!c.importSource)
+        return <div key={i} className="actions"><a className="button" href={number?'tel:'+number:undefined}><Phone/>{phoneLabel(t,p.kind)} · {p.number}</a>{p.kind!=='fax'&&number&&/^\+[1-9]\d{6,14}$/.test(number)&&<a className="button" href={'https://wa.me/'+number.slice(1)} target="_blank" rel="noopener noreferrer"><MessageCircle/>WhatsApp</a>}</div>
       })}
       {c.emailAddresses.map((e,i)=><a className="detail-link" key={i} href={/^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$/.test(e)?'mailto:'+encodeURIComponent(e):undefined}><Mail/>{e}</a>)}
       {[...c.websites,...c.socialLinks].map((url,i)=><a className="detail-link" key={i} href={safeUrl(url)} target="_blank" rel="noopener noreferrer"><Building2/>{url}</a>)}

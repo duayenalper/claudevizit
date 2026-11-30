@@ -1,5 +1,5 @@
 import {z} from 'zod'
-import {normalizePhone,labelOf,type Card} from './card-contract'
+import {dialablePhone,labelOf,type Card} from './card-contract'
 import {publicContact,publicName,type PersonalCard} from './my-card-contract'
 import {parsePhoneNumberFromString} from 'libphonenumber-js'
 export const channels=['phone','whatsapp','email','meeting','online','event','other'] as const
@@ -47,10 +47,8 @@ export function renderTemplate(source:string,values:Record<string,string>){
   return {text,missing:[...missing]}
 }
 export function whatsappLink(c:Card,phone:string,body:string){
-  const raw=phone.trim().replace(/^00/,'+')
-  if(!/^[+0-9 ()-]+$/.test(raw))return undefined
-  const number=c.importSource?raw.replace(/[^0-9+]/g,''):normalizePhone(raw)
-  if(!/^\+[1-9]\d{6,14}$/.test(number)||!parsePhoneNumberFromString(number)?.isValid())return undefined
+  const number=dialablePhone(phone,!!c.importSource)
+  if(!number||!/^\+[1-9]\d{6,14}$/.test(number)||!parsePhoneNumberFromString(number)?.isValid())return undefined
   return 'https://wa.me/'+number.slice(1)+'?text='+encodeURIComponent(body)
 }
 export function emailLink(email:string,subject:string,body:string){
