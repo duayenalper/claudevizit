@@ -3,12 +3,13 @@ import { Database, Download, HardDrive, ShieldCheck, Smartphone, SlidersHorizont
 import type { Settings as SettingsData,Translate } from '../i18n'
 import { readRestoreFile, restore } from '../services/export'
 import { ClaudeTransfer } from './ClaudeTransfer'
+import { ScanPerformance } from './ScanPerformance'
 import { Dialog } from './Dialog'
 import { BackupControls,StorageControls,type useBackup } from './Backup'
 import { previewRestore } from '../services/backup'
 import type { Card } from '../services/cards'
 
-export function Settings({data,backupState,t,value,change,prepare,ocrStatus,ocrState,onExport,onDelete,notify}:{data:Card[];backupState:ReturnType<typeof useBackup>;t:Translate;value:SettingsData;change:(value:SettingsData)=>void;prepare:()=>void;ocrStatus:string;ocrState:'idle'|'loading'|'ready';onExport:()=>void;onDelete:()=>void;notify:(message:string)=>void}) {
+export function Settings({showIntro,data,backupState,t,value,change,prepare,ocrStatus,ocrState,onExport,onDelete,notify}:{showIntro:()=>void;data:Card[];backupState:ReturnType<typeof useBackup>;t:Translate;value:SettingsData;change:(value:SettingsData)=>void;prepare:()=>void;ocrStatus:string;ocrState:'idle'|'loading'|'ready';onExport:()=>void;onDelete:()=>void;notify:(message:string)=>void}) {
   const [importing,setImporting]=useState(false)
   const [restoreError,setRestoreError]=useState('')
   const [pending,setPending]=useState<{name:string;records:Awaited<ReturnType<typeof readRestoreFile>>;opener:HTMLElement;added:number;skipped:number;preserved:number}>()
@@ -57,6 +58,8 @@ export function Settings({data,backupState,t,value,change,prepare,ocrStatus,ocrS
       {importing&&!pending&&<p role="status">{t('Yedek okunuyor…','Reading backup…')}</p>}
       {restoreError&&!pending&&<p className="notice" role="alert">{restoreError}</p>}
     </div>
+    <ScanPerformance t={t}/>
+    <div className="panel screen-flow"><button onClick={showIntro}>{t('İlk kullanım rehberi','Getting started guide')}</button></div>
     <ClaudeTransfer t={t} notify={notify} setup/>
     <div className="panel screen-flow">
       <h2><Smartphone/>{t('Ana ekrana ekle','Add to Home Screen')}</h2>

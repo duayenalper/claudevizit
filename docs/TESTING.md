@@ -6,3 +6,7 @@
 - Canlı kanıt kontrol listesi: özel Artifact açılış ve girişe dönüş; sentetik ön/arka yüz analizi; onay, kayıt ve yeniden açma; Artifact → PWA ve PWA → Artifact JSON; tekrar yükleme; PWA offline; iki hesapla izolasyon ve dış ziyaretçi AI; servis hatası/kota; fiziksel telefon. Oturum önizlemesi bunların yerine geçmez.
 
 P0 otomatik testleri: v1 yedek dosya adı ve içerik turu, fotoğraf dahil içerik değişikliği, tarih/eşik/erteleme/kapama, yerel tercih kalıcılığı, desteklenmeyen ve reddedilen StorageManager; masaüstü/mobil Chromium'da indirme alternatifi, paylaşım iptali, yeniden yükleme sonrası durum, geçersiz dosya, çevrimdışı geri yükleme ve iki dil. Gerçek sistem paylaşım menüsü ve Safari/Android kurulumları fiziksel cihazda ayrıca doğrulanmalıdır.
+
+P1: onboarding, doğrudan ilk tarama, yerel ölçümler ve ayarları, bozuk OCR cache yenileme, bozuk görsel/manuel kurtarma; mevcut P0, OCR, Artifact ve çevrimdışı regresyonları. `npm run benchmark` sentetik 12 kategoriyi üretim OCR akışında ölçer. Metodoloji: [OCR benchmark](OCR-BENCHMARK.md). Fiziksel cihaz planı: [Mobil kabul](MOBILE-ACCEPTANCE.md).
+
+P2: `npm test` VCF 2.1/3.0/4.0, özgün alan/quoted-printable, CSV ayraç ve tırnaklar, XLSX metin ve çok sayfalı dosya, aday karşılaştırması, atomik arşiv işlemi ve 1–10.000 kişilik sentetik ölçümleri çalıştırır. Playwright Contact Bridge senaryosu çevrimdışı worker, VCF seçili çıktı, CSV/XLSX içe aktarım, onay ve P0 regresyonunu içerir. [P2 cihaz planı ve ölçümler](CONTACT-BRIDGE.md).

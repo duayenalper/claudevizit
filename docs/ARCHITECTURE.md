@@ -15,3 +15,9 @@ PWA ve Artifact aynı kart şemasını, telefon normalizasyonunu ve aktarım mot
 
 ## P0 yerel yedekleme
 Dexie v2 yalnızca `backupMeta` tablosunu ekler; mevcut kart tablosu ve v1 JSON sözleşmesi değişmez. Son başarılı indirme başlatma veya sistem paylaşımı sonrasında kayıt kimlikleri ve SHA-256 içerik özetleri saklanır. Güncel arşivle karşılaştırma, favori/etiket/fotoğraf dahil tüm yazma yollarını kapsar. Sayılar net değişikliklerdir; eklenip silinen veya eski haline döndürülen kayıtlar değişiklik sayılmaz. Hatırlatma tercihleri aynı yerel tabloda saklanır.
+
+## P1 OCR
+OCR önbelleği kilitli npm varlıklarından oluşturulan SHA-256 manifestiyle doğrulanır; geçersiz kaynaklar yeniden alınır. Hazırlık eşzamanlı çağrıları aynı işlemde birleşir. Tesseract worker aynı dil için yeniden kullanılır; iptal ve hata durumunda sonlandırılır. Tarama aşamaları gerçek görüntü işleme, kaynak hazırlığı, worker başlangıcı, tanıma ve ayrıştırma işlemlerini izler. Yerel performans ölçümleri ayrı localStorage anahtarında son 200 denemeyle sınırlıdır; P0 ve kartlar etkilenmez. Claude için erişilemeyen ölçümler üretilmez.
+
+## P2 Contact Bridge
+Geçici kişiler React oturum durumunda; dosya ayrıştırma Vite ES module worker'da. XLSX read-excel-file/universal dinamik yüklenir, worker ve bağımlılıkları Workbox precache kapsamındadır. VCF özgün blokları geçici tutulur. Arşiv aktarımı indeksli aday bulma ve tek Dexie transaction kullanır; mevcut modelde sadece isteğe bağlı importSource yeni alanı vardır. P0/P1 tabloları/ölçümleri değişmez.

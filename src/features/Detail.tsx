@@ -12,7 +12,7 @@ export function Detail({c,t,back,edit,favorite,remove,exportCard}:{c:Card;t:Tran
     <div className="panel screen-flow">
       <div className="section-heading"><div className="detail-title">
         <span className="avatar" aria-hidden="true">{initials||'·'}</span>
-        <div><h1>{name||t('İsimsiz kartvizit','Unnamed card')}</h1><p>{[c.jobTitle,c.department,c.company].filter(Boolean).join(' · ')}</p></div>
+        <div><h1>{name||t('İsimsiz kartvizit','Unnamed card')}</h1><p>{[c.jobTitle,c.department,c.company].filter(Boolean).join(' · ')}</p>{c.importSource&&<span className="chip">{c.importSource.toUpperCase()} {t('içe aktarma','import')}</span>}</div>
       </div><button className={'icon-button '+(c.isFavorite?'starred':'')} aria-label={t('Favori','Favorite')} aria-pressed={c.isFavorite} onClick={favorite}><Star/></button></div>
       <div className="actions"><button className="primary" onClick={edit}><Pencil/>{t('Düzenle','Edit')}</button><button onClick={()=>exportCard(true)}><Share2/>{t('Paylaş','Share')}</button><button onClick={()=>exportCard(false)}><Download/>{t('Rehbere ekle (.vcf)','Add to contacts (.vcf)')}</button><button className="danger" onClick={remove}><Trash2/>{t('Sil','Delete')}</button></div>
     </div>
@@ -20,7 +20,7 @@ export function Detail({c,t,back,edit,favorite,remove,exportCard}:{c:Card;t:Tran
     <div className="panel screen-flow">
       <h2>{t('İletişim bilgileri','Contact information')}</h2>
       {c.phoneNumbers.map((p,i)=>{
-        const number=normalizePhone(p.number)
+        const number=c.importSource?p.number.trim().replace(/^00/,'+').replace(/[^0-9+]/g,''):normalizePhone(p.number)
         return <div key={i} className="actions"><a className="button" href={/^[+]?[0-9]{7,15}$/.test(number)?'tel:'+number:undefined}><Phone/>{phoneLabel(t,p.kind)} · {p.number}</a>{p.kind!=='fax'&&/^\+[1-9]\d{6,14}$/.test(number)&&<a className="button" href={'https://wa.me/'+number.slice(1)} target="_blank" rel="noopener noreferrer"><MessageCircle/>WhatsApp</a>}</div>
       })}
       {c.emailAddresses.map((e,i)=><a className="detail-link" key={i} href={/^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$/.test(e)?'mailto:'+encodeURIComponent(e):undefined}><Mail/>{e}</a>)}

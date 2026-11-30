@@ -4,6 +4,7 @@ import tailwind from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 export default defineConfig({
   base: '/claudevizit/',
+  worker: {format:'es'},
   build: {rollupOptions:{output:{manualChunks:{storage:["dexie"],validation:["zod"],phone:["libphonenumber-js"]}}}},
   plugins: [react(), tailwind(), VitePWA({
     registerType: 'prompt',
