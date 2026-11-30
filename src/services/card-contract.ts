@@ -28,7 +28,14 @@ export const fold = (value:string) => value.toLocaleLowerCase('tr').replace(/ı/
 export function normalizePhone(value:string) {
   const input = value.trim().replace(/^00/,'+')
   const parsed = parsePhoneNumberFromString(input,'TR')
-  return parsed?.isPossible() ? parsed.number : input.replace(/[^\d+]/g,'')
+  return parsed?.isPossible() ? parsed.number+(parsed.ext?' ext '+parsed.ext:'') : input.replace(/[^\d+]/g,'')
+}
+// Quick actions must never concatenate extension digits or arbitrary text.
+export function dialablePhone(value:string,imported=false){
+  const raw=value.trim().replace(/^00/,'+')
+  if(!/^[+0-9 ()-]+$/.test(raw))return undefined
+  const number=imported?raw.replace(/[^0-9+]/g,''):normalizePhone(raw)
+  return /^\+?[0-9]{7,15}$/.test(number)?number:undefined
 }
 export const labelOf = (c:Card) => c.fullName || [c.firstName,c.lastName].filter(Boolean).join(' ') || c.company
 export function matches(c:Card, query:string) {

@@ -311,3 +311,9 @@ dialog:has(.personal-qr-full) { width:min(100%,680px); max-width:100%; max-heigh
 .network-record p { margin:5px 0; }
 .network-record .actions { flex-wrap:wrap; }
 .insight-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:10px}.insight-number{font-size:1.7rem;font-variant-numeric:tabular-nums}.insight-bars{display:grid;gap:10px}.insight-bars>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;overflow-wrap:anywhere}.insight-track{grid-column:1/-1;background:#82998c33;height:10px;border-radius:5px;overflow:hidden}.insight-track i{display:block;height:100%;background:#39836c}
+
+/* Keep native controls with long contact labels inside the viewport. */
+.screen-flow,.archive-flow {grid-template-columns:minmax(0,1fr)}
+.screen-flow > label:not(.check) {display:grid;gap:5px;min-width:0}
+.screen-flow > label > :is(select,input:not([type="checkbox"]),textarea) {width:100%;max-width:100%;min-width:0;min-height:44px}
+.screen-flow :is(p,a,article) {overflow-wrap:anywhere}

@@ -1,5 +1,7 @@
 import {z} from 'zod'
 import { cardSchema, labelOf, type Card } from './card-contract'
+export const backupSizeLimit=50*1024*1024
+export const backupCardLimit=25000
 export type Format='csv'|'xlsx'|'vcf'|'json'
 const headers=['Ad / First name','Soyad / Last name','Tam ad / Full name','Şirket / Company','Departman / Department','Unvan / Title','Telefon / Phone','E-posta / Email','Web','Adres / Address','Sosyal medya / Social','Notlar / Notes','Etiketler / Tags']
 export const addressText=(a:Card['addresses'][number])=>Object.values(a).filter(Boolean).join(', ')
@@ -31,7 +33,7 @@ export const vcard=(data:Card[])=>data.map(c=>[
   'END:VCARD','',
 ].map(foldLine).join('\r\n')).join('')
 export const backup=(data:Card[])=>JSON.stringify({format:'kartvizit',version:1,cards:data})
-const backupSchema=z.object({format:z.literal('kartvizit'),version:z.literal(1),cards:z.array(cardSchema).max(25000)})
+const backupSchema=z.object({format:z.literal('kartvizit'),version:z.literal(1),cards:z.array(cardSchema).max(backupCardLimit)})
 export function readBackup(text:string) {
   const {cards}=backupSchema.parse(JSON.parse(text))
   if(new Set(cards.map(c=>c.id)).size!==cards.length) throw new Error('Repeated IDs')

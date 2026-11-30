@@ -5,7 +5,7 @@ import {networking} from './networking-store'
 import {personalCards} from './my-card-store'
 import type { NetworkRecord } from './networking-contract'
 import type { PersonalCard } from './my-card-contract'
-import { backup, deliver } from './file-contract'
+import { deliver, backupSizeLimit, backupCardLimit } from './file-contract'
 
 export type BackupSnapshot = { date:string; fingerprints:Record<string,string> }
 export type ReminderPreferences = { enabled:boolean; snoozedUntil:number }
@@ -43,11 +43,13 @@ export function shouldRemind(current:Record<string,string>,snapshot:BackupSnapsh
 export function backupFile(data:Card[],date=new Date(),personal:PersonalCard[]=[],network:NetworkRecord[]=[],tools:ToolRecord[]=[]){
   const two=(n:number)=>String(n).padStart(2,'0')
   const stamp=[date.getFullYear(),two(date.getMonth()+1),two(date.getDate())].join('-')+'-'+two(date.getHours())+two(date.getMinutes())
-  return new File([personal.length||network.length||tools.length?JSON.stringify({...JSON.parse(backup(data)),...(personal.length?{personalCards:personal}:{}),...(network.length?{networking:network}:{}),...(tools.length?{archiveTools:tools}:{})}):backup(data)],'claudevizit-yedek-'+stamp+'.json',{type:'application/json'})
+  return new File([JSON.stringify({format:'kartvizit',version:1,cards:data,...(personal.length?{personalCards:personal}:{}),...(network.length?{networking:network}:{}),...(tools.length?{archiveTools:tools}:{})})],'claudevizit-yedek-'+stamp+'.json',{type:'application/json'})
 }
 export async function createBackup(data:Card[],share=false,personal:PersonalCard[]=[],network:NetworkRecord[]=[],tools:ToolRecord[]=[]){
   const date=new Date()
+  if(data.length>backupCardLimit||tools.length>backupCardLimit)throw new Error('Backup size')
   const file=backupFile(data,date,personal,network,tools)
+  if(file.size>backupSizeLimit)throw new Error('Backup size')
   const result=await deliver(file,share)
   if(result==='cancelled')return result
   const fingerprints=await fingerprint(data,personal,network,tools)

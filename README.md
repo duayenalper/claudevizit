@@ -89,3 +89,5 @@ Hazır/özel WhatsApp ve e-posta taslakları, manuel görüşmeler, takip merkez
 - P5: Yerel Rehber Sağlığı, kontrollü mükerrer inceleme, gelişmiş arşiv filtreleri, akıllı listeler ve 30 günlük çöp kutusu. [Arşiv yönetimi](docs/ARCHIVE-MANAGEMENT.md).
 
 - Yerel istatistikler ve sayısal raporlar; [Türkçe ürün kılavuzu](https://duayenalper.github.io/claudevizit/hakkinda/) · [English guide](https://duayenalper.github.io/claudevizit/en/).
+
+Roadmap 1 stabilization: [acceptance matrix](docs/ROADMAP-1-ACCEPTANCE.md), [quality audit](docs/ROADMAP-1-QUALITY-AUDIT.md), [physical device checklist](docs/DEVICE-ACCEPTANCE-TESTS.md), [technical debt](docs/TECHNICAL-DEBT.md). Automatic verification is not a substitute for physical-device acceptance.

@@ -18,3 +18,5 @@ P4 networking.test.ts iki dil, 12 şablon, gizli P3 alanları, güvenli URL kodl
 P5: tests/archive.test.ts covers score, candidate classification, local normalization, grouping, trash/restore, related rows, transactional merge/undo, stale undo and synthetic archive sizes. Physical-device acceptance checklist: docs/ARCHIVE-MANAGEMENT.md.
 
 P6 tests: tests/insights.test.ts and P6 browser scenarios in tests/app.spec.ts. See docs/INSIGHTS.md and docs/SEO-AND-DISCOVERY.md for physical acceptance and SEO limits.
+
+R1-FINAL: tests/final.test.ts adds isolated full backup/restore, v1 migration, conflict checks, and synthetic transfer benchmarks. tests/app.spec.ts adds multi-tab edit conflict and seven-width responsive checks. See ROADMAP-1-QUALITY-AUDIT.md, ROADMAP-1-ACCEPTANCE.md, DEVICE-ACCEPTANCE-TESTS.md.

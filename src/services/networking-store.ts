@@ -1,7 +1,7 @@
 import {db,cards} from './cards'
 import {networkSchema,networkLimit,localInstant,newMeta,type NetworkRecord,type EventLink,type EventRecord} from './networking-contract'
 export const networking=db.table<NetworkRecord,string>('networking')
-export async function saveNetwork(input:NetworkRecord){
+export async function saveNetwork(input:NetworkRecord,expectedExists?:boolean){
   const row=networkSchema.parse({...input,updatedAt:new Date().toISOString()})
   if(row.kind==='template'&&row.id.startsWith('system:'))throw new Error('Built-in template')
   if(row.kind==='event'&&row.end&&row.end<row.start)throw new Error('date')
@@ -9,6 +9,7 @@ export async function saveNetwork(input:NetworkRecord){
   await db.transaction('rw',cards,networking,async()=>{
     const existing=await networking.get(row.id)
     if(existing&&existing.kind!==row.kind)throw new Error('record type')
+    if(expectedExists!==undefined&&!!existing!==expectedExists||existing&&existing.updatedAt!==input.updatedAt)throw new Error('Stale relation')
     if(!existing&&await networking.count()>=networkLimit)throw new Error('limit')
     if(row.kind==='link'&&row.id!=='link:'+row.eventId+':'+row.cardId)throw new Error('link ID')
     if('cardId' in row&&!await cards.get(row.cardId))throw new Error('missing contact')

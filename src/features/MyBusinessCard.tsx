@@ -44,6 +44,7 @@ export function MyBusinessCard({t,profiles,archive}:{t:Translate;profiles:Person
   const [id,setId]=useState<string>()
   const [fresh,setFresh]=useState<PersonalCard>()
   const [draft,setDraft]=useState<PersonalCard>()
+  const [draftExisting,setDraftExisting]=useState(false)
   const [error,setError]=useState('')
   const [message,setMessage]=useState('')
   const [busy,setBusy]=useState(false)
@@ -60,12 +61,12 @@ export function MyBusinessCard({t,profiles,archive}:{t:Translate;profiles:Person
   const contact=<K extends keyof PersonalCard['contact']>(key:K,value:PersonalCard['contact'][K])=>setDraft(old=>old?{...old,contact:{...old.contact,[key]:value}}:old)
   function create(){
     setError('');setMessage('')
-    try{const next=newPersonal(archive.find(c=>c.id===source));setDraft({...next,label:t('Kartvizitim','My card')})}catch{setError(t('Seçilen arşiv kaydı kişisel kart alan sınırlarını aşıyor. Boş kart oluşturabilirsiniz.','Selected archive record exceeds personal card field limits. Create a blank card instead.'))}
+    try{const next=newPersonal(archive.find(c=>c.id===source));setDraftExisting(false);setDraft({...next,label:t('Kartvizitim','My card')})}catch{setError(t('Seçilen arşiv kaydı kişisel kart alan sınırlarını aşıyor. Boş kart oluşturabilirsiniz.','Selected archive record exceeds personal card field limits. Create a blank card instead.'))}
   }
-  async function persist(next:PersonalCard){
+  async function persist(next:PersonalCard,expectedExists=false){
     setBusy(true);setError('')
-    try{const saved=await savePersonal(next);setFresh(saved);setId(saved.id);setDraft(undefined);setMessage(t('Kartvizit kaydedildi.','Business card saved.'))}
-    catch{setError(t('Kartvizit kaydedilemedi. Ad/şirket, başlık, web adresleri ve depolama sınırlarını kontrol edin.','Could not save. Check name/company, title, web addresses and storage limits.'))}
+    try{const saved=await savePersonal(next,expectedExists);setFresh(saved);setId(saved.id);setDraft(undefined);setMessage(t('Kartvizit kaydedildi.','Business card saved.'))}
+    catch(error){setError(error instanceof Error&&error.message==='Stale profile'?t('Kartvizit başka bir işlemde değişti veya silindi. Güncel kaydı yeniden açın.','The card was changed or deleted in another operation. Reopen the current card.'):t('Kartvizit kaydedilemedi. Ad/şirket, başlık, web adresleri ve depolama sınırlarını kontrol edin.','Could not save. Check name/company, title, web addresses and storage limits.'))}
     finally{setBusy(false)}
   }
   async function image(file:File|undefined,key:'profileImage'|'companyLogo'){
@@ -94,7 +95,7 @@ export function MyBusinessCard({t,profiles,archive}:{t:Translate;profiles:Person
     <div className="page-heading"><h1>{t('Kartvizitim','My Business Card')}</h1></div>
     <p>{t('Kendi kartvizitinizi cihazınızda oluşturun. QR kod iletişim bilgilerinin anlık kopyasıdır; daha önce paylaşılmış QR kodlar güncellenmez.','Create your own card on your device. QR codes contain a snapshot of contact details; previously shared codes do not update.')}</p>
     {profiles===undefined?<p role="status">{t('Kartvizitler yükleniyor…','Loading cards…')}</p>:!draft&&<div className="panel screen-flow">
-      {p?<><label>{t('Aktif kartvizit','Active card')}<select aria-label={t('Aktif kartvizit','Active card')} value={p.id} onChange={e=>{setFresh(undefined);setId(e.target.value);setMessage('')}}>{profiles.map(c=><option key={c.id} value={c.id}>{c.label}{c.isDefault?' ★':''}</option>)}</select></label><div className="actions"><button onClick={()=>setDraft(structuredClone(p))}>{t('Kartviziti düzenle','Edit business card')}</button><button disabled={busy} onClick={()=>void persist({...duplicatePersonal(p),label:p.label.slice(0,90)+t(' • kopya',' • copy')})}>{t('Çoğalt','Duplicate')}</button><button disabled={busy||p.isDefault} onClick={()=>void persist({...p,isDefault:true})}>{t('Varsayılan yap','Set default')}</button><button className="danger" onClick={()=>setDeleteOpen(true)}>{t('Kartviziti sil','Delete business card')}</button></div></>:<div className="personal-example"><strong>{t('Örnek Kartvizit','Example Business Card')}</strong><span>{t('Ad Soyad · Mesleki unvan','Full name · Professional title')}</span></div>}
+      {p?<><label>{t('Aktif kartvizit','Active card')}<select aria-label={t('Aktif kartvizit','Active card')} value={p.id} onChange={e=>{setFresh(undefined);setId(e.target.value);setMessage('')}}>{profiles.map(c=><option key={c.id} value={c.id}>{c.label}{c.isDefault?' ★':''}</option>)}</select></label><div className="actions"><button onClick={()=>{setDraftExisting(true);setDraft(structuredClone(p))}}>{t('Kartviziti düzenle','Edit business card')}</button><button disabled={busy} onClick={()=>void persist({...duplicatePersonal(p),label:p.label.slice(0,90)+t(' • kopya',' • copy')})}>{t('Çoğalt','Duplicate')}</button><button disabled={busy||p.isDefault} onClick={()=>void persist({...p,isDefault:true},true)}>{t('Varsayılan yap','Set default')}</button><button className="danger" onClick={()=>setDeleteOpen(true)}>{t('Kartviziti sil','Delete business card')}</button></div></>:<div className="personal-example"><strong>{t('Örnek Kartvizit','Example Business Card')}</strong><span>{t('Ad Soyad · Mesleki unvan','Full name · Professional title')}</span></div>}
       {!!archive.length&&<label>{t('Arşiv şablonu ara','Search archive template')}<input type="search" value={sourceQuery} onChange={e=>setSourceQuery(e.target.value)}/></label>}<label>{t('İsteğe bağlı arşiv şablonu','Optional archive template')}<select value={source} onChange={e=>setSource(e.target.value)}><option value="">{t('Boş kartvizit','Blank card')}</option>{archive.filter(c=>c.id===source||labelOf(c).toLocaleLowerCase(t('tr','en')).includes(sourceQuery.toLocaleLowerCase(t('tr','en')))).slice(0,100).map(c=><option key={c.id} value={c.id}>{labelOf(c)||c.id}</option>)}</select></label>{archive.length>100&&<p>{t('İlk 100 eşleşme gösterilir; arama yapabilirsiniz.','First 100 matches shown; use search.')}</p>}
       <button className="primary" disabled={busy} onClick={create}>{p?t('Yeni kartvizit oluştur','Create new business card'):t('Kartvizitimi Oluştur','Create my business card')}</button>
     </div>}
@@ -120,7 +121,7 @@ export function MyBusinessCard({t,profiles,archive}:{t:Translate;profiles:Person
       {([['showPhoto',t('Fotoğrafı göster','Show photo')],['showLogo',t('Logoyu göster','Show logo')],['showQr',t('Görselde QR göster','Show QR on image')]] as const).map(([key,label])=><label className="check" key={key}><input type="checkbox" checked={draft[key]} onChange={e=>update({[key]:e.target.checked})}/>{label}</label>)}
       <h3>{t('Paylaşılacak alanlar','Fields to share')}</h3><p>{t('Görünen ad, ad veya soyad gizlendiğinde paylaşılmaz.','Display name is omitted when first or last name is hidden.')}</p>
       <div className="form-grid">{personalFields.map(key=><label className="check" key={key}><input type="checkbox" checked={draft.visible.includes(key)} onChange={e=>update({visible:e.target.checked?[...draft.visible,key]:draft.visible.filter(v=>v!==key)})}/>{t(...fields[key])}</label>)}</div>
-      <div className="actions"><button className="primary" disabled={busy} onClick={()=>void persist(draft)}>{t('Kartviziti kaydet','Save business card')}</button><button disabled={busy} onClick={()=>setDraft(undefined)}>{t('İptal','Cancel')}</button></div>
+      <div className="actions"><button className="primary" disabled={busy} onClick={()=>void persist(draft,draftExisting)}>{t('Kartviziti kaydet','Save business card')}</button><button disabled={busy} onClick={()=>setDraft(undefined)}>{t('İptal','Cancel')}</button></div>
     </div>}
     {preview&&<div className="panel screen-flow">
       <h2>{t('Paylaşım önizlemesi','Sharing preview')}</h2>

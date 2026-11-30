@@ -1,0 +1,34 @@
+# Roadmap 1 quality audit — 2026-11-30
+Baseline main: 42abc6b7ab54671ebcf5c7d942588dfe166aaaed. Work: r1-final. No schema version change, new dependencies or Roadmap 2 features. Tests use synthetic data and isolated browser contexts/fake-indexeddb; no user database was cleared.
+
+## Findings (severity as defined in request)
+| ID | Package / module | Severity | Reproduction and observed behavior | Expected / implemented fix | Verification / remaining constraint |
+|---|---|---|---|---|---|
+| R1-01 | P0 backup/export | S1 | Export a dataset exceeding the reader's 50 MiB or 25,000-card/tool constraints; prior export could mark a non-restorable file as a successful backup. | Share one common size/count limit; reject incompatible output before delivery/fingerprint status, explain limit in backup UI. Serialize full backup data directly instead of JSON round-tripping an intermediate object. | Oversized count regression and full round-trip. Maximum size is still a documented limitation; larger full backups need a compatible design (P7). |
+| R1-02 | P0/P1 editor | S1 | Open contact in two tabs, save a newer note in the second, then save the first draft. Prior write could overwrite newer data or resurrect a deleted record. | Check original record and selected duplicate snapshot within the write transaction; conflict message asks user to reopen. | Multi-tab Playwright and existing merge tests. |
+| R1-03 | P0/P4/P5 restore | S1 | Import a trash snapshot with repeated relation IDs, or import an active relation whose ID is already reserved in trash. Prior import could report success although later restoration conflicts. | Reject invalid/duplicate trash relations and reserve IDs across active/trashed relationships during transaction; report skipped records. | Isolated conflict and clean round-trip regression. Existing malformed historical trash snapshots are not silently rewritten. |
+| R1-04 | P5 undo | S1 | After merging, restore the absorbed ID and move it to trash, then undo original merge. Previously the active/trash identity conflict could be created. | Include archiveTools in undo transaction; reject newer trash identity and relationship reservations. | Isolated undo regression. |
+| R1-05 | P3/P4 storage | S1 | Save an older profile or relationship revision after a newer revision. Prior save could overwrite it. | Reject differing revision timestamps and unexpected existence/deletion for editor actions within transaction. | Isolated stale revision tests. Network forms still use a generic failure message; revision checks prevent recreation through the audited editor actions. |
+| R1-06 | P3/P6 shared layout | S2 | With an unusually long contact label, 320px My Card select expanded document to 746px. | Shrink grid tracks and native controls, wrap long content without clipping. | Responsive checks at 320/375/390/430/768/1024/1440px on Chromium desktop/mobile profiles. |
+| R1-07 | P0 large full archives | S2 open | Full backup beyond supported limits cannot be restored; now creation is explicitly rejected rather than misleading success. | Design compatible bounded large archive backup/restore or split data format in P7; do not truncate user records. | Supported-size backups pass. |
+| R1-08 | Build-time dependency audit | S2 open | npm audit reports four moderate development dependency advisories (glob, minimatch, workbox-build, vite-plugin-pwa); production-only audit reports zero. Suggested fix is major downgrade of vite-plugin-pwa. | Track compatible upstream update, retest SW; do not downgrade/force-fix blindly. | Registry audit run, no runtime assurance beyond reported scope. |
+| R1-09 | P1 OCR | S4 open | Synthetic benchmark email field 9/10; not a new regression compared with P1 baseline. | P10 investigate recognition quality using device datasets; no algorithm change in R1. | 48/49 fields, 12 samples, no technical failure. |
+| R1-12 | P0/P4 phone handling | S1 | Editing a phone with a recognized extension removed the extension; imported quick-dial actions could concatenate extension digits into the dialed number. | Preserve parsed extensions in stored normalization; shared dialablePhone rejects ambiguous/extension values for quick actions instead of altering number. | Regression tests for extension normalization and safe action selection. |
+| R1-11 | P4 error handling | S3 open | Revision conflicts currently use a generic error message. | Provide targeted conflict/reopen feedback in a later polish task. | Revision protection tested. |
+| R1-10 | P6 navigation | S3 open | Deep links and refresh work; in-app state navigation does not create full browser history entries. | Assess future navigation ergonomics without changing PWA identity. | Existing direct-link tests; full browser history acceptance not demonstrated. |
+
+S0: none observed. S1: six found/fixed for demonstrated cases; no known unresolved S1 in the supported tested flows. Remaining edge cases and physical acceptance are explicitly not claimed as pass. Review does not certify all conceivable input combinations.
+
+## Performance (synthetic, Node/fake-indexeddb, no photos)
+Measured in the first final unit run; times ms, not physical phones or startup.
+| Records | Health | Filter/group | Insights | VCF encode/parse | CSV encode/parse/map | Backup encode/decode | Fingerprints | Batch update | Trash | Restore |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+|100|9|1|2|10|5|2|12|3|7|19|
+|1,000|40|3|19|91|13|11|71|22|50|132|
+|5,000|143|4|71|368|99|66|252|126|237|664|
+|10,000|199|8|159|547|115|169|395|237|441|1380|
+
+Browser P2 10k VCF preview baseline desktop/mobile approximately 440–600 ms across runs. XLSX, QR and PNG functional checks exist, but separate timing and cold/warm startup, memory soak and physical phone timing are unmeasured. No performance gain claimed from direct serialization without comparable full-profile timing. PWA precache baseline 1302.66 KiB, final responsive build 1304.66 KiB (42 entries). OCR output is in OCR-BENCHMARK-R1-FINAL.json; baseline 97.96% vs 97.96%, average 815 vs 729 ms, median 790 vs 639 ms; conditions differ, no causal speed claim.
+
+## Architecture/privacy
+Dexie v1→v5 migration retains data; schema remains v5. Full backup test covers cards/photos, profile/photos/logo, templates, events, follow-ups, interaction, links, trash, saved lists and ignored suggestions. Existing export escaping, formula-safe CSV, URL checking, QR decode, hidden-field and report privacy tests retained. OCR fetches same-origin resources; external service links explicit user action. Static guides do not load private data. PWA ID unchanged. Claude Artifact standalone contract retained; actual host storage and account isolation not tested. Local build SEO validates 13 canonical URLs and 12 bilingual pages; live page request unavailable; live indexing not claimed.
