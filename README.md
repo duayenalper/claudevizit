@@ -87,3 +87,5 @@ Kendi kartvizitlerinizi yerel olarak oluşturun, dört şablon ve renk seçenekl
 Hazır/özel WhatsApp ve e-posta taslakları, manuel görüşmeler, takip merkezi ve ICS takvim dosyaları; etkinlik bağlamında mevcut OCR taraması ve etkinlik bazında kişi yönetimi. Tamamen yerel, otomatik mesaj gönderimi veya takvim API'si yok. [Kullanım ve fiziksel kabul testi](docs/PROFESSIONAL-NETWORKING.md).
 
 - P5: Yerel Rehber Sağlığı, kontrollü mükerrer inceleme, gelişmiş arşiv filtreleri, akıllı listeler ve 30 günlük çöp kutusu. [Arşiv yönetimi](docs/ARCHIVE-MANAGEMENT.md).
+
+- Yerel istatistikler ve sayısal raporlar; [Türkçe ürün kılavuzu](https://duayenalper.github.io/claudevizit/hakkinda/) · [English guide](https://duayenalper.github.io/claudevizit/en/).

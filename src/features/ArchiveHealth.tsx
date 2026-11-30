@@ -9,9 +9,9 @@ import {Dialog} from './Dialog'
 const issueLabels:Record<string,[string,string]>={identity:['Kimlik eksik','Missing identity'],phone:['Telefon eksik','Missing phone'],email:['E-posta eksik','Missing email'],channel:['İletişim kanalı yok','No usable channel'],format:['Biçim incelemesi','Format review'],phoneFormat:['Telefon biçimi / ülke kodu','Phone format / country code'],emailFormat:['E-posta biçimi','Email format'],webFormat:['Bağlantı biçimi','Link format'],standardPhone:['Standart dışı telefon','Non-standard phone'],duplicatePhone:['Tekrarlanan telefon','Repeated phone'],duplicateEmail:['Tekrarlanan e-posta','Repeated email'],consistency:['Tutarlılık','Consistency'],review:['OCR inceleme','OCR review']}
 const scores:Record<string,[string,string]>={duplicate:['Mükerrer','Duplicates'],channel:['İletişim','Contact channels'],format:['Biçim','Format'],identity:['Kimlik','Identity'],consistency:['Tutarlılık','Consistency']}
 const signal:Record<string,[string,string]>={phone:['Telefon','Phone'],email:['E-posta','Email'],name:['Ad','Name'],company:['Şirket','Company'],conflict:['Çelişkili kimlik','Conflicting identity'],title:['Unvan','Title'],address:['Adres','Address']}
-export function ArchiveHealth({data,t,detail,network}:{data:Card[];t:Translate;detail:(id:string)=>void;network:NetworkRecord[]}){
+export function ArchiveHealth({data,t,detail,network,initialOpen=false}:{initialOpen?:boolean;data:Card[];t:Translate;detail:(id:string)=>void;network:NetworkRecord[]}){
   const [rows,setRows]=useState<ToolRecord[]>([])
-  const [open,setOpen]=useState(false),[trashOpen,setTrashOpen]=useState(false)
+  const [open,setOpen]=useState(initialOpen),[trashOpen,setTrashOpen]=useState(false)
   const [query,setQuery]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false)
   const [limit,setLimit]=useState(30),[category,setCategory]=useState(''),[level,setLevel]=useState('')
   const [pair,setPair]=useState<Candidate>(),[choices,setChoices]=useState<Record<string,string>>({}),[reverse,setReverse]=useState(false),[keepOnly,setKeepOnly]=useState(false)

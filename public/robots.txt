@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://duayenalper.github.io/claudevizit/sitemap.xml

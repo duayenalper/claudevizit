@@ -3,17 +3,18 @@
   "version": "1.0.0",
   "description": "Cihazda çalışan kartvizit tarayıcı ve arşiv",
   "scripts": {
-    "predev": "node scripts/ocr-assets.mjs && node scripts/licenses.mjs",
+    "predev": "node scripts/ocr-assets.mjs && node scripts/licenses.mjs && node scripts/seo.mjs",
     "dev": "vite",
-    "prebuild": "node scripts/ocr-assets.mjs && node scripts/licenses.mjs",
+    "prebuild": "node scripts/ocr-assets.mjs && node scripts/licenses.mjs && node scripts/seo.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc",
-    "test": "vitest run tests/unit.test.ts tests/bridge.test.ts tests/personal.test.ts tests/networking.test.ts tests/archive.test.ts",
+    "test": "vitest run tests/unit.test.ts tests/bridge.test.ts tests/personal.test.ts tests/networking.test.ts tests/archive.test.ts tests/insights.test.ts",
     "e2e": "playwright test",
     "build:artifact": "vite build --config vite.artifact.config.ts && node scripts/pack-artifact.mjs",
-    "benchmark": "playwright test --config playwright.benchmark.config.ts"
+    "benchmark": "playwright test --config playwright.benchmark.config.ts",
+    "postbuild": "node scripts/check-seo.mjs"
   },
   "repository": {
     "type": "git",

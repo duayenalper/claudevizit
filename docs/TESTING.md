@@ -16,3 +16,5 @@ P3: personal.test.ts varsayılan, çoğaltma, silme, bağımsız arşiv, eski/ye
 P4 networking.test.ts iki dil, 12 şablon, gizli P3 alanları, güvenli URL kodlama, tarih/DST, bağımsız ical.js ICS doğrulama, ilişkilerin taşınması/silinmesi ve yedek geri yüklemeyi kapsar. Playwright P4 senaryoları çevrimdışı iletişim/takip, manuel ve OCR etkinlik bağlantısı, benzer kayıt, ICS indirme ve tam yedek regresyonunu kapsar. [Fiziksel kabul planı](PROFESSIONAL-NETWORKING.md).
 
 P5: tests/archive.test.ts covers score, candidate classification, local normalization, grouping, trash/restore, related rows, transactional merge/undo, stale undo and synthetic archive sizes. Physical-device acceptance checklist: docs/ARCHIVE-MANAGEMENT.md.
+
+P6 tests: tests/insights.test.ts and P6 browser scenarios in tests/app.spec.ts. See docs/INSIGHTS.md and docs/SEO-AND-DISCOVERY.md for physical acceptance and SEO limits.
