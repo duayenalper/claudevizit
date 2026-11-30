@@ -1,4 +1,8 @@
+import type {ToolRecord} from './archive-store'
+import {archiveTools} from './archive-store'
 import { cards, db, type Card } from './cards'
+import {networking} from './networking-store'
+import {personalCards} from './my-card-store'
 import type { NetworkRecord } from './networking-contract'
 import type { PersonalCard } from './my-card-contract'
 import { backup, deliver } from './file-contract'
@@ -15,9 +19,9 @@ function canonical(value:unknown):unknown {
   if(value && typeof value==='object') return Object.fromEntries(Object.entries(value).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>[k,canonical(v)]))
   return value
 }
-export async function fingerprint(data:Card[],personal:PersonalCard[]=[],network:NetworkRecord[]=[]) {
+export async function fingerprint(data:Card[],personal:PersonalCard[]=[],network:NetworkRecord[]=[],tools:ToolRecord[]=[]) {
   const entries:[string,string][]=[]
-  for(const [id,card] of [...data.map(c=>[c.id,c] as const),...personal.map(c=>['personal:'+c.id,c] as const),...network.map(c=>['network:'+c.id,c] as const)]){
+  for(const [id,card] of [...data.map(c=>[c.id,c] as const),...personal.map(c=>['personal:'+c.id,c] as const),...network.map(c=>['network:'+c.id,c] as const),...tools.map(c=>['tool:'+c.id,c] as const)]){
     const bytes=new TextEncoder().encode(JSON.stringify(canonical(card)))
     const hash=await crypto.subtle.digest('SHA-256',bytes)
     entries.push([id,Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('')])
@@ -36,31 +40,36 @@ export function shouldRemind(current:Record<string,string>,snapshot:BackupSnapsh
   const changes=backupChanges(current,snapshot)
   return !snapshot?Object.keys(current).length>0:changes.changed&&(changes.added>=reminderThresholds.added||changes.edited+changes.deleted>=reminderThresholds.changed||now-Date.parse(snapshot.date)>=reminderThresholds.days*day)
 }
-export function backupFile(data:Card[],date=new Date(),personal:PersonalCard[]=[],network:NetworkRecord[]=[]){
+export function backupFile(data:Card[],date=new Date(),personal:PersonalCard[]=[],network:NetworkRecord[]=[],tools:ToolRecord[]=[]){
   const two=(n:number)=>String(n).padStart(2,'0')
   const stamp=[date.getFullYear(),two(date.getMonth()+1),two(date.getDate())].join('-')+'-'+two(date.getHours())+two(date.getMinutes())
-  return new File([personal.length||network.length?JSON.stringify({...JSON.parse(backup(data)),...(personal.length?{personalCards:personal}:{}),...(network.length?{networking:network}:{})}):backup(data)],'claudevizit-yedek-'+stamp+'.json',{type:'application/json'})
+  return new File([personal.length||network.length||tools.length?JSON.stringify({...JSON.parse(backup(data)),...(personal.length?{personalCards:personal}:{}),...(network.length?{networking:network}:{}),...(tools.length?{archiveTools:tools}:{})}):backup(data)],'claudevizit-yedek-'+stamp+'.json',{type:'application/json'})
 }
-export async function createBackup(data:Card[],share=false,personal:PersonalCard[]=[],network:NetworkRecord[]=[]){
+export async function createBackup(data:Card[],share=false,personal:PersonalCard[]=[],network:NetworkRecord[]=[],tools:ToolRecord[]=[]){
   const date=new Date()
-  const file=backupFile(data,date,personal,network)
+  const file=backupFile(data,date,personal,network,tools)
   const result=await deliver(file,share)
   if(result==='cancelled')return result
-  const fingerprints=await fingerprint(data,personal,network)
+  const fingerprints=await fingerprint(data,personal,network,tools)
   await db.transaction('rw',backupMeta,async()=>{
     const existing=await backupMeta.get('snapshot')
     if(!existing?.snapshot||existing.snapshot.date<=date.toISOString())await backupMeta.put({id:'snapshot',snapshot:{date:date.toISOString(),fingerprints}})
   })
   return result
 }
+export async function createFullBackup(share=false){
+  const snapshot=await db.transaction('r',cards,personalCards,networking,archiveTools,async()=>({data:await cards.toArray(),personal:await personalCards.toArray(),network:await networking.toArray(),tools:await archiveTools.toArray()}))
+  return createBackup(snapshot.data,share,snapshot.personal,snapshot.network,snapshot.tools)
+}
 export async function saveReminder(preferences:ReminderPreferences){
   await backupMeta.put({id:'preferences',preferences})
 }
 export function snoozeReminder():ReminderPreferences{return {enabled:true,snoozedUntil:Date.now()+reminderThresholds.snoozeDays*day}}
 export async function previewRestore(incoming:Card[]){
-  return db.transaction('r',cards,async()=>{
+  return db.transaction('r',cards,archiveTools,async()=>{
     const existing=await cards.bulkGet(incoming.map(c=>c.id))
-    const skipped=existing.filter(Boolean).length
+    const trashed=await archiveTools.bulkGet(incoming.map(c=>'trash:'+c.id))
+    const skipped=existing.filter((c,i)=>c||trashed[i]).length
     return {added:incoming.length-skipped,skipped,preserved:await cards.count()}
   })
 }

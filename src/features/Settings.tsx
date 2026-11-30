@@ -12,12 +12,12 @@ import type { Card } from '../services/cards'
 export function Settings({showIntro,data,backupState,t,value,change,prepare,ocrStatus,ocrState,onExport,onDelete,notify}:{showIntro:()=>void;data:Card[];backupState:ReturnType<typeof useBackup>;t:Translate;value:SettingsData;change:(value:SettingsData)=>void;prepare:()=>void;ocrStatus:string;ocrState:'idle'|'loading'|'ready';onExport:()=>void;onDelete:()=>void;notify:(message:string)=>void}) {
   const [importing,setImporting]=useState(false)
   const [restoreError,setRestoreError]=useState('')
-  const [pending,setPending]=useState<{name:string;records:Awaited<ReturnType<typeof readFullRestoreFile>>['records'];personal:Awaited<ReturnType<typeof readFullRestoreFile>>['personal'];network:Awaited<ReturnType<typeof readFullRestoreFile>>['network'];opener:HTMLElement;added:number;skipped:number;preserved:number}>()
+  const [pending,setPending]=useState<{name:string;records:Awaited<ReturnType<typeof readFullRestoreFile>>['records'];personal:Awaited<ReturnType<typeof readFullRestoreFile>>['personal'];network:Awaited<ReturnType<typeof readFullRestoreFile>>['network'];tools:Awaited<ReturnType<typeof readFullRestoreFile>>['tools'];opener:HTMLElement;added:number;skipped:number;preserved:number}>()
   async function read(file:File|undefined,opener:HTMLElement){
     if(!file)return
     setRestoreError('')
     setImporting(true)
-    try{const {records,personal,network}=await readFullRestoreFile(file);setPending({name:file.name,records,personal,network,opener,...await previewRestore(records)})}
+    try{const {records,personal,network,tools}=await readFullRestoreFile(file);setPending({name:file.name,records,personal,network,tools,opener,...await previewRestore(records)})}
     catch{setRestoreError(t('Yedek açılamadı. Geçerli bir Kartvizit JSON dosyası seçin (en fazla 50 MB).','Could not restore. Select a valid Kartvizit JSON backup (up to 50 MB).'))}
     finally{setImporting(false)}
   }
@@ -26,9 +26,9 @@ export function Settings({showIntro,data,backupState,t,value,change,prepare,ocrS
     setRestoreError('')
     setImporting(true)
     try{
-      const result=await restoreFull(pending.records,pending.personal,pending.network)
+      const result=await restoreFull(pending.records,pending.personal,pending.network,pending.tools)
       setPending(undefined)
-      notify(t(`${result.added} kayıt eklendi, ${result.skipped} mevcut kayıt korundu.`,`${result.added} records added, ${result.skipped} existing records preserved.`)+(pending.personal.length?t(` Kişisel kartvizit: ${result.personalAdded} eklendi, ${result.personalSkipped} korundu.`,` Personal cards: ${result.personalAdded} added, ${result.personalSkipped} preserved.`):'')+(pending.network.length?t(` İletişim kayıtları: ${result.networkAdded??0} eklendi, ${result.networkSkipped??0} atlandı.`,` Networking records: ${result.networkAdded??0} added, ${result.networkSkipped??0} skipped.`):''))
+      notify(t(`${result.added} kayıt eklendi, ${result.skipped} mevcut kayıt korundu.`,`${result.added} records added, ${result.skipped} existing records preserved.`)+(pending.personal.length?t(` Kişisel kartvizit: ${result.personalAdded} eklendi, ${result.personalSkipped} korundu.`,` Personal cards: ${result.personalAdded} added, ${result.personalSkipped} preserved.`):'')+(pending.network.length?t(` İletişim kayıtları: ${result.networkAdded??0} eklendi, ${result.networkSkipped??0} atlandı.`,` Networking records: ${result.networkAdded??0} added, ${result.networkSkipped??0} skipped.`):'')+(pending.tools.length?t(` Arşiv araçları: ${result.toolAdded??0} eklendi, ${result.toolSkipped??0} atlandı.`,` Archive tools: ${result.toolAdded??0} added, ${result.toolSkipped??0} skipped.`):''))
     }catch{setRestoreError(t('Yedek geri yüklenemedi. Cihaz depolama alanını kontrol edin.','Could not restore the backup. Check device storage.'))}
     finally{setImporting(false)}
   }

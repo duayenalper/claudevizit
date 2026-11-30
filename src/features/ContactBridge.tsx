@@ -1,13 +1,15 @@
+import {health,standardize,correctionsOf} from '../services/contact-health'
 import {useEffect,useMemo,useRef,useState} from 'react'
 import type {Translate} from '../i18n'
 import {labelOf,matches,type Card} from '../services/cards'
-import {bridgeFile,bridgeLimits,candidateIndex,mapRows,mappingFields,matchReason,mergeContact,proposeMapping,type Contact,type Mapping} from '../services/contact-bridge'
+import {normalizeOriginalVcf,bridgeFile,bridgeLimits,candidateIndex,mapRows,mappingFields,matchReason,mergeContact,proposeMapping,type Contact,type Mapping} from '../services/contact-bridge'
 import {checkBridgeFile,type BridgeInput} from '../services/bridge-reader'
 import {importBridge,type Decision} from '../services/bridge-archive'
 import {deliver,type Format} from '../services/file-contract'
 import {Dialog} from './Dialog'
 const labels:Record<Mapping,[string,string]>={ignore:['Yok say','Ignore'],firstName:['Ad','First name'],lastName:['Soyad','Last name'],fullName:['Tam ad','Full name'],company:['Şirket','Company'],department:['Departman','Department'],jobTitle:['Unvan','Job title'],phone:['Telefon','Phone'],workPhone:['İş telefonu','Work phone'],mobilePhone:['Cep telefonu','Mobile phone'],email:['E-posta','Email'],website:['Web sitesi','Website'],street:['Adres','Address'],city:['Şehir','City'],country:['Ülke','Country'],postalCode:['Posta kodu','Postal code'],notes:['Notlar','Notes'],tags:['Etiketler','Tags']}
 export function ContactBridge({t,archive}:{t:Translate;archive:Card[]}){
+  const [healthOpen,setHealthOpen]=useState(false)
   const [contacts,setContacts]=useState<Contact[]>([])
   const [selected,setSelected]=useState<Set<string>>(new Set())
   const [pending,setPending]=useState<Extract<BridgeInput,{sheets:unknown}>>()
@@ -38,6 +40,7 @@ export function ContactBridge({t,archive}:{t:Translate;archive:Card[]}){
   const fileMatches=useMemo(()=>new Map(contacts.map(c=>[c.card.id,fileFind(c)])),[contacts,fileFind])
   const filtered=useMemo(()=>contacts.filter(c=>!query||matches(c.card,query)),[contacts,query])
   const chosen=contacts.filter(c=>selected.has(c.card.id))
+  const healthReport=useMemo(()=>healthOpen?health(contacts.map(c=>c.card)):undefined,[healthOpen,contacts])
   const warnings=useMemo(()=>[...new Set(contacts.flatMap(c=>c.warnings))],[contacts])
   const conflictCount=contacts.filter(c=>(archiveMatches.get(c.card.id)?.length??0)>0||(fileMatches.get(c.card.id)?.length??0)>0).length
   const visible=filtered.slice(page*50,page*50+50)
@@ -118,7 +121,7 @@ export function ContactBridge({t,archive}:{t:Translate;archive:Card[]}){
       <div className="actions"><button onClick={()=>setPending(undefined)}>{t('İptal','Cancel')}</button><button className="primary" onClick={()=>{try{if(append(mapRows(rows,mapping,header,pending.format),filename))setPending(undefined)}catch{setError(t('Sütunlar işlenemedi.','Could not process columns.'))}}}>{t('Kişileri önizle','Preview contacts')}</button></div>
     </div>}
     {files.length>0&&<div className="panel screen-flow">
-      <h2>{t('Kişi önizlemesi','Contact preview')}</h2>
+      <h2>{t('Kişi önizlemesi','Contact preview')}</h2><button aria-expanded={healthOpen} onClick={()=>setHealthOpen(!healthOpen)}>{t('Rehber Sağlığı','Contact Health')}</button>{healthReport&&<div className="panel screen-flow"><strong>{healthReport.score??'—'} / 100</strong><p>{t('Yerel biçim göstergesi; doğruluk garantisi değildir.','Local format indicator, not a guarantee of accuracy.')}</p><p>{t('Benzer / iletişim eksik / biçim / tutarlılık','Similar / no channel / format / consistency')}: {healthReport.candidates.length} / {healthReport.issues.channel.length} / {healthReport.issues.format.length} / {healthReport.issues.consistency.length}</p>{healthReport.candidates.slice(0,20).map(c=><div key={c.key} className="actions"><span>{labelOf(c.a)} / {labelOf(c.b)} · {c.level}</span><button onClick={()=>{const old=contacts.find(x=>x.card.id===c.a.id),next=contacts.find(x=>x.card.id===c.b.id);if(old&&next)setMergePending({old,next})}}>{t('Birleştirmeyi incele','Review merge')}</button></div>)}</div>}
       <p className="bridge-wrap">{files.join(' · ')}</p>
       <p role="status">{t('Toplam / geçerli / eksik / geçersiz / benzer / seçili','Total / valid / incomplete / invalid / similar / selected')}: {total} / {contacts.length} / {contacts.filter(c=>c.card.needsReview).length} / {invalid} / {conflictCount} / {chosen.length}</p>
       {!!warnings.length&&<p className="notice bridge-wrap">{t('Arşiv, CSV, Excel ve JSON biçiminde dönüştürülen veya desteklenmeyen alanlar (değiştirilmemiş VCF blokları özgün alanlarını korur):','Converted or unsupported fields in archive, CSV, Excel and JSON (unchanged VCF blocks retain original fields):')} {warnings.join(', ')}</p>}
@@ -130,7 +133,7 @@ export function ContactBridge({t,archive}:{t:Translate;archive:Card[]}){
         return <article className="bridge-person" key={c.card.id}>
           <label className="check bridge-wrap"><input type="checkbox" checked={selected.has(c.card.id)} onChange={e=>setSelected(old=>{const next=new Set(old);if(e.target.checked)next.add(c.card.id);else next.delete(c.card.id);return next})}/><strong>{labelOf(c.card)||t('İsimsiz','Unnamed')}</strong></label>
           <p className="bridge-wrap">{[c.card.company,c.card.jobTitle,...c.card.phoneNumbers.map(p=>p.number),...c.card.emailAddresses].filter(Boolean).join(' · ')}</p>
-          <details><summary>{t('Alanları incele','Review fields')}</summary><p className="bridge-wrap">{[c.card.notes,...c.card.websites,...c.card.tags,...c.card.addresses.map(a=>Object.values(a).join(', '))].filter(Boolean).join(' · ')}</p>{!!c.warnings.length&&<p className="bridge-wrap">{t('Özgün ek alanlar','Original additional fields')}: {c.warnings.join(', ')}</p>}</details>
+          {healthOpen&&correctionsOf(c.card).length>0&&<details><summary>{t('Biçim düzeltmesi','Format correction')}</summary><p className="bridge-wrap">{JSON.stringify({phone:c.card.phoneNumbers,email:c.card.emailAddresses,name:labelOf(c.card)})} → {JSON.stringify({phone:standardize(c.card).phoneNumbers,email:standardize(c.card).emailAddresses,name:labelOf(standardize(c.card))})}</p>{c.raw&&<p>{t('Özgün VCF için yalnızca güvenli telefon/e-posta değerleri düzenlenir; diğer alanlar ve etiketler korunur.','For original VCF, only safe telephone/email values are edited; other fields and labels are preserved.')}</p>}<button onClick={()=>setContacts(old=>old.map(x=>x.card.id===c.card.id?normalizeOriginalVcf(x,standardize):x))}>{t('Düzeltmeyi uygula','Apply correction')}</button></details>}<details><summary>{t('Alanları incele','Review fields')}</summary><p className="bridge-wrap">{[c.card.notes,...c.card.websites,...c.card.tags,...c.card.addresses.map(a=>Object.values(a).join(', '))].filter(Boolean).join(' · ')}</p>{!!c.warnings.length&&<p className="bridge-wrap">{t('Özgün ek alanlar','Original additional fields')}: {c.warnings.join(', ')}</p>}</details>
           {!!inside.length&&<div><p>{t('Dosya içi olası benzer','Possible match in workspace')}: {labelOf(inside[0].card)} · {reason(c,inside[0])}</p><button disabled={busy} onClick={()=>setMergePending({old:inside[0],next:c})}>{t('Bu iki kişiyi birleştir','Merge these two contacts')}</button></div>}
           {mode==='archive'&&!!existing.length&&<div className="form-grid"><label>{t('Arşivde olası benzer','Possible archive match')}<select value={decision?.target?.id??existing[0].card.id} onChange={e=>setDecisions(old=>({...old,[c.card.id]:{choice:decision?.choice??'keep',target:existing.find(x=>x.card.id===e.target.value)?.card}}))}>{existing.map(x=><option key={x.card.id} value={x.card.id}>{labelOf(x.card)} · {reason(c,x)} · {x.card.phoneNumbers[0]?.number||x.card.emailAddresses[0]}</option>)}</select></label><label>{t('Karar','Decision')}<select value={decision?.choice??'keep'} onChange={e=>setDecisions(old=>({...old,[c.card.id]:{choice:e.target.value as Decision['choice'],target:decision?.target??existing[0].card}}))}><option value="keep">{t('Mevcut kaydı koru','Keep existing')}</option><option value="separate">{t('Ayrı ekle','Add separately')}</option><option value="merge">{t('Birleştir','Merge')}</option><option value="replace">{t('Güncelle','Replace')}</option><option value="skip">{t('Atla','Skip')}</option></select></label></div>}
         </article>

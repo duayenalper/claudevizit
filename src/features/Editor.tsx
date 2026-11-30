@@ -1,3 +1,4 @@
+import {registerUndo,type Undo} from '../services/archive-store'
 import { useState } from 'react'
 import { FileText, ScanLine, Save, Plus, Trash2, TriangleAlert, X } from 'lucide-react'
 import { cardSchema, cards, combine, duplicates, labelOf, normalizePhone, phoneKinds, type Card } from '../services/cards'
@@ -9,7 +10,7 @@ import type { ScanPreview } from './Scanner'
 export const phoneLabel=(t:Translate,kind:Card['phoneNumbers'][number]['kind'])=>({mobile:t('Cep telefonu','Mobile'),work:t('İş telefonu','Work'),fax:t('Faks','Fax'),other:t('Diğer','Other')})[kind]
 const keys=['fullName','firstName','lastName','company','department','jobTitle'] as const
 const autocomplete=['name','given-name','family-name','organization','off','organization-title']
-export function Editor({existingCard=false,eventId,metricId,initial,previews,t,close,onSaved,rescan}:{existingCard?:boolean;eventId?:string;metricId?:string;initial:Card;previews?:ScanPreview[];t:Translate;close:()=>void;onSaved:(id:string)=>void;rescan?:()=>void}) {
+export function Editor({existingCard=false,eventId,metricId,initial,previews,t,close,onSaved,rescan}:{existingCard?:boolean;eventId?:string;metricId?:string;initial:Card;previews?:ScanPreview[];t:Translate;close:()=>void;onSaved:(id:string,undoable?:boolean)=>void;rescan?:()=>void}) {
   const [draft,setDraft]=useState(initial)
   const [candidate,setCandidate]=useState<Card[]>([])
   const [target,setTarget]=useState('')
@@ -41,6 +42,7 @@ export function Editor({existingCard=false,eventId,metricId,initial,previews,t,c
       if(!labelOf(next) && !next.phoneNumbers.length && !next.emailAddresses.length) {
         setError(t('Bir ad, şirket, telefon veya e-posta girin.','Enter a name, company, phone or email.'));return
       }
+      let undo:Undo|undefined
       const id=await cards.db.transaction('rw',cards,networking,async()=>{
         const matches=duplicates(next,await cards.toArray())
         if(matches.length&&!mode){
@@ -51,12 +53,16 @@ export function Editor({existingCard=false,eventId,metricId,initial,previews,t,c
         const merged=existing?combine(existing,next,mode==='merge'):next
         if(mode==='merge'&&existing){const photos=[...new Set([...(existing.photos??[]),...(next.photos??[])])];if(photos.length>2)throw new Error('Photo limit');if(photos.length)merged.photos=photos;merged.isFavorite=existing.isFavorite||next.isFavorite}
         const record=cardSchema.parse(merged)
+        const original=mode==='merge'&&existing&&initial.id!==record.id?await cards.get(initial.id):undefined
+        const before=original&&existing?[existing,original]:undefined
+        const beforeRelations=before?await networking.where('cardId').anyOf(before.map(c=>c.id)).toArray():[]
         await cards.put(record)
         if(mode==='merge'&&existing&&initial.id!==record.id&&await cards.get(initial.id)){await moveContactLinks(initial.id,record.id);await cards.delete(initial.id)}
         if(eventId)await linkInTransaction(record.id,eventId)
+        if(before)undo={before,after:[record],beforeRelations,afterRelations:await networking.where('cardId').anyOf(before.map(c=>c.id)).toArray(),expires:Date.now()+60000}
         return record.id
       })
-      if(id){if(metricId)updateMetric(metricId,{saved:true,corrections:correctionCount(initial,next),error:undefined});onSaved(id)}
+      if(id){if(metricId)updateMetric(metricId,{saved:true,corrections:correctionCount(initial,next),error:undefined});if(undo)registerUndo(undo);onSaved(id,!!undo)}
     } catch (error) {if(metricId)updateMetric(metricId,{error:'storage'});setError(error instanceof Error&&error.message==='Photo limit'?t('İki kartta toplam ikiden fazla fotoğraf var. Fotoğrafları kaybetmemek için ayrı kayıt olarak saklayın.','More than two photos across both cards. Keep separate records to avoid losing photos.'):t('Kayıt tamamlanamadı. Alanları ve cihaz depolama alanını kontrol edin.','Save failed. Check the fields and device storage.'))}
     finally {setSaving(false)}
   }
