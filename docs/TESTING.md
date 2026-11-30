@@ -14,3 +14,5 @@ P2: `npm test` VCF 2.1/3.0/4.0, özgün alan/quoted-printable, CSV ayraç ve tı
 P3: personal.test.ts varsayılan, çoğaltma, silme, bağımsız arşiv, eski/yeni yedek ve gizlilik projeksiyonu; jsQR ile 4 şablonun QR matrisi bağımsız çözülür. Playwright gerçek standalone ve kart PNG içindeki QR verisini VCF ile karşılaştırır; gizli veri değişince PNG baytlarının değişmediğini ve çevrimdışı yedek/geri yüklemeyi doğrular. [Fiziksel kabul planı](MY-BUSINESS-CARD.md).
 
 P4 networking.test.ts iki dil, 12 şablon, gizli P3 alanları, güvenli URL kodlama, tarih/DST, bağımsız ical.js ICS doğrulama, ilişkilerin taşınması/silinmesi ve yedek geri yüklemeyi kapsar. Playwright P4 senaryoları çevrimdışı iletişim/takip, manuel ve OCR etkinlik bağlantısı, benzer kayıt, ICS indirme ve tam yedek regresyonunu kapsar. [Fiziksel kabul planı](PROFESSIONAL-NETWORKING.md).
+
+P5: tests/archive.test.ts covers score, candidate classification, local normalization, grouping, trash/restore, related rows, transactional merge/undo, stale undo and synthetic archive sizes. Physical-device acceptance checklist: docs/ARCHIVE-MANAGEMENT.md.

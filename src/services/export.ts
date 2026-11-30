@@ -1,3 +1,4 @@
+import {archiveTools,toolSchema,daysLeft,type ToolRecord} from './archive-store'
 import {networkSchema,networkLimit,localInstant,type NetworkRecord} from './networking-contract'
 import {networking} from './networking-store'
 import { z } from 'zod'
@@ -13,9 +14,10 @@ export async function readRestoreFile(file:File) {
 }
 
 export async function restore(incoming:Card[]) {
-  return cards.db.transaction('rw',cards,async()=>{
+  return cards.db.transaction('rw',cards,archiveTools,async()=>{
     const existing=await cards.bulkGet(incoming.map(c=>c.id))
-    const fresh=incoming.filter((_,index)=>!existing[index])
+    const trashed=await archiveTools.bulkGet(incoming.map(c=>'trash:'+c.id))
+    const fresh=incoming.filter((_,index)=>!existing[index]&&!trashed[index])
     await cards.bulkAdd(fresh)
     return {added:fresh.length,skipped:incoming.length-fresh.length}
   })
@@ -35,17 +37,20 @@ export async function readFullRestoreFile(file:File){
   if(file.size>50*1024*1024)throw new Error('Backup size')
   const text=await file.text()
   const records=readBackup(text)
-  const parsed=z.object({personalCards:z.array(personalSchema).max(personalLimit).optional(),networking:z.array(networkSchema).max(networkLimit).optional()}).parse(JSON.parse(text))
+  const parsed=z.object({personalCards:z.array(personalSchema).max(personalLimit).optional(),networking:z.array(networkSchema).max(networkLimit).optional(),archiveTools:z.array(toolSchema).max(25000).optional()}).parse(JSON.parse(text))
   const personal=parsed.personalCards??[]
   if(new Set(personal.map(p=>p.id)).size!==personal.length)throw new Error('Repeated personal IDs')
   const network=parsed.networking??[]
   if(new Set(network.map(r=>r.id)).size!==network.length)throw new Error('Repeated networking IDs')
-  return {records,personal,network}
+  const tools=parsed.archiveTools??[]
+  if(new Set(tools.map(r=>r.id)).size!==tools.length)throw new Error('Repeated tool IDs')
+  return {records,personal,network,tools}
 }
-export async function restoreFull(incoming:Card[],personal:PersonalCard[],network:NetworkRecord[]=[]){
-  return cards.db.transaction('rw',cards,personalCards,networking,async()=>{
+export async function restoreFull(incoming:Card[],personal:PersonalCard[],network:NetworkRecord[]=[],tools:ToolRecord[]=[]){
+  return cards.db.transaction('rw',cards,personalCards,networking,archiveTools,async()=>{
     const existing=await cards.bulkGet(incoming.map(c=>c.id))
-    const fresh=incoming.filter((_,i)=>!existing[i])
+    const trashed=new Set((await archiveTools.where('kind').equals('trash').toArray()).flatMap(r=>r.kind==='trash'?[r.card.id]:[]))
+    const fresh=incoming.filter((c,i)=>!existing[i]&&!trashed.has(c.id))
     const old=await personalCards.toArray(),ids=new Set(old.map(p=>p.id))
     let hasDefault=old.some(p=>p.isDefault)
     const newProfiles=personal.filter(p=>!ids.has(p.id)).map(p=>{const isDefault=!hasDefault&&p.isDefault;if(isDefault)hasDefault=true;return {...p,isDefault}})
@@ -71,6 +76,8 @@ export async function restoreFull(incoming:Card[],personal:PersonalCard[],networ
     }
     if(current.length+insert.length>networkLimit)throw new Error('Networking limit')
     await networking.bulkAdd(insert)
-    return {added:fresh.length,skipped:incoming.length-fresh.length,personalAdded:newProfiles.length,personalSkipped:personal.length-newProfiles.length,...(network.length?{networkAdded,networkSkipped:network.length-networkAdded}:{})}
+    let toolAdded=0
+    for(const row of tools){if(await archiveTools.get(row.id))continue;if(row.kind==='trash'){if(row.id!=='trash:'+row.card.id||cardIds.has(row.card.id)||daysLeft(row)===0||row.relations.some(r=>!('cardId' in r)||r.cardId!==row.card.id||byId.has(r.id)||('eventId' in r&&r.eventId&&byId.get(r.eventId)?.kind!=='event')))continue}await archiveTools.add(row);toolAdded++}
+    return {added:fresh.length,skipped:incoming.length-fresh.length,personalAdded:newProfiles.length,personalSkipped:personal.length-newProfiles.length,...(network.length?{networkAdded,networkSkipped:network.length-networkAdded}:{}),...(tools.length?{toolAdded,toolSkipped:tools.length-toolAdded}:{})}
   })
 }

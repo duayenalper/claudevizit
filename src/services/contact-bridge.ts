@@ -168,3 +168,33 @@ export function matchReason(a:Contact,b:Contact):'same-fields'|'uid'|'email'|'sh
   if(phone)return name&&otherName&&name!==otherName?'shared-phone':'phone'
   return 'name'
 }
+
+// Only normalize unencoded TEL/EMAIL values in original vCards. Preserve property
+// names, parameters, groups, unknown properties, and all unrelated physical lines.
+// Do not remove entries with distinct metadata, even if their values coincide.
+export function normalizeOriginalVcf(contact:Contact,normalize:(card:Card)=>Card):Contact{
+  if(!contact.raw)return {...contact,card:normalize(contact.card)}
+  const next=normalize(contact.card)
+  const lines=contact.raw.split(/\r\n|\n|\r/)
+  const rewritten=lines.map((line,i)=>{
+    if(/^[ \t]/.test(lines[i+1]??'')||/ENCODING=|CHARSET=/i.test(line))return line
+    const m=line.match(/^((?:[^:"]|"[^"]*")*):([^\r\n]*)$/)
+    if(!m)return line
+    const [,head,value]=m
+    const name=head.split(';')[0].split('.').at(-1)?.toUpperCase()
+    if(name==='TEL'){
+      const prefix=/^tel:/i.test(value)?value.slice(0,4):''
+      const number=value.slice(prefix.length)
+      const source=contact.card.phoneNumbers.find(p=>p.number===number)
+      if(!source)return line
+      const normalized=normalize({...contact.card,phoneNumbers:[source]}).phoneNumbers[0]?.number
+      return normalized?head+':'+prefix+normalized:line
+    }
+    if(name==='EMAIL'&&contact.card.emailAddresses.includes(value))return head+':'+value.trim()
+    return line
+  }).join('\r\n')
+  if(rewritten===contact.raw)return contact
+  const parsed=parseVcf(rewritten).contacts[0]
+  if(!parsed)return contact
+  return {...contact,raw:rewritten,card:{...contact.card,phoneNumbers:parsed.card.phoneNumbers,emailAddresses:parsed.card.emailAddresses,updatedAt:next.updatedAt}}
+}
