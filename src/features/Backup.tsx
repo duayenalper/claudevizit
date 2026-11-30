@@ -1,5 +1,7 @@
 import { useEffect,useState } from 'react'
 import { liveQuery } from 'dexie'
+import { personalCards } from '../services/my-card-store'
+import type { PersonalCard } from '../services/my-card-contract'
 import type { Card } from '../services/cards'
 import type { Translate } from '../i18n'
 import { backupMeta,backupChanges,createBackup,fingerprint,reminderDefaults,saveReminder,shouldRemind,snoozeReminder,type BackupSnapshot,type ReminderPreferences } from '../services/backup'
@@ -7,19 +9,21 @@ import { storageStatus,requestPersistence } from '../services/storage'
 
 export function useBackup(data:Card[],ready:boolean){
   const [meta,setMeta]=useState<{snapshot?:BackupSnapshot;preferences:ReminderPreferences}>()
-  const [current,setCurrent]=useState<{data:Card[];hashes:Record<string,string>}>()
+  const [personal,setPersonal]=useState<PersonalCard[]>()
+  const [current,setCurrent]=useState<{data:Card[];personal:PersonalCard[];hashes:Record<string,string>}>()
   const [error,setError]=useState(false)
   useEffect(()=>{
     const sub=liveQuery(()=>backupMeta.toArray()).subscribe({next:rows=>setMeta({snapshot:rows.find(r=>r.id==='snapshot')?.snapshot,preferences:rows.find(r=>r.id==='preferences')?.preferences??reminderDefaults}),error:()=>setError(true)})
     return()=>sub.unsubscribe()
   },[])
+  useEffect(()=>{const sub=liveQuery(()=>personalCards.toArray()).subscribe({next:setPersonal,error:()=>setError(true)});return()=>sub.unsubscribe()},[])
   useEffect(()=>{
     let active=true
-    if(ready)void fingerprint(data).then(hashes=>{if(active)setCurrent({data,hashes})}).catch(()=>{if(active)setError(true)})
+    if(ready&&personal)void fingerprint(data,personal).then(hashes=>{if(active)setCurrent({data,personal,hashes})}).catch(()=>{if(active)setError(true)})
     return()=>{active=false}
-  },[data,ready])
-  const hashes=current?.data===data?current.hashes:undefined
-  return {meta,hashes,error,ready:ready&&!!meta}
+  },[data,personal,ready])
+  const hashes=current?.data===data&&current.personal===personal?current.hashes:undefined
+  return {meta,hashes,error,personal,ready:ready&&!!meta&&!!personal}
 }
 type State=ReturnType<typeof useBackup>
 export function BackupControls({data,state,t,compact=false}:{data:Card[];state:State;t:Translate;compact?:boolean}){
@@ -35,7 +39,7 @@ export function BackupControls({data,state,t,compact=false}:{data:Card[];state:S
   async function run(share:boolean){
     setBusy(true);setMessage(t('Yedek hazırlanıyor…','Preparing backup…'))
     try{
-      const result=await createBackup(data,share)
+      const result=await createBackup(data,share,state.personal??[])
       setMessage(result==='cancelled'?t('Paylaşım iptal edildi.','Sharing cancelled.'):result==='shared'?t('Yedek oluşturuldu; paylaşım işlemi tamamlandı. Alıcıya ulaştığı doğrulanamaz.','Backup created; sharing completed. Receipt cannot be verified.'):t('Yedek oluşturuldu; indirme başlatıldı. Dosyayı güvenli bir yerde saklayın.','Backup created; download started. Keep the file somewhere safe.'))
     }catch{setMessage(t('Yedekleme tamamlanamadı. Dosya ve depolama durumunu kontrol edin.','Backup could not be completed. Check the file and storage.'))}
     finally{setBusy(false)}
@@ -48,14 +52,15 @@ export function BackupControls({data,state,t,compact=false}:{data:Card[];state:S
   return <div className={compact?'panel screen-flow':'screen-flow'}>
     {!compact&&<>
       <p role="status">{state.error?t('Yedekleme durumu okunamadı.','Could not read backup status.'):!state.ready||!changes?t('Arşiv kontrol ediliyor…','Checking archive…'):!snapshot?t('Henüz yedek oluşturulmadı.','No backup created yet.'):changes.changed?t('Son yedekten sonra arşiviniz değişti.','Your archive has changed since the last backup.'):t('Yedek oluşturuldu.','Backup created.')}</p>
-      <p>{t('Son yedek','Last backup')}: {snapshot?new Date(snapshot.date).toLocaleString(t('tr-TR','en-US')):'—'} · {t('Yedekteki kartvizit','Cards in backup')}: {snapshot?Object.keys(snapshot.fingerprints).length:'—'}</p>
+      <p>{t('Son yedek','Last backup')}: {snapshot?new Date(snapshot.date).toLocaleString(t('tr-TR','en-US')):'—'} · {t('Yedekteki kartvizit','Cards in backup')}: {snapshot?Object.keys(snapshot.fingerprints).filter(k=>!k.startsWith('personal:')).length:'—'}</p>
       <p>{t('Mevcut kartvizit','Current cards')}: {state.ready?data.length:'—'}</p>
       {snapshot&&changes&&<p>{t('Eklenen','Added')}: {changes.added} · {t('Değiştirilen','Edited')}: {changes.edited} · {t('Silinen','Deleted')}: {changes.deleted}</p>}
-      {state.ready&&!data.length&&<p>{t('Arşiv boş. Boş bir JSON yedeği oluşturabilirsiniz.','Archive is empty. You can create an empty JSON backup.')}</p>}
+      <p>{t('Kişisel kartvizitler','Personal business cards')}: {state.personal?.length??'—'} · {t('Son yedekte','In last backup')}: {snapshot?Object.keys(snapshot.fingerprints).filter(k=>k.startsWith('personal:')).length:'—'}</p>
+      {state.ready&&!data.length&&!state.personal?.length&&<p>{t('Arşiv boş. Boş bir JSON yedeği oluşturabilirsiniz.','Archive is empty. You can create an empty JSON backup.')}</p>}
     </>}
     {remind&&<p>{t('Yeni bir yedek oluşturmanız öneriliyor.','Creating a new backup is recommended.')}</p>}
     <div className="actions">
-      {(!compact||remind)&&<button className="primary" disabled={busy||!state.ready||state.error} onClick={()=>void run(false)}>{compact?t('Şimdi yedekle','Back up now'):t('Yedek oluştur','Create backup')} ({data.length})</button>}
+      {(!compact||remind)&&<button className="primary" disabled={busy||!state.ready||state.error} onClick={()=>void run(false)}>{compact?t('Şimdi yedekle','Back up now'):t('Yedek oluştur','Create backup')} ({data.length+(state.personal?.length??0)})</button>}
       {!compact&&<button disabled={busy||!state.ready||state.error} onClick={()=>void run(true)}>{t('Yedeği paylaş','Share backup')}</button>}
       {remind&&<><button onClick={()=>void preference(snoozeReminder())}>{t('Daha sonra hatırlat','Remind later')}</button><button onClick={()=>void preference({enabled:false,snoozedUntil:0})}>{t('Hatırlatıcıyı kapat','Turn off reminders')}</button></>}
     </div>

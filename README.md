@@ -79,3 +79,6 @@ Ayarlar → Veri ve yedekleme altında kayıt sayısıyla tam JSON yedeği oluş
 
 ### P2 Rehber Köprüsü
 Ana menüden VCF (2.1/3.0/4.0), CSV ve XLSX kişi listelerini cihazdaki geçici alanda açın, sütunları eşleyin, seçin ve dışa aktarın. Arşive ekleme ayrı modda açık onay gerektirir. Telefon rehberine doğrudan erişim yoktur. [Kullanım, veri sınırları, performans ve cihaz kabul testi](docs/CONTACT-BRIDGE.md).
+
+### P3 Kartvizitim
+Kendi kartvizitlerinizi yerel olarak oluşturun, dört şablon ve renk seçenekleriyle düzenleyin, paylaşılacak alanları seçin. QR/PNG/VCF/metin çıktıları cihazda üretilir; dinamik profil URL'si yoktur. Tam P0 yedeği kişisel kartları da içerir. [Kullanım ve cihaz kabul planı](docs/MY-BUSINESS-CARD.md).
