@@ -1,30 +1,49 @@
+import manifest from './ocr-manifest.json'
 import type { Worker } from 'tesseract.js'
 import type { OcrResult } from './parser'
 export type OcrLanguage = 'tur+eng'|'tur'|'eng'
 export interface OcrProvider {
-  recognize(image:Blob, language:OcrLanguage, progress:(value:number)=>void, signal:AbortSignal):Promise<OcrResult>
+  recognize(image:Blob, language:OcrLanguage, progress:(value:number)=>void, signal:AbortSignal, phase?:(phase:'preparing'|'reading',progress?:number)=>void):Promise<OcrResult>
 }
 const root=() => new URL(import.meta.env.BASE_URL+'ocr/',location.origin).href
-const names=['worker.min.js','tesseract-core-lstm.wasm.js','tesseract-core-simd-lstm.wasm.js','tesseract-core-relaxedsimd-lstm.wasm.js','tur.traineddata.gz','eng.traineddata.gz']
+const names=Object.keys(manifest) as (keyof typeof manifest)[]
 const cacheName='kartvizit-ocr-v1'
+async function validResource(response:Response|undefined,name:keyof typeof manifest){
+  if(!response?.ok)return false
+  try{const digest=await crypto.subtle.digest('SHA-256',await response.arrayBuffer());return manifest[name].includes(Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join(''))}catch{return false}
+}
 export async function ocrReady() {
   if (!('caches' in globalThis) || !navigator.serviceWorker?.controller) return false
   const cache=await caches.open(cacheName)
-  return (await Promise.all(names.map(name=>cache.match(root()+name)))).every(Boolean)
+  return (await Promise.all(names.map(async name=>validResource(await cache.match(root()+name),name)))).every(Boolean)
 }
-export async function prepareOcr(progress:(done:number,total:number)=>void) {
+let preparation:Promise<void>|undefined
+export function prepareOcr(progress:(done:number,total:number)=>void) {
+  if(preparation)return preparation
+  preparation=prepareResources(progress).finally(()=>{preparation=undefined})
+  return preparation
+}
+async function prepareResources(progress:(done:number,total:number)=>void) {
   if (!('caches' in globalThis)) throw new Error('Cache Storage unavailable')
   const cache=await caches.open(cacheName)
   for (const [index,name] of names.entries()) {
-    if (!await cache.match(root()+name)) await cache.add(root()+name)
+    const cached=await cache.match(root()+name)
+    if(!await validResource(cached,name)){
+      await cache.delete(root()+name)
+      const response=await fetch(root()+name,{cache:'reload'})
+      if(!await validResource(response.clone(),name))throw new Error('Invalid OCR resource')
+      await cache.put(root()+name,response)
+    }
     progress(index+1,names.length)
   }
+  window.dispatchEvent(new Event('ocr-resources-ready'))
 }
 let worker:Worker|undefined
 let currentLanguage:OcrLanguage|undefined
 let onProgress:(value:number)=>void=()=>{}
 export const ocr:OcrProvider={
-  async recognize(image,language,progress,signal) {
+  async recognize(image,language,progress,signal,phase) {
+    phase?.('preparing')
     signal.throwIfAborted()
     const {createWorker}=await import('tesseract.js')
     signal.throwIfAborted()
@@ -41,7 +60,7 @@ export const ocr:OcrProvider={
       const start=createWorker(language.split('+'),1,{
         workerPath:root()+'worker.min.js',corePath:root().replace(/\/$/,''),langPath:root().replace(/\/$/,''),
         workerBlobURL:false,
-        logger:m=>onProgress(m.status==='recognizing text'?.55+m.progress*.45:.05+m.progress*.15),
+        logger:m=>{if(m.status==='recognizing text')onProgress(m.progress)},
         errorHandler:reason=>initializationError(reason),
       })
       pending=Promise.race([start,failure])
@@ -63,6 +82,7 @@ export const ocr:OcrProvider={
     try {
       if(pending) worker=await Promise.race([pending,aborted])
       if(!worker)throw new Error('Worker not running')
+      phase?.('reading')
       const {data}=await Promise.race([worker.recognize(image,undefined,{text:true,blocks:true}),aborted])
       return {text:data.text,confidence:data.confidence,lines:(data.blocks??[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines.map(l=>({
         text:l.text, confidence:l.confidence, height:l.bbox.y1-l.bbox.y0,

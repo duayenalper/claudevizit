@@ -12,7 +12,8 @@
     "typecheck": "tsc",
     "test": "vitest run tests/unit.test.ts",
     "e2e": "playwright test",
-    "build:artifact": "vite build --config vite.artifact.config.ts && node scripts/pack-artifact.mjs"
+    "build:artifact": "vite build --config vite.artifact.config.ts && node scripts/pack-artifact.mjs",
+    "benchmark": "playwright test --config playwright.benchmark.config.ts"
   },
   "repository": {
     "type": "git",

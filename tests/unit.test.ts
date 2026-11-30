@@ -215,3 +215,15 @@ it('records only completed backup actions and falls back when file sharing is un
     expect(Object.keys((await backupMeta.get('snapshot'))!.snapshot!.fingerprints)).toHaveLength(0)
   }finally{vi.unstubAllGlobals();await backupMeta.clear()}
 })
+
+describe('P1 local scan measurements',()=>{
+  it('distinguishes cancellation and calculates duration and correction counts',async()=>{
+    const {summarize,correctionCount,detectedCount}=await import('../src/services/scan-metrics')
+    const card=newCard(),after={...card,fullName:'Example',company:'Example Studio'}
+    expect(correctionCount(card,after)).toBe(2)
+    expect(detectedCount(after)).toBe(2)
+    const base={id:'a',engine:'tesseract' as const,startedAt:0,totalMs:100,result:'completed' as const}
+    expect(summarize([base,{...base,id:'b',totalMs:300,confidence:90,corrections:2,review:true},{...base,result:'cancelled'},{...base,result:'failed'}])).toMatchObject({attempts:4,completed:2,failed:1,cancelled:1,rate:.5,mean:200,median:200,confidence:90,corrections:2,review:.5})
+    expect(summarize([]).median).toBeUndefined()
+  })
+})

@@ -12,6 +12,7 @@ import { Editor } from './features/Editor'
 import { Scanner, type ScanPreview } from './features/Scanner'
 import { createBackup } from './services/backup'
 import { BackupControls,useBackup } from './features/Backup'
+import { Onboarding,existingInstall,finishOnboarding } from './features/Onboarding'
 import { Settings } from './features/Settings'
 import { loadSettings } from './i18n'
 import { cards, labelOf, newCard, type Card } from './services/cards'
@@ -23,13 +24,15 @@ type Page='archive'|'scan'|'favorites'|'settings'
 type Dialog={kind:'export'|'delete'|'tags';items:Card[];all?:boolean;fullBackup?:boolean}
 const empty:Card[]=[]
 function App(){
+  const [intro,setIntro]=useState(()=>!existingInstall())
+  const [forceIntro,setForceIntro]=useState(false)
   const [page,setPage]=useState<Page>('archive')
   const [method,setMethod]=useState<'device'|'claude'|'claude-scan'>()
   const [settings,setSettings]=useState(loadSettings)
   const [data,setData]=useState(empty)
   const [archiveReady,setArchiveReady]=useState(false)
   const [detail,setDetail]=useState<string>()
-  const [editor,setEditor]=useState<{card:Card;scanId?:string;previews?:ScanPreview[]}>()
+  const [editor,setEditor]=useState<{card:Card;scanId?:string;previews?:ScanPreview[];metricId?:string}>()
   const [saved,setSaved]=useState<string[]>([])
   const [dialog,setDialog]=useState<Dialog>()
   const [tags,setTags]=useState('')
@@ -53,10 +56,11 @@ function App(){
     const network=()=>{setOnline(navigator.onLine);refresh()}
     update.current=registerSW({immediate:true,onNeedRefresh:()=>setHasUpdate(true),onOfflineReady:refresh})
     refresh()
+    window.addEventListener('ocr-resources-ready',refresh)
     window.addEventListener('online',network)
     window.addEventListener('offline',network)
     navigator.serviceWorker?.addEventListener('controllerchange',refresh)
-    return()=>{window.removeEventListener('online',network);window.removeEventListener('offline',network);navigator.serviceWorker?.removeEventListener('controllerchange',refresh)}
+    return()=>{window.removeEventListener('ocr-resources-ready',refresh);window.removeEventListener('online',network);window.removeEventListener('offline',network);navigator.serviceWorker?.removeEventListener('controllerchange',refresh)}
   },[])
   useEffect(()=>{
     document.documentElement.lang=settings.language
@@ -64,9 +68,10 @@ function App(){
     try{localStorage.setItem('kartvizit-settings',JSON.stringify(settings))}catch{/* Storage access may be denied. */}
   },[settings])
   useEffect(()=>{if(!toast)return;const timer=setTimeout(()=>setToast(''),5500);return()=>clearTimeout(timer)},[toast])
-  function go(next:Page){setPage(next);setEditor(undefined);setDetail(undefined);if(next!=='scan'){setSaved([]);setMethod(undefined)};window.scrollTo(0,0)}
+  function dismissIntro(){finishOnboarding();setIntro(false);setForceIntro(false)}
+  function go(next:Page){dismissIntro();setPage(next);setEditor(undefined);setDetail(undefined);if(next!=='scan'){setSaved([]);setMethod(undefined)};window.scrollTo(0,0)}
   function showDetail(id:string){setDetail(id);window.scrollTo(0,0)}
-  function openEditor(card:Card,scanId?:string,previews?:ScanPreview[]){setEditor({card,scanId,previews});window.scrollTo(0,0)}
+  function openEditor(card:Card,scanId?:string,previews?:ScanPreview[],metricId?:string){setEditor({card,scanId,previews,metricId});window.scrollTo(0,0)}
   function closeEditor(){
     setEditor(undefined)
     window.scrollTo(0,0)
@@ -81,9 +86,9 @@ function App(){
     progress.current=true
     try {
       await prepareOcr((done,total)=>setOcrStatus(done+'/'+total))
-      setOcrStatus(await ocrReady())
+      const ready=await ocrReady();setOcrStatus(ready?true:'prepared')
       setToast(t('OCR kaynakları indirildi.','OCR resources downloaded.'))
-    }catch{setOcrStatus(false);setToast(t('OCR kaynakları indirilemedi. Bağlantınızı ve depolama alanını kontrol edin.','Could not download OCR resources. Check the connection and storage.'))}
+    }catch{setOcrStatus('failed');setToast(t('OCR kaynakları indirilemedi. Bağlantınızı ve depolama alanını kontrol edin.','Could not download OCR resources. Check the connection and storage.'))}
     finally{progress.current=false}
   }
   async function operation(callback:()=>Promise<void>,close=true){
@@ -96,8 +101,8 @@ function App(){
   const navigation=[{id:'archive',name:t('Kartvizitler','Cards'),Icon:ArchiveIcon},{id:'scan',name:t('Tara','Scan'),Icon:ScanLine},{id:'favorites',name:t('Favoriler','Favorites'),Icon:Star},{id:'settings',name:t('Ayarlar','Settings'),Icon:SettingsIcon}] as const
   const current=data.find(c=>c.id===detail)
   const isArchive=page==='archive'||page==='favorites'
-  const status=typeof ocrStatus==='string'?t('Kaynaklar indiriliyor','Downloading resources')+' · '+ocrStatus:ocrStatus?t('Çevrimdışı tarama hazır','Offline scanning ready'):t('Çevrimdışı tarama için OCR kaynaklarını indirin. İlk taramada gereken dosyalar internetten alınır.','Download OCR resources for offline scanning. The first scan fetches the required files online.')
-  const ocrState=ocrStatus===true?'ready':typeof ocrStatus==='string'?'loading':'idle'
+  const status=ocrStatus==='prepared'?t('OCR kaynakları hazır; çevrimdışı kullanım için uygulama önbelleği etkinleşmeli.','OCR resources ready; offline use requires the app cache to activate.'):ocrStatus==='failed'?t('OCR kaynakları indirilemedi. Yeniden deneyin.','OCR resource download failed. Retry.'):typeof ocrStatus==='string'?t('Kaynaklar indiriliyor','Downloading resources')+' · '+ocrStatus:ocrStatus?t('Çevrimdışı tarama hazır','Offline scanning ready'):t('Çevrimdışı tarama için OCR kaynaklarını indirin. İlk taramada gereken dosyalar internetten alınır (yaklaşık 17 MB).','Download OCR resources for offline scanning. The first scan fetches the required files online (about 17 MB).')
+  const ocrState=ocrStatus===true?'ready':typeof ocrStatus==='string'&&ocrStatus!=='failed'&&ocrStatus!=='prepared'?'loading':'idle'
   const scanMethods=[
     { id:'device', Icon:ScanLine, name:t('Cihazda Tara','Scan on device'), description:t('Kamera veya galeriden kart ekleyin.','Add a card from your camera or gallery.') },
     { id:'claude-scan', Icon:Cloud, name:t('Claude ile Tara','Scan with Claude'), description:t('Claude oturumunuzu veya özel Yapıtınızı açın.','Open your Claude session or private Artifact.') },
@@ -133,14 +138,14 @@ function App(){
           {method==='claude'&&<ClaudeTransfer t={t} notify={setToast} online={online}/>}
           {method&&<div hidden={method!=='device'} className="screen-flow"><div className="scan-status" data-state={ocrState}><HardDrive/><span role="status">{status}</span>{ocrStatus!==true&&<button className="plain" disabled={ocrState==='loading'} onClick={()=>void prepare()}>{t('OCR kaynaklarını indir','Download OCR resources')}</button>}</div><Scanner t={t} settings={settings} onReview={openEditor} saved={saved}/></div>}
         </div>}
-        {editor?<Editor key={editor.card.id} initial={editor.card} previews={editor.previews} t={t} close={closeEditor} rescan={editor.scanId?closeEditor:undefined} onSaved={id=>{
+        {editor?<Editor key={editor.card.id} initial={editor.card} metricId={editor.metricId} previews={editor.previews} t={t} close={closeEditor} rescan={editor.scanId?closeEditor:undefined} onSaved={id=>{
           if(editor.scanId){setSaved(old=>[...old,editor.scanId!]);closeEditor()}
           else {go('archive');showDetail(id)}
           setToast(t('Kartvizit kaydedildi.','Card saved.'))
         }}/>:
           current?<Detail c={current} t={t} back={()=>setDetail(undefined)} edit={()=>openEditor(current)} favorite={()=>void favorite(current)} remove={()=>setDialog({kind:'delete',items:[current]})} exportCard={share=>exportItems([current],'vcf',share)}/>:
-          isArchive?<>{page==='archive'&&<BackupControls data={data} state={backupState} t={t} compact/>}<Archive key={page} data={data} favorites={page==='favorites'} t={t} scan={()=>go('scan')} claude={()=>{go('scan');setMethod('claude')}} manual={()=>openEditor(newCard())} detail={showDetail} favorite={c=>void favorite(c)} exportCards={openExport} deleteCards={items=>setDialog({kind:'delete',items})} tagCards={items=>{setTags('');setDialog({kind:'tags',items})}} openArchive={()=>go('archive')}/></>:
-          page==='settings'?<Settings backupState={backupState} data={data} t={t} value={settings} change={setSettings} prepare={()=>void prepare()} ocrStatus={status} ocrState={ocrState} onExport={()=>openExport(data)} onDelete={()=>setDialog({kind:'delete',items:data,all:true})} notify={setToast}/>:null}
+          isArchive?<>{page==='archive'&&intro&&archiveReady&&(!data.length||forceIntro)&&<Onboarding t={t} close={dismissIntro} scan={()=>{go('scan');setMethod('device')}}/>}{page==='archive'&&<BackupControls data={data} state={backupState} t={t} compact/>}<Archive key={page} data={data} favorites={page==='favorites'} t={t} scan={()=>go('scan')} claude={()=>{go('scan');setMethod('claude')}} manual={()=>openEditor(newCard())} detail={showDetail} favorite={c=>void favorite(c)} exportCards={openExport} deleteCards={items=>setDialog({kind:'delete',items})} tagCards={items=>{setTags('');setDialog({kind:'tags',items})}} openArchive={()=>go('archive')}/></>:
+          page==='settings'?<Settings showIntro={()=>{go('archive');setForceIntro(true);setIntro(true)}} backupState={backupState} data={data} t={t} value={settings} change={setSettings} prepare={()=>void prepare()} ocrStatus={status} ocrState={ocrState} onExport={()=>openExport(data)} onDelete={()=>setDialog({kind:'delete',items:data,all:true})} notify={setToast}/>:null}
       </main>
     </div>
     <nav className="bottom-nav" aria-label={t('Alt menü','Bottom navigation')}>{navigation.map(({id,name,Icon})=><button key={id} className={(id===page?'active ':'')+(id==='scan'?'scan-nav':'')} aria-current={id===page?'page':undefined} onClick={()=>go(id)}><Icon/>{name}</button>)}</nav>

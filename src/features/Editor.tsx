@@ -2,12 +2,13 @@ import { useState } from 'react'
 import { FileText, ScanLine, Save, Plus, Trash2, TriangleAlert, X } from 'lucide-react'
 import { cardSchema, cards, combine, duplicates, labelOf, normalizePhone, phoneKinds, type Card } from '../services/cards'
 import type { Translate } from '../i18n'
+import { correctionCount,updateMetric } from '../services/scan-metrics'
 import type { ScanPreview } from './Scanner'
 
 export const phoneLabel=(t:Translate,kind:Card['phoneNumbers'][number]['kind'])=>({mobile:t('Cep telefonu','Mobile'),work:t('İş telefonu','Work'),fax:t('Faks','Fax'),other:t('Diğer','Other')})[kind]
 const keys=['fullName','firstName','lastName','company','department','jobTitle'] as const
 const autocomplete=['name','given-name','family-name','organization','off','organization-title']
-export function Editor({initial,previews,t,close,onSaved,rescan}:{initial:Card;previews?:ScanPreview[];t:Translate;close:()=>void;onSaved:(id:string)=>void;rescan?:()=>void}) {
+export function Editor({metricId,initial,previews,t,close,onSaved,rescan}:{metricId?:string;initial:Card;previews?:ScanPreview[];t:Translate;close:()=>void;onSaved:(id:string)=>void;rescan?:()=>void}) {
   const [draft,setDraft]=useState(initial)
   const [candidate,setCandidate]=useState<Card[]>([])
   const [target,setTarget]=useState('')
@@ -50,8 +51,8 @@ export function Editor({initial,previews,t,close,onSaved,rescan}:{initial:Card;p
         await cards.put(record)
         return record.id
       })
-      if(id)onSaved(id)
-    } catch {setError(t('Kayıt tamamlanamadı. Alanları ve cihaz depolama alanını kontrol edin.','Save failed. Check the fields and device storage.'))}
+      if(id){if(metricId)updateMetric(metricId,{saved:true,corrections:correctionCount(initial,next),error:undefined});onSaved(id)}
+    } catch {if(metricId)updateMetric(metricId,{error:'storage'});setError(t('Kayıt tamamlanamadı. Alanları ve cihaz depolama alanını kontrol edin.','Save failed. Check the fields and device storage.'))}
     finally {setSaving(false)}
   }
   return <form className="screen-flow" onSubmit={e=>{e.preventDefault();void save()}}>
@@ -65,6 +66,7 @@ export function Editor({initial,previews,t,close,onSaved,rescan}:{initial:Card;p
       </div>
     </aside>}
     <div className="screen-flow editor-fields">
+    {initial.sourceType==='scan'&&!labelOf(initial)&&!initial.phoneNumbers.length&&!initial.emailAddresses.length&&<p role="status" className="notice">{t('İletişim bilgisi bulunamadı. Görseli kontrol edip alanları manuel doldurun.','No contact details detected. Check the image and enter fields manually.')}</p>}
     {draft.ocrConfidence!==null&&<div className="notice"><TriangleAlert/> <span>{t('OCR güveni','OCR confidence')} {Math.round(draft.ocrConfidence)}% · {t('İşaretli alanları kontrol edin.','Check the highlighted fields.')}</span></div>}
     <section className="panel screen-flow">
       <h2>{t('Kimlik ve şirket','Identity and company')}</h2>

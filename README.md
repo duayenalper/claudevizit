@@ -73,3 +73,6 @@ React, strict TypeScript, Vite, Tailwind CSS, Lucide, Tesseract.js, Dexie, Zod, 
 
 ### Akıllı yedekleme (P0)
 Ayarlar → Veri ve yedekleme altında kayıt sayısıyla tam JSON yedeği oluşturun veya sistem paylaşımını açın. Dosya paylaşımı desteklenmezse indirme başlatılır; iptal halinde son yedek değişmez. Son yedekle karşılaştırılan net ekleme, düzenleme ve silme sayıları yereldir. İlk yedek, 10 yeni kayıt, 5 düzenlenen/silinen kayıt veya değişmiş arşivde 30 gün sonra hatırlatma gösterilir; 7 gün erteleyebilir veya kapatabilirsiniz. Geri yükleme önizlemesi mevcut kimlikleri korur, yeni kimlikleri atomik olarak ekler. Depolama tahminleri tüm origin kullanımını içerir. Kalıcı depolama isteği desteklenirse kullanılabilir; izin verilmesi harici yedek yerine geçmez.
+
+### P1 tarama deneyimi
+İlk açılışta isteğe bağlı üç maddelik rehber gösterilir; Ayarlar'dan yeniden açılabilir. İlk tarama OCR kaynaklarını otomatik hazırlar (yaklaşık 17 MB); hazır kaynaklar tekrar indirilmez. Çevrimdışı tarama için hizmet çalışanı ve doğrulanmış OCR önbelleği gerekir. Tarama performansı bölümünde yalnızca yerel teknik ölçümler görülür; kapatılabilir, silinebilir veya JSON indirilebilir. OCR güveni gerçek doğruluk oranı değildir. [Sentetik benchmark](docs/OCR-BENCHMARK.md) · [Fiziksel cihaz kabul testi](docs/MOBILE-ACCEPTANCE.md).

@@ -1,4 +1,6 @@
-import { mkdir, copyFile } from 'node:fs/promises'
+import { mkdir, copyFile, readFile, writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { gunzipSync } from 'node:zlib'
 await mkdir('public/ocr', {recursive:true})
 const files={
   'worker.min.js':'tesseract.js/dist/worker.min.js',
@@ -12,3 +14,10 @@ for (const [target,source] of Object.entries(files)) await copyFile('node_module
 for (const [target,source] of Object.entries({'LICENSE-tesseract':'tesseract.js/LICENSE.md','LICENSE-core':'tesseract.js-core/LICENSE'})) {
   await copyFile('node_modules/'+source,'public/ocr/'+target)
 }
+
+const hash=bytes=>createHash('sha256').update(bytes).digest('hex')
+const manifest=Object.fromEntries(await Promise.all(Object.keys(files).sort().map(async name=>{
+  const bytes=await readFile('public/ocr/'+name)
+  return [name,name.endsWith('.gz')?[hash(bytes),hash(gunzipSync(bytes))]:[hash(bytes)]]
+})))
+await writeFile('src/services/ocr-manifest.json',JSON.stringify(manifest,null,2)+'\n')
