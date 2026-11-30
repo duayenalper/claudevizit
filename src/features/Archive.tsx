@@ -2,7 +2,7 @@ import {filterArchive,groupsOf,sortArchive,type Filters} from '../services/archi
 import {archiveTools,type ToolRecord} from '../services/archive-store'
 import {liveQuery} from 'dexie'
 import {cards,db} from '../services/cards'
-import {networking,linkInTransaction} from '../services/networking-store'
+import {networking,linkContact} from '../services/networking-store'
 import type {NetworkRecord} from '../services/networking-contract'
 import { useEffect,useMemo,useState } from 'react'
 import { Archive as ArchiveIcon, ArrowDownWideNarrow, ArrowLeftRight, Building2, ChevronDown, ChevronRight, Download, LayoutGrid, List, Plus, ScanLine, Search, Star, Tags, Trash2, TriangleAlert, X } from 'lucide-react'
@@ -36,13 +36,13 @@ export function Archive({data,favorites,t,scan,claude,manual,detail,favorite,exp
   const grouped=useMemo(()=>group?groupsOf(filtered,group,network):[],[filtered,group,network])
   const listCounts=useMemo(()=>new Map(lists.map(l=>[l.id,filterArchive(data,l.filters,network,new Date(clock)).length])),[lists,data,network,clock])
   const [groupChoice,setGroupChoice]=useState('')
-  const shown=group?grouped.find(g=>g.name===groupChoice)?.cards??grouped[0]?.cards??[]:filtered
+  const shown=group?grouped.find(g=>g.key===groupChoice)?.cards??grouped[0]?.cards??[]:filtered
   function activate(filters:Filters){setExtra(Object.fromEntries(Object.entries(filters).filter(([k])=>k!=='company'&&k!=='tag')));setCompany(filters.company??'');setTag(filters.tag??'');setReview(false);setLimit(60)}
   async function bulk(){
     try{await db.transaction('rw',cards,networking,async()=>{
       const current=await cards.bulkGet(checked.map(c=>c.id));if(current.some(c=>!c))throw new Error('stale')
       for(const c of current){if(!c)continue
-        if(bulkAction==='link')await linkInTransaction(c.id,bulkValue)
+        if(bulkAction==='link')await linkContact(c.id,bulkValue)
         else if(bulkAction==='unlink')await networking.delete('link:'+bulkValue+':'+c.id)
         else await cards.update(c.id,{isFavorite:bulkAction==='favorite'?true:bulkAction==='unfavorite'?false:c.isFavorite,tags:bulkAction==='untag'?c.tags.filter(x=>x!==bulkValue):c.tags,updatedAt:new Date().toISOString()})
       }
@@ -90,8 +90,8 @@ export function Archive({data,favorites,t,scan,claude,manual,detail,favorite,exp
       <label>{t('Etkinlik','Event')}<select value={extra.event??''} onChange={e=>setExtra(x=>({...x,event:e.target.value}))}><option value="">{t('Tümü','All')}</option>{network.filter(r=>r.kind==='event').map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label></div>
       <div className="actions"><button onClick={clearFilters}>{t('Filtreleri temizle','Clear filters')}</button>{[{name:t('Bu ay eklenen','Added this month'),f:{month:'yes'}},{name:t('İnceleme bekleyen','Awaiting review'),f:{review:'yes'}},{name:t('E-posta eksik','Missing email'),f:{email:'no'}},{name:t('Telefon eksik','Missing phone'),f:{phone:'no'}},{name:t('İletişim eksik','Missing contact channel'),f:{channel:'no'}},{name:t('Gecikmiş takip','Overdue follow-up'),f:{follow:'late'}},{name:t('Bekleyen takip','Pending follow-up'),f:{follow:'pending'}},{name:t('Uygulamada iletişim kaydı yok','No recorded interaction'),f:{interaction:'none'}}].map(l=><button key={l.name} onClick={()=>activate(Object.fromEntries(Object.entries(l.f).filter(([,v])=>v!==undefined)) as Filters)}>{l.name}</button>)}</div>
       <label>{t('Akıllı liste adı','Smart list name')}<input maxLength={200} value={listName} onChange={e=>setListName(e.target.value)}/></label><button disabled={!listName.trim()} onClick={()=>{void archiveTools.put({id:listId||crypto.randomUUID(),kind:'list',name:listName.trim(),filters:{...extra,company,tag,...(review?{review:'yes'}:{})},favorite:lists.find(l=>l.id===listId)?.favorite??false}).then(()=>{setListName('');setListId('')}).catch(()=>setNotice(t('Kaydedilemedi','Could not save'))) }}>{t('Listeyi kaydet','Save list')}</button>
-      {lists.map(l=><div key={l.id} className="actions"><button onClick={()=>activate(l.filters)}>{l.favorite?'★ ':''}{l.name} ({listCounts.get(l.id)??0})</button><button onClick={()=>{activate(l.filters);setListName(l.name);setListId(l.id)}}>{t('Düzenle','Edit')}</button><button onClick={()=>void archiveTools.put({...l,favorite:!l.favorite})}>★</button><button onClick={()=>void archiveTools.delete(l.id)}>{t('Listeyi sil','Delete list')}</button></div>)}</details>
-      <div className="actions"><label>{t('Gruplama','Group by')}<select value={group} onChange={e=>{setGroup(e.target.value);setGroupChoice('');setLimit(60)}}><option value="">{t('Tüm kişiler','All contacts')}</option>{[['company',t('Şirket','Company')],['city',t('Şehir','City')],['country',t('Ülke','Country')],['tag',t('Etiket','Tag')],['event',t('Etkinlik','Event')]].map(([k,n])=><option key={k} value={k}>{n}</option>)}</select></label>{group&&<label>{t('Grup','Group')}<select value={grouped.some(g=>g.name===groupChoice)?groupChoice:grouped[0]?.name??''} onChange={e=>{setGroupChoice(e.target.value);setLimit(60)}}><option value="">{t('Belirtilmemiş','Unspecified')}</option>{grouped.filter(g=>g.name).map(g=><option key={g.name} value={g.name}>{g.name} ({g.cards.length})</option>)}</select></label>}</div>
+      {lists.map(l=><div key={l.id} className="actions"><button onClick={()=>activate(l.filters)}>{l.favorite?'★ ':''}{l.name} ({listCounts.get(l.id)??0})</button><button onClick={()=>{activate(l.filters);setListName(l.name);setListId(l.id)}}>{t('Düzenle','Edit')}</button><button aria-pressed={l.favorite} aria-label={t('Liste favorisi','Favorite list')+' '+l.name} onClick={()=>void archiveTools.put({...l,favorite:!l.favorite}).catch(()=>setNotice(t('Kaydedilemedi','Could not save')))}>★</button><button onClick={()=>void archiveTools.delete(l.id).catch(()=>setNotice(t('Silinemedi','Could not delete')))}>{t('Listeyi sil','Delete list')}</button></div>)}</details>
+      <div className="actions"><label>{t('Gruplama','Group by')}<select value={group} onChange={e=>{setGroup(e.target.value);setGroupChoice('');setLimit(60)}}><option value="">{t('Tüm kişiler','All contacts')}</option>{[['company',t('Şirket','Company')],['city',t('Şehir','City')],['country',t('Ülke','Country')],['tag',t('Etiket','Tag')],['event',t('Etkinlik','Event')]].map(([k,n])=><option key={k} value={k}>{n}</option>)}</select></label>{group&&<label>{t('Grup','Group')}<select value={grouped.some(g=>g.key===groupChoice)?groupChoice:grouped[0]?.key??''} onChange={e=>{setGroupChoice(e.target.value);setLimit(60)}}><option value="">{t('Belirtilmemiş','Unspecified')}</option>{grouped.filter(g=>g.name).map(g=><option key={g.key} value={g.key}>{g.name} ({g.cards.length})</option>)}</select></label>}</div>
       {notice&&<p role="status">{notice}</p>}
       <div className="section-heading archive-title">
         <div className="archive-summary">

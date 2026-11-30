@@ -1,6 +1,6 @@
 import {parsePhoneNumberFromString} from 'libphonenumber-js'
 import {fold,normalizedCardName,safeUrl,cardSchema,combine,type Card} from './card-contract'
-export const phoneKey=(s:string)=>{const text=s.trim().replace(/^00/,'+');if(!text.startsWith('+'))return undefined;const p=parsePhoneNumberFromString(text);return p?.isValid()?p.number:undefined}
+export const phoneKey=(s:string)=>{const text=s.trim().replace(/^00/,'+');if(!text.startsWith('+'))return undefined;const p=parsePhoneNumberFromString(text);return p?.isValid()?p.number+(p.ext?' ext '+p.ext:''):undefined}
 export const emailValid=(s:string)=>/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(s.trim())
 const emailKey=(s:string)=>{const [local,...domain]=s.trim().split('@');return local+'@'+domain.join('@').toLowerCase()}
 const clean=(s:string)=>s.trim().replace(/\s+/g,' ')
@@ -22,6 +22,7 @@ export function duplicateCandidates(data:Card[],ignored:Set<string>=new Set()){
     const keys=new Set([...c.phoneNumbers.map(p=>phoneKey(p.number)).filter(Boolean).map(p=>'p:'+p),...c.emailAddresses.filter(emailValid).map(e=>'e:'+emailKey(e)),...(normalizedCardName(c)?['n:'+normalizedCardName(c)]:[])])
     for(const k of keys){const bucket=index.get(k)??[];bucket.push(c);index.set(k,bucket)}
   }
+  for(const c of data){const company=fold(clean(c.company));if(company){const key='c:'+company;const bucket=index.get(key)??[];bucket.push(c);index.set(key,bucket)}}
   buckets: for(const bucket of index.values()){
     if(bucket.length>50){crowded++;continue}
     for(let i=0;i<bucket.length;i++)for(let j=i+1;j<bucket.length;j++){
@@ -32,9 +33,11 @@ export function duplicateCandidates(data:Card[],ignored:Set<string>=new Set()){
       const phone=a.phoneNumbers.some(p=>{const k=phoneKey(p.number);return !!k&&b.phoneNumbers.some(q=>phoneKey(q.number)===k)})
       const email=a.emailAddresses.some(e=>emailValid(e)&&b.emailAddresses.some(f=>emailValid(f)&&emailKey(e)===emailKey(f)))
       const company=!!a.company&&fold(clean(a.company))===fold(clean(b.company))
+      const title=!!a.jobTitle&&fold(clean(a.jobTitle))===fold(clean(b.jobTitle))
+      const address=a.addresses.some(x=>x.street.trim()&&b.addresses.some(y=>fold(clean(x.street))===fold(clean(y.street))&&fold(clean(x.city))===fold(clean(y.city))))
       const level=!conflict&&name&&(phone||email)?'high':phone||email||name&&company?'possible':'weak'
       const key=JSON.stringify([id,normalizedCardName(a),normalizedCardName(b),a.company,b.company,a.phoneNumbers,b.phoneNumbers,a.emailAddresses,b.emailAddresses])
-      if(!ignored.has(key))result.push({a,b,level,reasons:[...(phone?['phone']:[]),...(email?['email']:[]),...(name?['name']:[]),...(company?['company']:[]),...(conflict?['conflict']:[])],key})
+      if(!ignored.has(key))result.push({a,b,level,reasons:[...(phone?['phone']:[]),...(email?['email']:[]),...(name?['name']:[]),...(company?['company']:[]),...(title?['title']:[]),...(address?['address']:[]),...(conflict?['conflict']:[])],key})
     }
   }
   return {candidates:result,crowded}

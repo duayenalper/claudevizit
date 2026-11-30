@@ -6,7 +6,7 @@ export const retentionDays=30
 const base=z.object({id:z.string().max(120000)})
 export const toolSchema=z.discriminatedUnion('kind',[
   base.extend({kind:z.literal('trash'),card:cardSchema,relations:z.array(networkSchema).max(25000),deletedAt:z.iso.datetime()}),
-  base.extend({kind:z.literal('ignore'),key:z.string().max(120000)}),
+  base.extend({kind:z.literal('ignore'),key:z.string().max(2000000)}),
   base.extend({kind:z.literal('list'),name:z.string().max(200),filters:z.record(z.string(),z.string().max(1500)),favorite:z.boolean()})
 ])
 export type ToolRecord=z.infer<typeof toolSchema>
@@ -27,7 +27,9 @@ export async function trashContacts(ids:string[]){
 }
 export async function restoreTrash(ids:string[]){
   await db.transaction('rw',cards,networking,archiveTools,async()=>{
-    const rows=(await archiveTools.bulkGet(ids)).filter((r):r is Trash=>r?.kind==='trash')
+    const unique=[...new Set(ids)]
+    const rows=(await archiveTools.bulkGet(unique)).filter((r):r is Trash=>r?.kind==='trash')
+    if(rows.length!==unique.length)throw new Error('Removed or expired record')
     if(await networking.count()+rows.reduce((sum,r)=>sum+r.relations.length,0)>networkLimit)throw new Error('Relation limit')
     for(const r of rows){
       if(await cards.get(r.card.id)||daysLeft(r)===0)throw new Error('Restore conflict or expiry')

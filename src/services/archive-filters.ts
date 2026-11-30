@@ -15,13 +15,13 @@ export function filterArchive(data:Card[],filters:Filters,network:NetworkRecord[
 export function groupsOf(data:Card[],key:string,network:NetworkRecord[]){
   const events=new Map(network.filter(r=>r.kind==='event').map(r=>[r.id,r.name]))
   const links=new Map<string,string[]>()
-  for(const r of network)if(r.kind==='link'){const list=links.get(r.cardId)??[];list.push(events.get(r.eventId)??'');links.set(r.cardId,list)}
-  const result=new Map<string,{name:string;cards:Card[]}>()
+  for(const r of network)if(r.kind==='link'){const list=links.get(r.cardId)??[];list.push(r.eventId);links.set(r.cardId,list)}
+  const result=new Map<string,{key:string;name:string;cards:Card[]}>()
   for(const c of data){
     const names=key==='company'?[c.company]:key==='city'||key==='country'?c.addresses.map(a=>a[key]):key==='tag'?c.tags:key==='event'?links.get(c.id)??[]:['']
-    const distinct=new Map(names.filter(Boolean).map(n=>[fold(n.trim().replace(/\s+/g,' ')),n]))
+    const distinct=new Map(names.filter(Boolean).map(n=>[key==='event'?n:fold(n.trim().replace(/\s+/g,' ')),key==='event'?events.get(n)??n:n]))
     if(!distinct.size)distinct.set('','')
-    for(const [k,name] of distinct){const row=result.get(k)??{name,cards:[]};row.cards.push(c);result.set(k,row)}
+    for(const [k,name] of distinct){const row=result.get(k)??{key:k,name,cards:[]};row.cards.push(c);result.set(k,row)}
   }return [...result.values()].sort((a,b)=>a.name.localeCompare(b.name,'tr'))
 }
 export function sortArchive(data:Card[],sort:string,network:NetworkRecord[]){
