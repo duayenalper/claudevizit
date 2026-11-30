@@ -76,3 +76,6 @@ Ayarlar → Veri ve yedekleme altında kayıt sayısıyla tam JSON yedeği oluş
 
 ### P1 tarama deneyimi
 İlk açılışta isteğe bağlı üç maddelik rehber gösterilir; Ayarlar'dan yeniden açılabilir. İlk tarama OCR kaynaklarını otomatik hazırlar (yaklaşık 17 MB); hazır kaynaklar tekrar indirilmez. Çevrimdışı tarama için hizmet çalışanı ve doğrulanmış OCR önbelleği gerekir. Tarama performansı bölümünde yalnızca yerel teknik ölçümler görülür; kapatılabilir, silinebilir veya JSON indirilebilir. OCR güveni gerçek doğruluk oranı değildir. [Sentetik benchmark](docs/OCR-BENCHMARK.md) · [Fiziksel cihaz kabul testi](docs/MOBILE-ACCEPTANCE.md).
+
+### P2 Rehber Köprüsü
+Ana menüden VCF (2.1/3.0/4.0), CSV ve XLSX kişi listelerini cihazdaki geçici alanda açın, sütunları eşleyin, seçin ve dışa aktarın. Arşive ekleme ayrı modda açık onay gerektirir. Telefon rehberine doğrudan erişim yoktur. [Kullanım, veri sınırları, performans ve cihaz kabul testi](docs/CONTACT-BRIDGE.md).

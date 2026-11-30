@@ -13,3 +13,5 @@
 | TypeScript | Apache-2.0 |
 
 OCR JS/WASM ve sıkıştırılmış dil dosyaları build sırasında npm kilidindeki sürümlerden kopyalanır. `ocr/` dizini motorun Apache-2.0 lisans metinlerini de içerir. Dil paketleri Tesseract OCR proje modellerinin tarayıcı uyumlu dağıtımlarıdır. [Tesseract modelleri](https://github.com/tesseract-ocr/tessdata_best) · [Dil paketi dağıtımı](https://github.com/naptha/tessdata)
+
+- P2 XLSX reader: read-excel-file 9.3.20 (MIT); local parsing, dynamically loaded in the file worker. Transitive licenses are included in the generated public/licenses.txt.

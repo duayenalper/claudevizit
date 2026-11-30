@@ -32,7 +32,7 @@ export function Editor({metricId,initial,previews,t,close,onSaved,rescan}:{metri
       const next=cardSchema.parse({...draft,
         ...Object.fromEntries(keys.map(key=>[key,draft[key].trim()])),
         fullName: draft.fullName.trim() || [draft.firstName.trim(),draft.lastName.trim()].filter(Boolean).join(' '),
-        phoneNumbers:draft.phoneNumbers.filter(p=>p.number.trim()).map(p=>({...p,number:normalizePhone(p.number)||p.number.trim()})),
+        phoneNumbers:draft.phoneNumbers.filter(p=>p.number.trim()).map(p=>({...p,number:initial.importSource?p.number.trim():normalizePhone(p.number)||p.number.trim()})),
         emailAddresses:draft.emailAddresses.filter(s=>s.trim()).map(s=>s.trim()),websites:draft.websites.filter(s=>s.trim()).map(s=>s.trim()),socialLinks:draft.socialLinks.filter(s=>s.trim()).map(s=>s.trim()),
         addresses:draft.addresses.filter(a=>Object.values(a).some(value=>value.trim())),
         tags:[...new Set(draft.tags.map(s=>s.trim()).filter(Boolean))],updatedAt:new Date().toISOString(),

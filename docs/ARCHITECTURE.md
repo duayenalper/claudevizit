@@ -18,3 +18,6 @@ Dexie v2 yalnızca `backupMeta` tablosunu ekler; mevcut kart tablosu ve v1 JSON 
 
 ## P1 OCR
 OCR önbelleği kilitli npm varlıklarından oluşturulan SHA-256 manifestiyle doğrulanır; geçersiz kaynaklar yeniden alınır. Hazırlık eşzamanlı çağrıları aynı işlemde birleşir. Tesseract worker aynı dil için yeniden kullanılır; iptal ve hata durumunda sonlandırılır. Tarama aşamaları gerçek görüntü işleme, kaynak hazırlığı, worker başlangıcı, tanıma ve ayrıştırma işlemlerini izler. Yerel performans ölçümleri ayrı localStorage anahtarında son 200 denemeyle sınırlıdır; P0 ve kartlar etkilenmez. Claude için erişilemeyen ölçümler üretilmez.
+
+## P2 Contact Bridge
+Geçici kişiler React oturum durumunda; dosya ayrıştırma Vite ES module worker'da. XLSX read-excel-file/universal dinamik yüklenir, worker ve bağımlılıkları Workbox precache kapsamındadır. VCF özgün blokları geçici tutulur. Arşiv aktarımı indeksli aday bulma ve tek Dexie transaction kullanır; mevcut modelde sadece isteğe bağlı importSource yeni alanı vardır. P0/P1 tabloları/ölçümleri değişmez.
