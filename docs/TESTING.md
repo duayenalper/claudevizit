@@ -20,3 +20,5 @@ P5: tests/archive.test.ts covers score, candidate classification, local normaliz
 P6 tests: tests/insights.test.ts and P6 browser scenarios in tests/app.spec.ts. See docs/INSIGHTS.md and docs/SEO-AND-DISCOVERY.md for physical acceptance and SEO limits.
 
 R1-FINAL: tests/final.test.ts adds isolated full backup/restore, v1 migration, conflict checks, and synthetic transfer benchmarks. tests/app.spec.ts adds multi-tab edit conflict and seven-width responsive checks. See ROADMAP-1-QUALITY-AUDIT.md, ROADMAP-1-ACCEPTANCE.md, DEVICE-ACCEPTANCE-TESTS.md.
+
+P7: tests/vault.test.ts covers authenticated round trips, malformed archives, limits, full/light snapshots and synthetic large datasets. Playwright exercises offline creation, verification, explicit restoration and temporary contacts vaults. Physical device checklist: BACKUP-VAULT.md.

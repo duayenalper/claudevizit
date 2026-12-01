@@ -34,11 +34,12 @@ export const vcard=(data:Card[])=>data.map(c=>[
 ].map(foldLine).join('\r\n')).join('')
 export const backup=(data:Card[])=>JSON.stringify({format:'kartvizit',version:1,cards:data})
 const backupSchema=z.object({format:z.literal('kartvizit'),version:z.literal(1),cards:z.array(cardSchema).max(backupCardLimit)})
-export function readBackup(text:string) {
-  const {cards}=backupSchema.parse(JSON.parse(text))
+export function parseBackup(value:unknown) {
+  const {cards}=backupSchema.parse(value)
   if(new Set(cards.map(c=>c.id)).size!==cards.length) throw new Error('Repeated IDs')
   return cards
 }
+export function readBackup(text:string){return parseBackup(JSON.parse(text))}
 export async function deliver(file:File,share=false) {
   if(share && typeof navigator.share==='function' && navigator.canShare?.({files:[file]})){
     try {await navigator.share({files:[file]});return 'shared' as const}

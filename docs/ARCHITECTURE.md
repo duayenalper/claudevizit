@@ -31,3 +31,5 @@ Dexie v4 networking tablosu kind/cardId/eventId indeksleriyle şablon, görüşm
 P5 extends Dexie with version 5's archiveTools table (trash snapshots, saved filters, ignored candidate snapshots). Active cards and associated networking rows are moved atomically when trashed; they are restored atomically. P5 merge and normalization plans verify snapshots before applying and retain bounded in-memory undo. Contact Health and filter functions are pure and shared with the Contact Bridge. Optional archiveTools backup data does not change the card or Artifact contracts.
 
 P6: derived insights use active cards and networking, shared P5 group and health functions; no IndexedDB migration. Static multilingual guides are generated before Vite build, and app-shell navigation is limited to the root.
+
+P7: vault-format wraps the existing full backup contract; vault-worker performs bounded ZIP processing and Web Crypto authenticated encryption. Settings and Contact Bridge use the same vault UI; restoration uses existing Dexie transactions. No database migration or Artifact contract changes.

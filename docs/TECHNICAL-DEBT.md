@@ -1,7 +1,7 @@
 # Roadmap 1 remaining work
 | Item | Severity | Estimate (engineering judgment) | Next step |
 |---|---|---|---|
-| Large full backups above supported limits | S2 | 1–3 days | P7 bounded streaming or format-aware backup design, preserve legacy format |
+| Large full backups above supported limits | S2 | 1–3 days | P7 partially resolved: 64 MiB expanded vault, 68 MiB container, legacy JSON 50 MiB; physical memory profiling and larger archives pending |
 | Development dependency advisories | S2 | 0.5–1 day when compatible fix exists | Recheck npm audit, test Workbox update; no forced major downgrade |
 | Conflict-specific networking error messages | S3 | 0.5 day | Explain revision conflict and reopen form |
 | Actual iOS/Android PWA, camera, share and calendar | Verification pending | 2–3 hours/device | Run device checklist before broad release |

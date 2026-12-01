@@ -972,3 +972,96 @@ test('R1-FINAL responsive overview and core tools at seven widths',async({page})
    }
  }
 })
+
+test('P7 encrypted application vault offline, preview, wrong password and restore',async({page,context})=>{
+ await home(page);await create(page,'Synthetic Vault Contact')
+ await page.evaluate(()=>navigator.serviceWorker.ready);await context.setOffline(true)
+ await nav(page,'Ayarlar').click();await page.getByText('Yedekleme Kasası',{exact:true}).click()
+ const pass='Sentetik uzun parola ğüşİ'
+ await page.getByLabel('Kasa parolası',{exact:true}).fill(pass)
+ await page.getByLabel('Yeni kasa parola doğrulama',{exact:true}).fill(pass)
+ await page.getByRole('button',{name:'Şifreli kasa oluştur'}).click()
+ await expect(page.getByRole('button',{name:'Kasayı indir'})).toBeEnabled({timeout:60000})
+ const download=page.waitForEvent('download');await page.getByRole('button',{name:'Kasayı indir'}).click()
+ const vault=await readFile((await(await download).path())!)
+ expect(vault.subarray(0,8).toString()).toBe('CVAULT01')
+ expect(vault.includes(Buffer.from('Synthetic Vault Contact'))).toBe(false)
+ await page.getByLabel('Kasa dosyası',{exact:true}).setInputFiles({name:'test.cvault',mimeType:'application/octet-stream',buffer:vault})
+ await page.getByLabel('Kasa parolası',{exact:true}).fill('incorrect')
+ await page.getByRole('button',{name:'Kasayı aç ve doğrula'}).click()
+ await expect(page.getByText('Parola yanlış veya dosyanın bütünlüğü bozulmuş.')).toBeVisible()
+ await page.getByLabel('Kasa parolası',{exact:true}).fill(pass)
+ await page.getByRole('button',{name:'Kasayı aç ve doğrula'}).click()
+ await expect(page.getByRole('heading',{name:'Kasa önizleme'})).toBeVisible()
+ await expect(page.getByText(/1 eşleşen kimlik korunacak/)).toBeVisible()
+ await page.getByRole('button',{name:'Önizlemeyi kapat'}).click()
+ const newContext=await context.browser()!.newContext()
+ try{const next=await newContext.newPage();await next.goto('http://127.0.0.1:4173/claudevizit/')
+ await nav(next,'Ayarlar').click();await next.getByText('Yedekleme Kasası',{exact:true}).click()
+ await next.getByLabel('Kasa dosyası',{exact:true}).setInputFiles({name:'test.cvault',mimeType:'application/octet-stream',buffer:vault})
+ await next.getByLabel('Kasa parolası',{exact:true}).fill(pass);await next.getByRole('button',{name:'Kasayı aç ve doğrula'}).click()
+ await expect(next.getByText(/1 eklenecek/)).toBeVisible()
+ await next.getByRole('button',{name:'Kasa geri yüklemesini onayla'}).click()
+ await expect(next.getByText(/Geri yükleme tamamlandı/)).toBeVisible()
+ await nav(next,'Kartvizitler').click();await expect(next.getByRole('button',{name:/Synthetic Vault Contact Örnek/})).toBeVisible()
+ }finally{await newContext.close()}
+})
+
+test('P7 encrypted contacts vault round trip stays outside permanent archive',async({page,context})=>{
+ await home(page);await nav(page,'Rehber').click()
+ const raw='BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Vault Example\r\nX-EXAMPLE:Retain\r\nEND:VCARD\r\n'
+ await page.getByLabel('Rehber dosyası',{exact:true}).setInputFiles({name:'test.vcf',mimeType:'text/vcard',buffer:Buffer.from(raw)})
+ await expect(page.getByRole('checkbox',{name:'Vault Example'})).toBeChecked()
+ await page.evaluate(()=>navigator.serviceWorker.ready);await context.setOffline(true)
+ await page.getByText('Şifreli rehber kasası',{exact:true}).click()
+ const pass='Sentetik parola 1234'
+ await page.getByLabel('Kasa parolası',{exact:true}).fill(pass);await page.getByLabel('Yeni kasa parola doğrulama',{exact:true}).fill(pass)
+ await page.getByRole('button',{name:'Şifreli kasa oluştur'}).click()
+ await expect(page.getByRole('button',{name:'Kasayı indir'})).toBeEnabled({timeout:60000})
+ const download=page.waitForEvent('download');await page.getByRole('button',{name:'Kasayı indir'}).click()
+ const bytes=await readFile((await(await download).path())!)
+ await page.getByRole('button',{name:'Çalışma alanını temizle'}).click()
+ await page.getByLabel('Kasa dosyası',{exact:true}).setInputFiles({name:'contacts.cvault',mimeType:'application/octet-stream',buffer:bytes})
+ await page.getByLabel('Kasa parolası',{exact:true}).fill(pass);await page.getByRole('button',{name:'Kasayı aç ve doğrula'}).click()
+ await page.getByRole('button',{name:'Rehber çalışma alanına aç'}).click()
+ await expect(page.getByRole('checkbox',{name:'Vault Example'})).toBeChecked()
+ const output=page.waitForEvent('download');await page.getByRole('button',{name:'VCF indir',exact:true}).click()
+ expect(await readFile((await(await output).path())!,'utf8')).toContain('X-EXAMPLE:Retain')
+ await nav(page,'Kartvizitler').click();await expect(page.getByRole('heading',{name:'Henüz kartvizit yok'})).toBeVisible()
+})
+
+test('P7 browser worker verifies oversized legacy JSON equivalent and full versus light backup state',async({page})=>{
+ await home(page)
+ await page.evaluate(async()=>{
+  const db=await new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open('kartvizit');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})
+  await new Promise<void>((resolve,reject)=>{
+   const tx=db.transaction('cards','readwrite'),store=tx.objectStore('cards'),date=new Date().toISOString()
+   for(let i=0;i<55;i++)store.add({id:crypto.randomUUID(),firstName:'',lastName:'',fullName:'Synthetic '+i,company:'',department:'',jobTitle:'',phoneNumbers:[],emailAddresses:[],websites:[],addresses:[],socialLinks:[],notes:'',tags:[],isFavorite:false,rawOcrText:'',ocrConfidence:null,fieldConfidence:{},needsReview:false,createdAt:date,updatedAt:date,sourceType:'manual',photos:['data:image/jpeg;base64,'+'A'.repeat(1048576)]})
+   tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error)
+  });db.close()
+ })
+ await page.reload();await nav(page,'Ayarlar').click();await page.getByText('Yedekleme Kasası',{exact:true}).click()
+ const pass='Synthetic long passphrase'
+ const createVault=async()=>{
+  await page.getByLabel('Kasa parolası',{exact:true}).fill(pass);await page.getByLabel('Yeni kasa parola doğrulama',{exact:true}).fill(pass)
+  await page.getByRole('button',{name:'Şifreli kasa oluştur'}).click()
+  await expect(page.getByRole('button',{name:'Kasayı indir'})).toBeEnabled({timeout:90000})
+  const download=page.waitForEvent('download');await page.getByRole('button',{name:'Kasayı indir'}).click()
+  return readFile((await(await download).path())!)
+ }
+ const snapshot=()=>page.evaluate(async()=>{
+  const db=await new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open('kartvizit');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})
+  const value=await new Promise<unknown>((resolve,reject)=>{const r=db.transaction('backupMeta').objectStore('backupMeta').get('snapshot');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})
+  db.close();return value
+ })
+ await page.getByLabel('Kasa kapsamı').selectOption('light');await createVault()
+ expect(await snapshot()).toBeUndefined()
+ await page.getByLabel('Kasa kapsamı').selectOption('full')
+ const vault=await createVault()
+ await expect(page.getByText(/Özgün veri: 55\./)).toBeVisible()
+ await expect.poll(snapshot).toBeTruthy()
+ await page.getByLabel('Kasa dosyası',{exact:true}).setInputFiles({name:'large.cvault',mimeType:'application/octet-stream',buffer:vault})
+ await page.getByLabel('Kasa parolası',{exact:true}).fill(pass);await page.getByRole('button',{name:'Kasayı aç ve doğrula'}).click()
+ await expect(page.getByText(/55 kişi · 55 görsel/)).toBeVisible({timeout:90000})
+ await expect(page.getByText(/55 eşleşen kimlik korunacak/)).toBeVisible()
+})

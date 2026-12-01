@@ -1,4 +1,5 @@
 import {Discovery} from './Discovery'
+import {BackupVault} from './BackupVault'
 import { useState } from 'react'
 import { Database, Download, HardDrive, ShieldCheck, Smartphone, SlidersHorizontal, Trash2, Upload } from 'lucide-react'
 import type { Settings as SettingsData,Translate } from '../i18n'
@@ -54,6 +55,7 @@ export function Settings({discover,showIntro,data,backupState,t,value,change,pre
       <h2><Database/>{t('Veri ve yedekleme','Data and backup')}</h2>
       <p>{t('JSON yedeğini cihaz dışında saklayın. Tam yedek kişisel kartvizitlerin gizli alanlarını, görsellerini ve görüşme notlarını da içerir. İçe aktarma mevcut kayıtları korur.','Keep a JSON backup outside this device. Full backups include hidden personal card fields, images and interaction notes. Importing preserves existing records.')}</p>
       <BackupControls data={data} state={backupState} t={t}/>
+      <BackupVault t={t}/>
       <StorageControls t={t}/>
       <div className="actions"><button onClick={onExport}><Download/>{t('Dışa aktar ve yedekle','Export and back up')}</button><label className="button file-button"><Upload/>{t('Yedeği geri yükle','Restore backup')}<input disabled={importing} type="file" accept=".json,application/json" aria-label={t('Yedek dosyası','Backup file')} onChange={e=>{void read(e.currentTarget.files?.[0],e.currentTarget);e.currentTarget.value=''}}/></label><button className="danger" onClick={onDelete}><Trash2/>{t('Tüm kayıtları sil','Delete all cards')}</button></div>
       {importing&&!pending&&<p role="status">{t('Yedek okunuyor…','Reading backup…')}</p>}

@@ -1,3 +1,4 @@
+import type {Table} from 'dexie'
 import type {ToolRecord} from './archive-store'
 import {archiveTools} from './archive-store'
 import { cards, db, type Card } from './cards'
@@ -52,15 +53,36 @@ export async function createBackup(data:Card[],share=false,personal:PersonalCard
   if(file.size>backupSizeLimit)throw new Error('Backup size')
   const result=await deliver(file,share)
   if(result==='cancelled')return result
-  const fingerprints=await fingerprint(data,personal,network,tools)
+  await recordFullBackup(date,data,personal,network,tools)
+  return result
+}
+export async function recordFullBackup(date:Date,data:Card[],personal:PersonalCard[],network:NetworkRecord[],tools:ToolRecord[]){
+  return recordBackupFingerprint(date,await fingerprint(data,personal,network,tools))
+}
+export async function recordBackupFingerprint(date:Date,fingerprints:Record<string,string>){
   await db.transaction('rw',backupMeta,async()=>{
     const existing=await backupMeta.get('snapshot')
     if(!existing?.snapshot||existing.snapshot.date<=date.toISOString())await backupMeta.put({id:'snapshot',snapshot:{date:date.toISOString(),fingerprints}})
   })
+}
+export async function readFullSnapshot(){
+  return db.transaction('r',cards,personalCards,networking,archiveTools,async()=>({data:await cards.toArray(),personal:await personalCards.toArray(),network:await networking.toArray(),tools:await archiveTools.toArray()}))
+}
+// Bound retained rows before moving a vault snapshot into a worker.
+export async function readVaultSnapshot(scope:'full'|'light',limit:number){
+ let bytes=1024
+ const take=async<T>(table:Table<T,string>,project:(row:T)=>T=(row=>row))=>{
+  const result:T[]=[]
+  await table.toCollection().each(row=>{const value=project(row);bytes+=new Blob([JSON.stringify(value)]).size+1;if(bytes>limit||result.length>=backupCardLimit)throw new Error('size');result.push(value)})
   return result
+ }
+ const strip=(c:Card)=>scope==='full'?c:{...c,photos:undefined}
+ return db.transaction('r',cards,personalCards,networking,archiveTools,async()=>({
+  data:await take(cards,strip),personal:await take(personalCards,p=>scope==='full'?p:{...p,profileImage:undefined,companyLogo:undefined}),network:await take(networking),tools:await take(archiveTools,r=>scope==='light'&&r.kind==='trash'?{...r,card:strip(r.card)}:r)
+ }))
 }
 export async function createFullBackup(share=false){
-  const snapshot=await db.transaction('r',cards,personalCards,networking,archiveTools,async()=>({data:await cards.toArray(),personal:await personalCards.toArray(),network:await networking.toArray(),tools:await archiveTools.toArray()}))
+  const snapshot=await readFullSnapshot()
   return createBackup(snapshot.data,share,snapshot.personal,snapshot.network,snapshot.tools)
 }
 export async function saveReminder(preferences:ReminderPreferences){

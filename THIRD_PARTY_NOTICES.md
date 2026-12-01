@@ -19,3 +19,5 @@ OCR JS/WASM ve sıkıştırılmış dil dosyaları build sırasında npm kilidin
 - P3 QR generator: qrcode 1.5.4 (MIT), browser implementation, local generation. jsQR 1.4.0 (Apache-2.0) and pngjs 7.0.0 (MIT) are development-only independent decode/test tools; type packages are development-only. Runtime and transitive notices generated in public/licenses.txt.
 
 - P4: ical.js 2.2.1 (MPL-2.0), yalnız bağımsız ICS test ayrıştırıcısı olarak devDependency; üretim uygulamasına dahil edilmez.
+
+- P7: fflate 0.8.3 (MIT), existing transitive ZIP dependency now explicitly declared; compression/decompression runs locally.

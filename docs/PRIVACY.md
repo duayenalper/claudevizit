@@ -19,3 +19,5 @@ P5: Normal deletion retains the contact and its relationships locally in Trash f
 P6 personal insights are calculated locally from existing active records. Shareable summaries contain aggregate values only; product sharing uses the public URL without tracking parameters. Static guides do not read local contacts or load the application bundle.
 
 R1-FINAL: JSON backup generation rejects files above the supported restore limit (50 MiB or 25,000 cards/tool records) instead of recording an unrecoverable export as successful. Data remains on device; smaller selected-card exports are available, but do not replace a complete application backup. Older draft writes are rejected when a newer existing revision is detected.
+
+P7: Kasa dosyaları yerel Web Crypto ile şifrelenir. Parola veya anahtar kalıcı olarak saklanmaz veya ağ üzerinden gönderilmez. Normal JSON/VCF şifrelenmemiştir; yerel veritabanı parola ile kilitlenmez. Tam kasa çöp kutusu dahil mevcut tam yedek verilerini içerir; hafif kasa görselleri dışlar. Rehber kasası geçici seçilmiş VCF verilerini içerir. Şifre çözülmüş önizleme geçicidir ve kullanıcı onayı olmadan arşive yazılmaz.

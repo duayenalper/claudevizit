@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { personalSchema,personalLimit,type PersonalCard } from './my-card-contract'
 import { personalCards } from './my-card-store'
 import { cards, type Card } from './cards'
-import { backup, csv, readBackup, rows, vcard, backupSizeLimit, backupCardLimit, type Format } from './file-contract'
+import { backup, csv, readBackup, parseBackup, rows, vcard, backupSizeLimit, backupCardLimit, type Format } from './file-contract'
 export * from './file-contract'
 
 export async function readRestoreFile(file:File) {
@@ -37,9 +37,11 @@ export async function makeFile(data:Card[], format:Format) {
 
 export async function readFullRestoreFile(file:File){
   if(file.size>backupSizeLimit)throw new Error('Backup size')
-  const text=await file.text()
-  const records=readBackup(text)
-  const parsed=z.object({personalCards:z.array(personalSchema).max(personalLimit).optional(),networking:z.array(networkSchema).max(networkLimit).optional(),archiveTools:z.array(toolSchema).max(25000).optional()}).parse(JSON.parse(text))
+  return parseFullBackup(JSON.parse(await file.text()))
+}
+export function parseFullBackup(value:unknown){
+  const records=parseBackup(value)
+  const parsed=z.object({personalCards:z.array(personalSchema).max(personalLimit).optional(),networking:z.array(networkSchema).max(networkLimit).optional(),archiveTools:z.array(toolSchema).max(25000).optional()}).parse(value)
   const personal=parsed.personalCards??[]
   if(new Set(personal.map(p=>p.id)).size!==personal.length)throw new Error('Repeated personal IDs')
   const network=parsed.networking??[]
