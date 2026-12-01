@@ -17,14 +17,14 @@ export function portableCard(card:Card):Card {
   if(result.importSource==='qr'||result.importSource==='text'||result.importSource==='picker')delete result.importSource
   return cardSchema.parse(result)
 }
-export const claudeExport=(data:Card[])=>backup(data.map(portableCard))
+export const claudeExport=(data:Card[],options?:{includeNotes:boolean})=>backup(data.map(c=>portableCard(options&&!options.includeNotes?{...c,notes:'',tags:[]}:c)))
 export function parseClaudeTransfer(text:string):Card[] {
   if(new Blob([text]).size>transferLimit)throw new Error('Transfer too large')
   return readBackup(text.replace(/^\uFEFF/,'')).map(portableCard)
 }
 export function inspectTransfer(text:string):TransferInput {
   if(new Blob([text]).size>transferLimit)throw new Error('Transfer too large')
-  const data:unknown=JSON.parse(text.replace(/^\uFEFF/,''))
+  const data:unknown=JSON.parse(text.replace(/^\uFEFF/,'').trim().replace(/^\x60{3}(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n\x60{3}$/i,'$1'))
   if(!data || typeof data!=='object' || !('format' in data) || data.format!=='kartvizit' ||
     !('version' in data) || data.version!==1 || !('cards' in data) ||
     !Array.isArray(data.cards) || data.cards.length>25000)throw new Error('Invalid transfer envelope')

@@ -107,3 +107,5 @@ Desteklenen Android Chrome ortamlarında Rehber Köprüsü içinden telefon rehb
 ### Gelişmiş görüntü hazırlama (P10)
 
 Yerel kartvizit sınırı önerisi, dört köşe düzeltme, perspektif, hazırlama profilleri ve isteğe bağlı çok sütun OCR. HEIC/HEIF yalnız tarayıcı gerçekten açabiliyorsa kullanılır; JPEG/PNG alternatifi vardır. [Görüntü hazırlama ve cihaz kabulü](docs/IMAGE-PROCESSING.md).
+
+P11: İsteğe bağlı Claude sohbeti ve Artifact aktarımı — yapılandırılmış JSON taslak inceleme, açık kayıt onayı ve yerel OCR'a dönüş. Claude harici hizmettir; gerçek Artifact host erişimi ayrı doğrulama gerektirir.

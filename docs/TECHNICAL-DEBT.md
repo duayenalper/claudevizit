@@ -12,3 +12,5 @@
 | Search index and live deployment | Verification pending | After push | Verify Pages workflow and real public URLs; monitor indexing without analytics |
 | P8 actual camera, image decoding and clipboard on iOS/Android | Verification pending | Device checklist | SMART-CONTACT-CAPTURE.md; one QR per image, HEIC/HEIF native OCR decode only in P10; QR remains unchanged |
 | P9 real Android contacts and installed OS sharing, iOS alternatives | Verification pending | Device checklist | MOBILE-INTEGRATION.md; no generic File Handling registration |
+
+- P11: gerçek Claude Artifact host görsel analizi, Personal Storage izolasyonu, mobil dosya davranışı ve gerçek Claude/P10 kalite karşılaştırması bekliyor. Manuel JSON yolu bağımsızdır.

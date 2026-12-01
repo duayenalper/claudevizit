@@ -27,3 +27,5 @@ P8: QR görüntüsü/kamera ve açıkça yapıştırılan veya seçilen metin ya
 P9: Desteklenen sistem seçicisi yalnız açıkça seçilen kişi alanlarını döndürür; sürekli rehber erişimi veya yazma yoktur. Share Target POST yalnız aktif Service Worker tarafından yerelde işlenir, normal önbelleğe yazılmaz. Ayrı geçici IndexedDB veritabanındaki içerikler bir saat sonra geçersiz olur ve uygulama/worker sonraki çalıştığında temizlenir; açık işlem veya silme ile hemen kaldırılır. Normal yedek ve istatistiklere dahil değildir.
 
 P10 görüntü sınırı önerisi, perspektif, filtreleme ve OCR cihazda yapılır; geçici görüntüler kalıcı yedeğe yazılmaz. Özgün dosya değişmez, mevcut fotoğraf tercihleri korunur. Yerel teknik ölçümlerde görüntü hazırlama süresi/profil/kırpma bilgisi bulunabilir, kişisel veri bulunmaz.
+
+P11: Claude sohbetine kullanıcı tarafından yüklenen görseller harici hizmette işlenir. Uygulama otomatik göndermez; Claude için seçili fotoğrafsız JSON notları ve etiketleri varsayılan olarak çıkarır. Kasa, parolalar, OCR ölçümleri ve diğer uygulama tabloları dahil değildir.

@@ -22,3 +22,5 @@ P6 tests: tests/insights.test.ts and P6 browser scenarios in tests/app.spec.ts. 
 R1-FINAL: tests/final.test.ts adds isolated full backup/restore, v1 migration, conflict checks, and synthetic transfer benchmarks. tests/app.spec.ts adds multi-tab edit conflict and seven-width responsive checks. See ROADMAP-1-QUALITY-AUDIT.md, ROADMAP-1-ACCEPTANCE.md, DEVICE-ACCEPTANCE-TESTS.md.
 
 P7: tests/vault.test.ts covers authenticated round trips, malformed archives, limits, full/light snapshots and synthetic large datasets. Playwright exercises offline creation, verification, explicit restoration and temporary contacts vaults. Physical device checklist: BACKUP-VAULT.md.
+
+P11: claude-integration.test.ts validates shared extraction, bounded JSON, capabilities and private-port readback. unit.test.ts covers transactional stale preview and trash rejection. P11 Playwright covers offline chat-result import, edit/exclude/confirm and return to local OCR; existing Artifact standalone round trip remains. Real Claude host and devices are distinct acceptance requirements in CLAUDE-INTEGRATION.md.

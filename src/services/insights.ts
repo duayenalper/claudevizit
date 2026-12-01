@@ -10,8 +10,8 @@ export function insights(data:Card[],network:NetworkRecord[],now=new Date()){
  const dates=cards.flatMap(c=>{const d=validDate(c.createdAt);return d&&d<=now?[localDate(d)]:[]})
  const since=(n:number)=>dates.filter(d=>d>=dateOffset(1-n,now)&&d<=today).length
  const distribution=(key:string)=>groupsOf(cards,key,[]).filter(g=>g.key).map(g=>({name:g.name,count:g.cards.length})).sort((a,b)=>b.count-a.count)
- const sources:Record<string,number>={scan:0,manual:0,vcf:0,csv:0,xlsx:0,qr:0,text:0,picker:0,unknown:0}
- for(const c of cards){const key=c.importSource??c.sourceType;sources[typeof key==='string'&&Object.hasOwn(sources,key)?key:'unknown']++}
+ const sources:Record<string,number>={scan:0,claude:0,manual:0,vcf:0,csv:0,xlsx:0,qr:0,text:0,picker:0,unknown:0}
+ for(const c of cards){const key=c.importSource??(c.scanEngine==='claude'?'claude':c.sourceType);sources[typeof key==='string'&&Object.hasOwn(sources,key)?key:'unknown']++}
  const interactions=rows.filter(r=>r.kind==='interaction'),follows=rows.filter(r=>r.kind==='follow'),events=rows.filter(r=>r.kind==='event'),links=rows.filter(r=>r.kind==='link')
  const channels:Record<string,number>={};for(const r of interactions)channels[r.channel]=(channels[r.channel]??0)+1
  const counts={pending:0,late:0,today:0,done:0,cancelled:0};for(const f of follows){counts[f.status]++;if(f.status==='pending'){const g=followGroup(f,now);if(g==='late'||g==='today')counts[g]++}}

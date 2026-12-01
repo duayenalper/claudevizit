@@ -33,3 +33,5 @@ P5 extends Dexie with version 5's archiveTools table (trash snapshots, saved fil
 P6: derived insights use active cards and networking, shared P5 group and health functions; no IndexedDB migration. Static multilingual guides are generated before Vite build, and app-shell navigation is limited to the root.
 
 P7: vault-format wraps the existing full backup contract; vault-worker performs bounded ZIP processing and Web Crypto authenticated encryption. Settings and Contact Bridge use the same vault UI; restoration uses existing Dexie transactions. No database migration or Artifact contract changes.
+
+P11: Shared claude-extraction.ts and transfer-contract.ts are independent of host APIs. PWA capability status is local URL/network information only. Artifact ports are injected, never discovered via undocumented globals. PWA writes use Dexie transaction and reject stale preview or trashed IDs. No SDK, network client or background synchronization added.

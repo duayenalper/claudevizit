@@ -145,7 +145,7 @@ function App(){
     { id:'device', Icon:ScanLine, name:t('Cihazda Tara','Scan on device'), description:t('Kamera veya galeriden kart ekleyin.','Add a card from your camera or gallery.') },
     { id:'qr', Icon:ScanLine, name:t('QR Kod Oku','Scan QR Code'), description:t('Kamera veya QR görselinden kişi oluşturun.','Capture a contact from a camera or QR image.') },
     { id:'text', Icon:Copy, name:t('Metinden Kişi Oluştur','Create Contact from Text'), description:t('Metin veya e-posta imzasını inceleyin.','Review text or an email signature.') },
-    { id:'claude-scan', Icon:Cloud, name:t('Claude ile Tara','Scan with Claude'), description:t('Claude oturumunuzu veya özel Yapıtınızı açın.','Open your Claude session or private Artifact.') },
+    { id:'claude-scan', Icon:Cloud, name:t('Claude ile Tara','Scan with Claude'), description:t('İsteğe bağlı harici hizmet; manuel JSON inceleme.','Optional external service; manual JSON review.') },
     { id:'claude', Icon:ArrowLeftRight, name:t('JSON aktarımı','JSON transfer'), description:t('Dosyadan veya panodan kart aktarın.','Transfer cards by file or clipboard.') },
   ] as const
   const exportFormats=[
@@ -177,7 +177,7 @@ function App(){
             </button>)}
           </div>
           {(method==='qr'||method==='text')&&<Suspense fallback={<p role="status">{t('Yükleniyor…','Loading…')}</p>}><SmartCapture onIncomingConsumed={releaseIncoming} key={method+':'+(handoff?.key??'')} incomingFile={handoff?.action==='qr'?handoff.files[0]:undefined} incomingText={handoff?.action==='text'?handoff.text:undefined} mode={method} t={t} review={openEditor} active={!editor}/></Suspense>}
-          {method==='claude-scan'&&<ClaudeScan t={t} online={online}/>}
+          {method==='claude-scan'&&<ClaudeScan t={t} online={online} notify={setToast} local={()=>setMethod('device')}/>}
           {method==='claude'&&<ClaudeTransfer t={t} notify={setToast} online={online}/>}
           {method&&<div hidden={method!=='device'} className="screen-flow"><div className="scan-status" data-state={ocrState}><HardDrive/><span role="status">{status}</span>{ocrStatus!==true&&<button className="plain" disabled={ocrState==='loading'} onClick={()=>void prepare()}>{t('OCR kaynaklarını indir','Download OCR resources')}</button>}</div><Scanner onIncomingConsumed={releaseIncoming} key={handoff?.key??'scanner'} incomingFiles={handoff?.action==='ocr'&&handoff.files.length?handoff.files:undefined} t={t} settings={settings} onReview={openEditor} saved={saved}/></div>}
         </div>}
@@ -197,10 +197,10 @@ function App(){
     {dialog&&<Modal title={dialog.kind==='export'?t('Dışa aktar','Export'):dialog.kind==='tags'?t('Etiket ekle','Add tags'):t('Silme işlemini onayla','Confirm deletion')} close={()=>{if(!busy)setDialog(undefined)}}>
       {dialog.kind==='export'?<><p>{dialog.items.length} {t('kartvizit','cards')}</p><div className="export-formats">
         {exportFormats.map(({id,label,hint})=><button aria-label={label} disabled={busy} key={id} onClick={()=>exportItems(dialog.items,id,shareExport,dialog.fullBackup)}><Download/><span><strong>{label}</strong><small>{hint}</small></span></button>)}
-      </div><div className="actions">
+      </div><p>{t('Claude için fotoğrafsız JSON: notlar, etiketler, görseller ve ham OCR hariç.','Photo-free JSON for Claude: excludes notes, tags, images and raw OCR.')}</p><div className="actions">
         <button disabled={busy} onClick={()=>void operation(async()=>{await navigator.clipboard.writeText(clipboardTable(dialog.items));setToast(t('Tablo panoya kopyalandı.','Table copied.'))},false)}><Copy/>{t('Tabloyu kopyala','Copy table')}</button>
-        <button disabled={busy} onClick={()=>void operation(async()=>{await deliver(new File([claudeExport(dialog.items)],'claudevizit-claude.json',{type:'application/json'}),shareExport)},false)}><Download/>{t('Fotoğrafsız JSON indir','Download photo-free JSON')}</button>
-        <button disabled={busy} onClick={()=>void operation(async()=>{await navigator.clipboard.writeText(claudeExport(dialog.items));setToast(t('Fotoğrafsız JSON kopyalandı.','Photo-free JSON copied.'))},false)}><Copy/>{t('Fotoğrafsız JSON kopyala','Copy photo-free JSON')}</button>
+        <button disabled={busy} onClick={()=>void operation(async()=>{await deliver(new File([claudeExport(dialog.items,{includeNotes:false})],'claudevizit-claude.json',{type:'application/json'}),shareExport)},false)}><Download/>{t('Fotoğrafsız JSON indir','Download photo-free JSON')}</button>
+        <button disabled={busy} onClick={()=>void operation(async()=>{await navigator.clipboard.writeText(claudeExport(dialog.items,{includeNotes:false}));setToast(t('Fotoğrafsız JSON kopyalandı.','Photo-free JSON copied.'))},false)}><Copy/>{t('Fotoğrafsız JSON kopyala','Copy photo-free JSON')}</button>
       </div>{typeof navigator.canShare==='function'&&<label className="check"><input type="checkbox" checked={shareExport} onChange={e=>setShareExport(e.target.checked)}/>{t('Dosyayı paylaş','Share the file')}</label>}</>:dialog.kind==='delete'?<><p>{dialog.items.length===1&&labelOf(dialog.items[0])?<><strong>{labelOf(dialog.items[0])}</strong> {t('çöp kutusuna taşınacak. 30 gün içinde geri yüklenebilir.','will be moved to trash. Restore within 30 days.')}</>:t(`${dialog.items.length} kartvizit çöp kutusuna taşınacak. 30 gün içinde geri yüklenebilir.`,`${dialog.items.length} cards will be moved to trash. Restore within 30 days.`)}</p><p>{t('İlişkili takip, görüşme ve etkinlik bağlantıları çöp kutusunda korunur.','Related follow-ups, interactions and event links are kept in trash.')}</p><div className="actions"><button onClick={()=>setDialog(undefined)} disabled={busy}>{t('İptal','Cancel')}</button><button className="danger danger-confirm" disabled={busy} onClick={()=>void operation(async()=>{setDeleted(await trashContacts(dialog.items.map(c=>c.id)));setDetail(undefined);setToast(t('Kayıtlar silindi.','Cards deleted.'))})}>{dialog.all?t('Tümünü çöp kutusuna taşı','Move all to trash'):t('Çöp kutusuna taşı','Move to trash')}</button></div></>:<form className="screen-flow" onSubmit={e=>{e.preventDefault();void operation(async()=>{
         const added=tags.split(',').map(s=>s.trim()).filter(Boolean)
         await cards.db.transaction('rw',cards,async()=>{

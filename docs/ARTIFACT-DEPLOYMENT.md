@@ -6,3 +6,5 @@
 4. Üretimden önce ikinci hesapla güvenli erişimi, AI ve Personal Storage izolasyonunu; telefonda dosya seçimi ve indirmeyi test edin. Onaysız ücretli işlem yoktur. Kartvizit fotoğrafını hiçbir kalıcı arşiv denemesine eklemeyin.
 5. Doğrulanmış yeni Artifact bağlantısı alındığında `VITE_CLAUDE_ARTIFACT_URL` değerini Pages build ortamına verin. Doğrulanmış paylaşım bağlantısı olmadan bunu boş bırakın. Özel test bağlantısı isteğe bağlı Ayarlar alanına girilebilir. Eski örnek link yayınlanmaz.
 6. GitHub Actions PR'da doğrular; Pages dağıtımı yalnızca main'e geçince çalışır. Gerçek entegrasyon doğrulanmadan PR'ı taslak tutun.
+
+P11: PWA'da URL yalnızca yerel ayardan alınır; eski VITE_CLAUDE_ARTIFACT_URL önerisi çalışma zamanında kullanılmaz. Paket varsayılan olarak sağlayıcısız, geçici oturumdur. Gerçek host kurulum ve paylaşımı ayrı kabul adımıdır; otomatik yayın yoktur.

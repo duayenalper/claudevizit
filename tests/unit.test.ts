@@ -227,3 +227,21 @@ describe('P1 local scan measurements',()=>{
     expect(summarize([]).median).toBeUndefined()
   })
 })
+
+describe('P11 atomic reviewed transfer',()=>{
+  it('rejects a stale preview and preserves trash without partial writes',async()=>{
+    const a={...newCard(),fullName:'P11 active'},b={...newCard(),fullName:'P11 trash'},c={...newCard(),fullName:'P11 new'}
+    const {db}=await import('../src/services/cards')
+    try{
+      await cards.put(a)
+      const expected=await cards.toArray()
+      await cards.update(a.id,{company:'Changed after preview'})
+      await expect(importClaudeTransfer([c],new Map(),0,expected)).rejects.toThrow('stale')
+      expect(await cards.get(c.id)).toBeUndefined()
+      await db.table('archiveTools').put({id:'trash:'+b.id,kind:'trash',card:b,relations:[],deletedAt:new Date().toISOString()})
+      await expect(importClaudeTransfer([b,c],new Map())).rejects.toThrow('trashed')
+      expect(await cards.get(b.id)).toBeUndefined()
+      expect(await cards.get(c.id)).toBeUndefined()
+    }finally{await cards.bulkDelete([a.id,b.id,c.id]);await db.table('archiveTools').delete('trash:'+b.id)}
+  })
+})

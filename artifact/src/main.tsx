@@ -56,6 +56,8 @@ export function App({ports={}}:{ports?:Ports}){
   const [query,setQuery]=useState('')
   const [tag,setTag]=useState('')
   const [favorites,setFavorites]=useState(false)
+  const [exportNotes,setExportNotes]=useState(false)
+  const [exportIds,setExportIds]=useState<string[]|null>(null)
   const [modelText,setModelText]=useState('')
   const [json,setJson]=useState('')
   const [progress,setProgress]=useState('')
@@ -102,12 +104,12 @@ export function App({ports={}}:{ports?:Ports}){
         setProgress((i+1)+' / '+photos.length)
         const images=await Promise.all([input.front,...(input.back?[input.back]:[])].map(prepare))
         if(controller.signal.aborted)break
-        const output=await vision(images,extractionPrompt,controller.signal)
+        const output=await vision(images,extractionPrompt+(input.back?' The two images are explicitly the front and back of one card.':' Each input is one card.'),controller.signal)
         if(controller.signal.aborted)break
         result.push(...extractionDrafts(output))
       }
       if(!controller.signal.aborted){setDrafts(old=>[...old,...result]);setPhotos([]);setMessage(t('Tarama tamamlandı. Kaydetmeden önce kontrol edin.','Scan complete. Review before saving.'))}
-    }catch{if(!controller.signal.aborted)setError(t('Claude taraması tamamlanamadı. İzinleri, kotayı ve bağlantıyı kontrol edip yeniden deneyin.','Claude scan failed. Check permissions, quota and connectivity, then retry.'))}
+    }catch{if(!controller.signal.aborted)setError(t('Claude taraması tamamlanamadı; nedeni doğrulanamadı. İzinleri, kotayı ve bağlantıyı kontrol edin veya sohbet JSON yolunu kullanın.','Claude scan failed; the cause is unverified. Check permissions, quota and connectivity or use chat JSON.'))}
     finally{abort.current=null;setProgress('');setWorking(false)}
   }
   function inspect(value:string){
@@ -157,8 +159,9 @@ export function App({ports={}}:{ports?:Ports}){
       <><p className="notice">{t('Bu çalıştırma ortamında Artifact içi görsel analizi bağlı değil. Alternatif olarak Claude sohbetinde görselleri analiz edip sonucu buraya yapıştırabilirsiniz.','In-Artifact vision is not connected in this environment. Instead, analyze the images in Claude chat and paste the result here.')}</p>
       <button onClick={()=>void copy(extractionPrompt)}>{t('Sohbet için analiz talimatını kopyala','Copy analysis prompt for Claude chat')}</button><details><summary>{t('Analiz talimatını göster','Show analysis prompt')}</summary><p>{extractionPrompt}</p></details>
       <label>{t('Claude analiz JSON’u','Claude analysis JSON')}<textarea rows={4} value={modelText} onChange={e=>setModelText(e.target.value)}/></label><button disabled={!modelText.trim()} onClick={loadResult}>{t('Sonucu incele','Review result')}</button></>}
+      {ports.vision&&<><button onClick={()=>void copy(extractionPrompt)}>{t('Sohbet için analiz talimatını kopyala','Copy analysis prompt for Claude chat')}</button><label>{t('Claude analiz JSON’u','Claude analysis JSON')}<textarea rows={4} value={modelText} onChange={e=>setModelText(e.target.value)}/></label><button disabled={!modelText.trim()||working} onClick={loadResult}>{t('Sonucu incele','Review result')}</button></>}
       <button onClick={()=>setDrafts(old=>[...old,{card:newCard(),uncertain:[]}])}>{t('Manuel taslak','Manual draft')}</button>
-      {drafts.map(d=><DraftForm key={d.card.id} draft={d} t={t} review={card=>queue(card,d.edit)}/>)}
+      {drafts.map(d=><DraftForm key={d.card.id} draft={d} t={t} review={card=>queue(card,d.edit)} discard={()=>setDrafts(old=>old.filter(x=>x.card.id!==d.card.id))}/>)}
     </section>}
     {pane==='archive'&&<section><h2>{t('Kişisel arşiv','Personal archive')}</h2>
       <label>{t('Kart ara','Search cards')}<input type="search" value={query} onChange={e=>setQuery(e.target.value)}/></label>
@@ -172,8 +175,10 @@ export function App({ports={}}:{ports?:Ports}){
       <div className="actions"><button onClick={()=>void download(csv(shown),'claudevizit.csv','text/csv')}>CSV</button><button onClick={()=>void copy(clipboardTable(shown))}>{t('Tabloyu kopyala','Copy table')}</button></div>
     </section>}
     {pane==='transfer'&&<section><h2>{t('Manuel JSON aktarımı','Manual JSON transfer')}</h2>
-      <p>{t('Fotoğraf ve ham OCR aktarılmaz. Silmeler karşı tarafa yansımaz.','Photos and raw OCR are excluded. Deletions do not propagate.')}</p>
-      <div className="actions"><button onClick={()=>void download(claudeExport(cards),'claudevizit-claude.json','application/json')}>{t('JSON indir','Download JSON')}</button><button onClick={()=>void copy(claudeExport(cards))}>{t('JSON kopyala','Copy JSON')}</button></div>
+      <p>{t('Fotoğraf ve ham OCR aktarılmaz. Notlar ve etiketler varsayılan olarak dışarıda kalır. Silmeler karşı tarafa yansımaz.','Photos and raw OCR are excluded. Notes and tags are excluded by default. Deletions do not propagate.')}</p>
+      <label className="inline"><input type="checkbox" checked={exportNotes} onChange={e=>setExportNotes(e.target.checked)}/>{t('Not ve etiketleri dahil et','Include notes and tags')}</label>
+      <details><summary>{t('Aktarılacak kartları seç','Select cards to export')}</summary><label className="inline"><input type="checkbox" checked={exportIds===null} onChange={e=>setExportIds(e.target.checked?null:[])}/>{t('Tüm kartlar','All cards')}</label>{cards.map(c=><label className="inline" key={c.id}><input type="checkbox" checked={exportIds===null||exportIds.includes(c.id)} onChange={e=>setExportIds(old=>{const ids=old??cards.map(x=>x.id);return e.target.checked?[...ids,c.id]:ids.filter(id=>id!==c.id)})}/>{name(c)}</label>)}</details>
+      <div className="actions"><button disabled={exportIds?.length===0} onClick={()=>void download(claudeExport(cards.filter(c=>exportIds===null||exportIds.includes(c.id)),{includeNotes:exportNotes}),'claudevizit-claude.json','application/json')}>{t('JSON indir','Download JSON')}</button><button onClick={()=>void copy(claudeExport(cards.filter(c=>exportIds===null||exportIds.includes(c.id)),{includeNotes:exportNotes}))}>{t('JSON kopyala','Copy JSON')}</button></div>
       <label>{t('JSON dosyası','JSON file')}<input type="file" accept=".json,application/json" disabled={working} onChange={e=>{void readTransfer(e.target.files?.[0]);e.target.value=''}}/></label>
       <label>{t('JSON yapıştır','Paste JSON')}<textarea value={json} disabled={working} rows={4} onChange={e=>{setJson(e.target.value);setTransfer(undefined)}}/></label>
       <button disabled={working||!json.trim()} onClick={()=>inspect(json)}>{t('Aktarımı incele','Review transfer')}</button>
@@ -196,7 +201,7 @@ export function App({ports={}}:{ports?:Ports}){
   </main>
 }
 
-function DraftForm({draft,t,review}:{draft:Draft;t:(tr:string,en:string)=>string;review:(card:Card)=>void}){
+function DraftForm({draft,t,review,discard}:{draft:Draft;t:(tr:string,en:string)=>string;review:(card:Card)=>void;discard:()=>void}){
   const [card,setCard]=useState(draft.card)
   const [invalid,setInvalid]=useState(false)
   const fields=[['firstName',t('Ad','First name')],['lastName',t('Soyad','Last name')],['fullName',t('Tam ad','Full name')],['company',t('Şirket','Company')],['department',t('Departman','Department')],['jobTitle',t('Unvan','Title')],['notes',t('Not','Notes')]] as const
@@ -225,7 +230,7 @@ function DraftForm({draft,t,review}:{draft:Draft;t:(tr:string,en:string)=>string
       <button type="button" disabled={card.addresses.length>=100} onClick={()=>setCard({...card,addresses:[...card.addresses,{street:'',city:'',country:'',postalCode:''}]})}>{t('Adres ekle','Add address')}</button>
     </details>
     {invalid&&<p role="alert">{t('Telefon ve adres biçimini kontrol edin.','Check phone and address format.')}</p>}
-    <button type="submit">{t('Kaydı önizle','Preview save')}</button>
+    <button type="submit">{t('Kaydı önizle','Preview save')}</button><button type="button" onClick={discard}>{t('Taslağı kaldır','Discard draft')}</button>
   </form>
 }
 
