@@ -20,3 +20,5 @@ P13 implementation boundary is now image-decode.ts and image-tools.ts (see IMAGE
 P14 adds the temporary DocumentPage/DocumentSession contract and document OCR layout. P15 may consume confirmed processed Files and ordered page dimensions; no PDF dependency was added by P14. See DOCUMENT-TOOLS.md.
 
 P15 implements shared local PDF engine, immutable page references, bounded render, and explicit verified output. P16 may reuse these boundaries but secure redaction needs separate design and verification; no redaction implemented. P19 remains conditional and no external repository touched.
+
+P16 adds verified privacy transforms and document preparation; P17 may reuse the service contracts in DOCUMENT-PREPARATION.md with bounded sequential work, explicit cancellation and delivery; no batch engine exists yet.

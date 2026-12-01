@@ -1,0 +1,3 @@
+# P16 external acceptance — pending
+
+Actual iPhone Safari / installed PWA and Android Chrome / installed PWA: camera/photo choice, EXIF orientation, native HEIF availability, GPS inspection; transparent PNG, pointer selection at different device sizes/zoom, multi-page rotated PDF redaction, actual mask position and pixel result, two-sided copy corners, touch signature and native delivery, metadata verification, offline reload after resource preparation, large images and scanned PDFs under memory/storage pressure, cancellation and navigation, source retention and archive preservation. WebKit environment capability recorded separately; no physical acceptance claimed. Existing real Claude host checks remain pending.

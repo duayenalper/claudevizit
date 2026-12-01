@@ -11,7 +11,7 @@ Status describes code and automated acceptance, not physical device or real Clau
 | P13 — Shared Image Processing Engine | Automated Chromium technical PASS; Firefox WebP download and external verification pending; see docs/P13-ACCEPTANCE.md |
 | P14 — Document Scanning and General OCR | Automated technical PASS; external validation pending; see docs/P14-ACCEPTANCE.md |
 | P15 — PDF Creation and Page Operations | Automated technical PASS; external validation pending; see docs/P15-ACCEPTANCE.md |
-| P16 — Privacy and Document Preparation Tools | Planned |
+| P16 — Privacy and Document Preparation Tools | Automated technical PASS; external validation pending; see docs/P16-ACCEPTANCE.md |
 | P17 — Batch File Processing | Planned |
 | P18 — Professional Workflows and Presets | Planned |
 | P19 — Optional Duayen PDF Integration | Conditional: validate user need, explicit portable contract and no compulsory coupling |

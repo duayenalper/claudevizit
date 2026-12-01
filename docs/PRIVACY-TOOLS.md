@@ -1,0 +1,5 @@
+# P16 privacy and document preparation
+
+Tools → Privacy and document preparation offers photo metadata inspection/cleaning, image and PDF redaction, scoped PDF metadata removal, two-sided A4 copy, visual signature, watermark, and simple document preparation. All inputs/outputs stay in temporary component memory. No automatic upload, account, archive, backup, OCR or analytics. Clear session or leave to release references and object URLs; not forensic secure deletion. Source file is never overwritten.
+
+Reuse P13 native image decoding, orientation, transform, size and MIME checks; P14 CardCorners and document preparation; P15 local PDF reader/writer, sequential renderer, resource preparation, page verification and existing output delivery. PDF operations require prepared static PDF assets before offline use. Static PWA shell cached; user documents not cached. Signature drawing and original/overlay files temporary; legal or digital signature not provided. No identity verification, creation or extraction. P17 can call bounded pure service functions in privacy-engine.ts with AbortSignal; see DOCUMENT-PREPARATION.md.
