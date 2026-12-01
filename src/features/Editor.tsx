@@ -20,7 +20,7 @@ export function Editor({existingCard=false,eventId,metricId,initial,previews,t,c
   const [saving,setSaving]=useState(false)
   const [side,setSide]=useState(0)
   const [showPreview,setShowPreview]=useState(true)
-  const photos=previews ?? initial.photos?.map(url=>({url,rotation:0,crop:{top:0,right:0,bottom:0,left:0}})) ?? []
+  const photos:ScanPreview[]=previews ?? initial.photos?.map(url=>({url,rotation:0,crop:{top:0,right:0,bottom:0,left:0}})) ?? []
   const visibleSide=photos[side]
   const duplicate=candidate.find(card=>card.id===target)
   const names=[t('Tam ad','Full name'),t('Ad','First name'),t('Soyad','Last name'),t('Şirket','Company'),t('Departman','Department'),t('Mesleki unvan','Job title')]
@@ -80,7 +80,7 @@ export function Editor({existingCard=false,eventId,metricId,initial,previews,t,c
       <div className="section-heading"><h2><ScanLine/>{t('Kartvizit görseli','Card image')}</h2><button type="button" className="preview-toggle" aria-controls="editor-preview" aria-expanded={showPreview} onClick={()=>setShowPreview(!showPreview)}>{showPreview?t('Gizle','Hide'):t('Göster','Show')}</button></div>
       <div id="editor-preview" hidden={!showPreview} className="screen-flow">
         {photos.length>1&&<div className="actions" role="group" aria-label={t('Kartvizit yüzü','Card side')}>{photos.map((photo,index)=><button type="button" key={photo.url} aria-pressed={side===index} onClick={()=>setSide(index)}>{index===0?t('Ön yüz','Front side'):t('Arka yüz','Back side')}</button>)}</div>}
-        <div className="preview-image"><img src={visibleSide.url} alt={side?t('Arka yüz','Back side'):t('Ön yüz','Front side')} style={{transform:`rotate(${visibleSide.rotation}deg)`,clipPath:`inset(${visibleSide.crop.top}% ${visibleSide.crop.right}% ${visibleSide.crop.bottom}% ${visibleSide.crop.left}%)`}}/></div>
+        <div className="preview-image"><img src={visibleSide.correctedUrl??visibleSide.url} alt={side?t('Arka yüz','Back side'):t('Ön yüz','Front side')} style={{transform:`rotate(${visibleSide.rotation}deg)`,clipPath:`inset(${visibleSide.crop.top}% ${visibleSide.crop.right}% ${visibleSide.crop.bottom}% ${visibleSide.crop.left}%)`}}/></div>
       </div>
     </aside>}
     <div className="screen-flow editor-fields">
@@ -139,7 +139,7 @@ export function Editor({existingCard=false,eventId,metricId,initial,previews,t,c
       <div className="actions">{(initial.importSource==='qr'||initial.importSource==='text')&&<button disabled={saving} type="button" onClick={()=>void save('keep')}>{t('Mevcut kişiyi koru','Keep existing contact')}</button>}<button disabled={saving} type="button" onClick={()=>void save('replace')}>{t('Mevcut kaydı güncelle','Update existing')}</button><button disabled={saving} type="button" title={t('Mevcut kayıtlar birleştirilirse kaynak kayıt silinir; takip ve geçmiş hedefe taşınır.','When merging stored contacts, source is removed and relationships move to target.')} onClick={()=>void save('merge')}>{t('İki kaydı birleştir','Merge records')}</button><button disabled={saving} type="button" onClick={()=>void save('new')}>{t('Yeni kayıt olarak ekle','Save as new')}</button><button type="button" onClick={close}>{t('İşlemi iptal et','Cancel operation')}</button></div>
     </section>}
     {error&&<p className="notice" role="alert">{error}</p>}
-    <div className="actions form-actions"><button className="primary" disabled={saving} type="submit"><Save/>{t('Kaydet','Save')}</button><button type="button" onClick={close}>{t('İptal','Cancel')}</button>{rescan&&<button type="button" onClick={rescan}>{t('Tarama ekranına dön','Return to scanner')}</button>}</div>
+    <div className="actions form-actions"><button className="primary" disabled={saving} type="submit"><Save/>{t('Kaydet','Save')}</button><button type="button" onClick={close}>{t('İptal','Cancel')}</button>{rescan&&<button type="button" onClick={()=>{if(JSON.stringify(draft)===JSON.stringify(initial)||window.confirm(t('Kaydedilmemiş düzenlemeler bırakılacak. Taramaya dönmek istiyor musunuz?','Unsaved edits will be discarded. Return to scanning?')))rescan()}}>{t('Tarama ekranına dön','Return to scanner')}</button>}</div>
     </div>
     </div>
   </form>

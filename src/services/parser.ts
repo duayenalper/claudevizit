@@ -1,12 +1,12 @@
 import { fold, newCard, normalizePhone, type Card } from './cards'
 export interface OcrLine { text:string; confidence:number; height?:number }
 export interface OcrResult { text:string; confidence:number; lines:OcrLine[] }
-const title = /\b(genel mudur|yonetim kurulu baskani|satis muduru|bilgisayar muhendisi|mimar|avukat|doktor|kurucu|yonetici|mudur|muhendis|ceo|cto|cfo|founder|manager|director|engineer|architect|attorney|president)\b/
+const title = /\b(genel mudur|yonetim kurulu baskani|satis muduru|bilgisayar muhendisi|mimar|avukat|doktor|kurucu|yonetici|mudur|muhendis|ceo|cto|cfo|founder|manager|director|engineer|architect|attorney|president|head of|coordinator|specialist|uzman|koordinator)\b/
 const organization = /\b(ltd|llc|inc|corp|gmbh|sirketi|holding|group|studio|teknoloji|technology|teknolojileri|ajans|agency|a\s?\.\s?s)\b/
 const address = /\b(adres|address|mah(?:alle)?|sok(?:ak)?|cad(?:de)?|street|avenue|boulevard|postal|zip)\b/
 const website = /(?:https?:\/\/|www\.)[^\s,;<>]+|\b(?:[a-z\d-]+\.)+(?:com(?:\.tr)?|org(?:\.tr)?|net|io|co(?:\.uk)?|tr|dev|biz|info)(?:\/[^\s,;<>]*)?/gi
 const email = /[\w.+%-]+@[\w.-]+\.[a-z]{2,}/gi
-const phone = /(?:\+|00)?\d[\d\s().-]{6,}\d/g
+const phone = /(?:\+|00)?\d[\d ().-]{6,}\d(?:\s*(?:ext\.?|dahili|x)\s*\d{1,8})?/gi
 export class BusinessCardParser {
   parse(result:OcrResult):Card {
     const card = newCard('scan')
@@ -31,7 +31,9 @@ export class BusinessCardParser {
         const key=/(linkedin\.com|instagram\.com|facebook\.com|x\.com|twitter\.com)/i.test(url)?'socialLinks':'websites'
         set(key,[...new Set([...card[key],url])],line)
       }
-      if (emails.length || urls.length) continue
+      const contactText=text.replace(email,'').replace(website,'')
+      const labelled=text.match(/^([^:]{1,25}):\s*(.+)$/)
+      if(labelled){const key=fold(labelled[1]),value=labelled[2].trim();if(/^(ad soyad|full name|name)$/.test(key)){set('fullName',value,line,79);continue}if(/^(company|sirket|firma|organization)$/.test(key)){set('company',value,line,89);continue}if(/^(title|job title|unvan)$/.test(key)){set('jobTitle',value,line,89);continue}}
       if (address.test(normalized) || /^(?:sehir|city|country|ulke|postcode|posta kodu)\s*:/.test(normalized)) {
         const current=card.addresses[0]??{street:'',city:'',country:'',postalCode:''}
         const value=text.replace(/^[^:]+:\s*/,'')
@@ -45,14 +47,15 @@ export class BusinessCardParser {
         set('addresses',[current],line,79)
         continue
       }
-      const phones=[...text.matchAll(phone)].map(m=>{
-        const previous=text.slice(0,m.index).split(/\s{2,}|[|;]/).at(-1)??''
+      const phones=[...contactText.matchAll(phone)].map(m=>{
+        const previous=contactText.slice(0,m.index).split(/\s{2,}|[|;]/).at(-1)??''
         const hint=fold(previous).replace(/[\d().+ -]+/g,' ')
-        const kind=/\b(faks|fax)\b/.test(hint)?'fax':/\b(gsm|cep|mobile|mobil)\b/.test(hint)?'mobile':/\b(tel|office|telefon|work)\b/.test(hint)?'work':'other'
-        return {number:normalizePhone(m[0]),kind} as Card['phoneNumbers'][number]
-      }).filter(p=>p.number.replace(/\D/g,'').length>=7 && p.number.replace(/\D/g,'').length<=15)
+        const kind=/\b(faks|fax|f)\b/.test(hint)?'fax':/\b(gsm|cep|mobile|mobil|m)\b/.test(hint)?'mobile':/\b(tel|office|telefon|work|t|p)\b/.test(hint)?'work':'other'
+        return {number:normalizePhone(m[0].replace(/\s+dahili\s+/i,' ext ')),kind} as Card['phoneNumbers'][number]
+      }).filter(p=>p.number.split(' ext ')[0].replace(/\D/g,'').length>=7 && p.number.split(' ext ')[0].replace(/\D/g,'').length<=15)
       if (phones.length) {
         set('phoneNumbers',[...new Map([...card.phoneNumbers,...phones].map(p=>[p.number,p])).values()],line)
+      } else if(emails.length||urls.length) {continue
       } else if (/^(departman|department|birim)\s*:/.test(normalized)) {
         set('department',text.split(':').slice(1).join(':').trim(),line)
       } else if (/^(notlar?|notes?)\s*:/.test(normalized)) {
@@ -66,7 +69,7 @@ export class BusinessCardParser {
       }
     }
     const name=candidates.reduce<OcrLine|undefined>((best,line)=>!best||(line.height??0)>(best.height??0)*1.2 ? line:best,undefined)
-    if (name) {
+    if (name && !card.fullName) {
       const parts=name.text.split(/\s+/)
       set('fullName',name.text,name,76)
       set('lastName',parts.pop()??'',name,72)

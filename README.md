@@ -103,3 +103,7 @@ Tara ekranından QR Kod Oku veya Metinden Kişi Oluştur seçin. Kameradan ve JP
 ### Mobil platform entegrasyonları (P9)
 
 Desteklenen Android Chrome ortamlarında Rehber Köprüsü içinden telefon rehberinden kişi seçin. Kurulu ve aktif Service Worker ile çalışan uyumlu PWA ortamlarında paylaşım menüsünden dosya/metin alma, yerel geçici kuyruk ve mevcut modüllere açık yönlendirme. iPhone ve diğer desteklenmeyen ortamlarda manuel dosya ve metin yöntemleri korunur. [Platform desteği ve cihaz kabulü](docs/MOBILE-INTEGRATION.md).
+
+### Gelişmiş görüntü hazırlama (P10)
+
+Yerel kartvizit sınırı önerisi, dört köşe düzeltme, perspektif, hazırlama profilleri ve isteğe bağlı çok sütun OCR. HEIC/HEIF yalnız tarayıcı gerçekten açabiliyorsa kullanılır; JPEG/PNG alternatifi vardır. [Görüntü hazırlama ve cihaz kabulü](docs/IMAGE-PROCESSING.md).

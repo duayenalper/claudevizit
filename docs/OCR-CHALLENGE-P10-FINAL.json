@@ -1,0 +1,154 @@
+[
+  {
+    "id": "border",
+    "checks": {
+      "name": true,
+      "company": true,
+      "title": true,
+      "phones": true,
+      "emails": true,
+      "websites": true
+    },
+    "crop": true,
+    "wrong": 0,
+    "missing": 0,
+    "totalMs": 2299.2000000029802,
+    "ocrMs": 333.90000000596046,
+    "imageMs": 1078.6999999955297,
+    "lowConfidence": 4,
+    "result": "completed"
+  },
+  {
+    "id": "perspective",
+    "checks": {
+      "name": true,
+      "company": true,
+      "title": true,
+      "phones": true,
+      "emails": true,
+      "websites": true
+    },
+    "crop": true,
+    "wrong": 0,
+    "missing": 0,
+    "totalMs": 1568.7000000029802,
+    "ocrMs": 296.40000000596046,
+    "imageMs": 1087.6000000014901,
+    "lowConfidence": 4,
+    "result": "completed"
+  },
+  {
+    "id": "shadow",
+    "checks": {
+      "name": true,
+      "company": true,
+      "title": true,
+      "phones": false,
+      "emails": true,
+      "websites": true
+    },
+    "crop": true,
+    "wrong": 1,
+    "missing": 0,
+    "totalMs": 650.7999999970198,
+    "ocrMs": 303.8999999985099,
+    "imageMs": 89.79999999701977,
+    "lowConfidence": 4,
+    "result": "completed"
+  },
+  {
+    "id": "faint",
+    "checks": {
+      "name": true,
+      "company": true,
+      "title": true,
+      "phones": true,
+      "emails": false,
+      "websites": true
+    },
+    "crop": true,
+    "wrong": 0,
+    "missing": 1,
+    "totalMs": 1697.2000000029802,
+    "ocrMs": 334.8999999985099,
+    "imageMs": 1090,
+    "lowConfidence": 4,
+    "result": "completed"
+  },
+  {
+    "id": "small",
+    "checks": {
+      "name": true,
+      "company": true,
+      "title": true,
+      "phones": true,
+      "emails": false,
+      "websites": false
+    },
+    "crop": true,
+    "wrong": 1,
+    "missing": 1,
+    "totalMs": 1474.7999999970198,
+    "ocrMs": 220.79999999701977,
+    "imageMs": 1058.3000000044703,
+    "lowConfidence": 5,
+    "result": "completed"
+  },
+  {
+    "id": "dark",
+    "checks": {
+      "name": true,
+      "company": true,
+      "title": true,
+      "phones": false,
+      "emails": true,
+      "websites": true
+    },
+    "crop": true,
+    "wrong": 1,
+    "missing": 0,
+    "totalMs": 1840,
+    "ocrMs": 421.1000000014901,
+    "imageMs": 1133.1999999955297,
+    "lowConfidence": 4,
+    "result": "completed"
+  },
+  {
+    "id": "rotated90",
+    "checks": {
+      "name": true,
+      "company": true,
+      "title": true,
+      "phones": true,
+      "emails": false,
+      "websites": true
+    },
+    "crop": true,
+    "wrong": 0,
+    "missing": 1,
+    "totalMs": 1666.6000000014901,
+    "ocrMs": 341.3999999985099,
+    "imageMs": 1091.7000000029802,
+    "lowConfidence": 4,
+    "result": "completed"
+  },
+  {
+    "id": "two-columns",
+    "checks": {
+      "name": true,
+      "company": true,
+      "title": true,
+      "phones": false,
+      "emails": false,
+      "websites": true
+    },
+    "crop": true,
+    "wrong": 1,
+    "missing": 1,
+    "totalMs": 1716.5,
+    "ocrMs": 291.1000000014901,
+    "imageMs": 1076.1000000014901,
+    "lowConfidence": 4,
+    "result": "completed"
+  }
+]

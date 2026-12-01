@@ -1,5 +1,5 @@
 import type { Card } from './card-contract'
-export type ScanMetric={id:string;engine:'tesseract'|'claude';startedAt:number;totalMs:number;prepareMs?:number;ocrMs?:number;parseMs?:number;result:'completed'|'failed'|'cancelled';confidence?:number;lowConfidence?:number;detected?:number;review?:boolean;corrections?:number;saved?:boolean;error?:'image'|'resources'|'initialization'|'recognition'|'storage'}
+export type ScanMetric={id:string;engine:'tesseract'|'claude';startedAt:number;totalMs:number;prepareMs?:number;imageMs?:number;geometryMs?:number;profile?:string;autoCrop?:boolean;ocrMs?:number;parseMs?:number;result:'completed'|'failed'|'cancelled';confidence?:number;lowConfidence?:number;detected?:number;review?:boolean;corrections?:number;saved?:boolean;error?:'image'|'resources'|'initialization'|'recognition'|'storage'}
 const key='claudevizit-scan-metrics-v1'
 const pref='claudevizit-scan-metrics-disabled'
 export const metricLimit=200
@@ -10,8 +10,8 @@ export function clearMetrics(){localStorage.removeItem(key)}
 export function recordMetric(metric:ScanMetric){
   if(!metricsEnabled())return
   try{
-    const {id,engine,startedAt,totalMs,prepareMs,ocrMs,parseMs,result,confidence,lowConfidence,detected,review,corrections,saved,error}=metric
-    const safe={id,engine,startedAt,totalMs,prepareMs,ocrMs,parseMs,result,confidence,lowConfidence,detected,review,corrections,saved,error}
+    const {id,engine,startedAt,totalMs,prepareMs,imageMs,geometryMs,profile,autoCrop,ocrMs,parseMs,result,confidence,lowConfidence,detected,review,corrections,saved,error}=metric
+    const safe={id,engine,startedAt,totalMs,prepareMs,imageMs,geometryMs,profile,autoCrop,ocrMs,parseMs,result,confidence,lowConfidence,detected,review,corrections,saved,error}
     localStorage.setItem(key,JSON.stringify([...readMetrics().filter(row=>row.id!==id),safe].slice(-metricLimit)))
   }catch{/* Measurement must never block scanning */}
 }

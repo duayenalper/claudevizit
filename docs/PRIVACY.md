@@ -25,3 +25,5 @@ P7: Kasa dosyaları yerel Web Crypto ile şifrelenir. Parola veya anahtar kalıc
 P8: QR görüntüsü/kamera ve açıkça yapıştırılan veya seçilen metin yalnız cihazda işlenir. Pano otomatik okunmaz, bağlantı otomatik ziyaret edilmez, ham kaynak arşive veya Artifact'a gönderilmez. Kayıt kullanıcı onayı gerektirir. Kamera ekranı kapatıldığında, başka modüle geçildiğinde veya arka plana alındığında stream durdurulur.
 
 P9: Desteklenen sistem seçicisi yalnız açıkça seçilen kişi alanlarını döndürür; sürekli rehber erişimi veya yazma yoktur. Share Target POST yalnız aktif Service Worker tarafından yerelde işlenir, normal önbelleğe yazılmaz. Ayrı geçici IndexedDB veritabanındaki içerikler bir saat sonra geçersiz olur ve uygulama/worker sonraki çalıştığında temizlenir; açık işlem veya silme ile hemen kaldırılır. Normal yedek ve istatistiklere dahil değildir.
+
+P10 görüntü sınırı önerisi, perspektif, filtreleme ve OCR cihazda yapılır; geçici görüntüler kalıcı yedeğe yazılmaz. Özgün dosya değişmez, mevcut fotoğraf tercihleri korunur. Yerel teknik ölçümlerde görüntü hazırlama süresi/profil/kırpma bilgisi bulunabilir, kişisel veri bulunmaz.

@@ -25,6 +25,7 @@ export async function classifyIncoming(file:File):Promise<IncomingKind>{
   const actual=bytes[0]===255&&bytes[1]===216&&bytes[2]===255?'jpeg':bytes[0]===137&&ascii(1,4)==='PNG'?'png':ascii(0,4)==='RIFF'&&ascii(8,12)==='WEBP'?'webp':''
   if(!actual||actual!==(ext==='jpg'?'jpeg':ext)||!generic&&mime!=='image/'+actual||file.size>25*1024*1024)throw new Error('format');return 'image'
  }
+ if(ext==='heic'||ext==='heif'){if(ascii(4,8)!=='ftyp'||!/heic|heif|heix|hevc|hevx|mif1|msf1/.test(ascii(8,64))||!generic&&!['image/heic','image/heif'].includes(mime)||file.size>25*1024*1024)throw new Error('format');return 'image'}
  if(ext==='cvault'){if(ascii(0,8)!=='CVAULT01'||file.size<52||!generic)throw new Error('format');return 'vault'}
  if(file.size>50*1024*1024)throw new Error('size')
  if(ext==='vcf'&&/^BEGIN:VCARD/i.test(text)&&(generic||['text/vcard','text/x-vcard','text/plain'].includes(mime)))return 'bridge'
