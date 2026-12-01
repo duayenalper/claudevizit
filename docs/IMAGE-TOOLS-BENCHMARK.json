@@ -1,0 +1,58 @@
+[
+  {
+    "id": "small",
+    "width": 320,
+    "height": 240,
+    "mime": "image/png",
+    "output": "image/jpeg",
+    "sourceBytes": 81548,
+    "decodeMs": 8,
+    "elapsedMs": 1022.8999999994412,
+    "attempts": 1,
+    "outputBytes": 19433,
+    "outputWidth": 320,
+    "outputHeight": 240
+  },
+  {
+    "id": "phone-12mp",
+    "width": 4000,
+    "height": 3000,
+    "mime": "image/jpeg",
+    "output": "image/jpeg",
+    "sourceBytes": 1884222,
+    "decodeMs": 90.6000000005588,
+    "elapsedMs": 1178.2000000001863,
+    "attempts": 1,
+    "outputBytes": 938757,
+    "outputWidth": 4000,
+    "outputHeight": 3000
+  },
+  {
+    "id": "large-png",
+    "width": 2400,
+    "height": 1800,
+    "mime": "image/png",
+    "output": "image/webp",
+    "sourceBytes": 4273974,
+    "decodeMs": 89,
+    "elapsedMs": 448.8999999994412,
+    "attempts": 1,
+    "outputBytes": 363408,
+    "outputWidth": 2400,
+    "outputHeight": 1800
+  },
+  {
+    "id": "target",
+    "width": 1600,
+    "height": 1200,
+    "mime": "image/jpeg",
+    "output": "image/jpeg",
+    "sourceBytes": 790256,
+    "decodeMs": 22.59999999962747,
+    "elapsedMs": 5115.200000000186,
+    "attempts": 5,
+    "outputBytes": 33803,
+    "outputWidth": 1600,
+    "outputHeight": 1200
+  }
+]

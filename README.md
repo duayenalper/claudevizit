@@ -112,3 +112,5 @@ P11: İsteğe bağlı Claude sohbeti ve Artifact aktarımı — yapılandırılm
 
 ## Roadmap 3
 The next development direction is modular, local-first information processing. See [ROADMAP.md](ROADMAP.md), [development instructions](AGENTS.md) and [modular expansion decisions](docs/MODULAR-EXPANSION.md). P12 is stabilization; PDF, documents and new tools are not implemented by it.
+
+P13 introduces **Araçlar / Image tools**: local photo compression, measured target-byte attempts, resize and JPEG/PNG/WebP conversion. See [image tools](docs/IMAGE-TOOLS.md). HEIC decode and WebP encode depend on browser capabilities.

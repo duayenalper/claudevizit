@@ -8,7 +8,7 @@ Status describes code and automated acceptance, not physical device or real Clau
 | R1-FINAL | Automated acceptance, 89/100 historical quality assessment; see docs/ROADMAP-1-QUALITY-AUDIT.md |
 | P7–P11 | Implemented and published; P11 main 7e163f3. Physical/host validation pending |
 | P12 — Stabilization and Modular Expansion Readiness | Automated technical PASS; external verification pending; see docs/P12-STABILIZATION.md |
-| P13 — Shared Image Processing Engine | Planned; start after P12 technical acceptance |
+| P13 — Shared Image Processing Engine | Automated Chromium technical PASS; Firefox WebP download and external verification pending; see docs/P13-ACCEPTANCE.md |
 | P14 — Document Scanning and General OCR | Planned |
 | P15 — PDF Creation and Page Operations | Planned |
 | P16 — Privacy and Document Preparation Tools | Planned |

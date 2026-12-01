@@ -16,3 +16,7 @@
 - P11: gerçek Claude Artifact host görsel analizi, Personal Storage izolasyonu, mobil dosya davranışı ve gerçek Claude/P10 kalite karşılaştırması bekliyor. Manuel JSON yolu bağımsızdır.
 
 P12: Critical development cross-spawn advisory fixed (compatible lockfile update); four moderate build-chain findings remain, runtime-only audit zero. Actual OCR holdout false-positive phone removed (1→0), standard/challenge unchanged, email still 4/8 challenge and 4/5 holdout. P11→P12 SW upgrade and P12 next-revision explicit activation tested locally; installed device upgrade and native OS integrations still require external validation. See P12-STABILIZATION.md and P12-DEVICE-ACCEPTANCE.md. No historical quality score replaced.
+
+P13: native HEIC/HEIF decode and WebP encoding dependent on browser; physical OS/camera/share and low-memory/long sequential image processing pending. Native decode of JPEG/WebP/HEIF may allocate before post-decode pixel cap; PNG has header precheck. Native encode is cooperative cancel/discard, no universal worker guarantee. P12 OCR email accuracy and external device/Claude host debt unchanged. P16 advanced metadata privacy not implemented.
+
+P13 Firefox 159 headless WebP download event remains unconfirmed after separate context and native download-link attempts. Verified WebP encoder output remains available via local open-image/preview; Firefox JPEG/PNG and Chromium WebP delivery pass. Do not claim Firefox WebP download acceptance until independent confirmation.

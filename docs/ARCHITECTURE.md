@@ -37,3 +37,5 @@ P7: vault-format wraps the existing full backup contract; vault-worker performs 
 P11: Shared claude-extraction.ts and transfer-contract.ts are independent of host APIs. PWA capability status is local URL/network information only. Artifact ports are injected, never discovered via undocumented globals. PWA writes use Dexie transaction and reject stale preview or trashed IDs. No SDK, network client or background synchronization added.
 
 P12: contact parser now depends on the pure card contract instead of Dexie-backed cards service; serialized OCR worker ownership prevents overlap while previous calls unwind. Existing image pipeline remains the P13 compatibility boundary. See [modular expansion decisions](MODULAR-EXPANSION.md).
+
+P13: shared image-decode.ts preserves OCR decode semantics; independent image-tools.ts handles bounded transforms and verified local Blob output. Lazy ImageTools screen has no database coupling and no network call; existing file-contract delivery is shared. See IMAGE-TOOLS.md.

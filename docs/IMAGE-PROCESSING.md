@@ -17,3 +17,5 @@ Teknik kaynaklar: https://github.com/naptha/tesseract.js/blob/master/docs/api.md
 Build comparison (P9 → P10, same build tooling): main JS 459.48→471.05 kB (+11.57 kB), gzip 147.12→151.76 kB (+4.64 kB); precache 1702.51→1717.31 KiB (+14.80 KiB), 44 entries unchanged. See OCR-BENCHMARK.md for measured accuracy/time and unresolved regressions.
 
 Automated release checks: npm ci, lint, TypeScript, 159 unit/integration tests (11 files), 78 Chromium E2E (desktop/mobile, 3 minutes), both OCR benchmark suites (2 tests, 41.6 s), production and Artifact builds passed. Final static-page rebuild verified 13 canonical URLs, 12 distinct descriptions, reciprocal languages and internal links. Physical phone acceptance and live Pages deployment not performed.
+
+P13 shares the decoder with independent image tools without changing the P10 card preparation algorithm. See IMAGE-TOOLS.md for generic transform, format, bounds, cancellation and metadata contract.

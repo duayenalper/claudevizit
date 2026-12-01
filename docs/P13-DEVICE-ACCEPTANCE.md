@@ -1,0 +1,3 @@
+# P13 external device acceptance — pending
+
+Record physical device, OS, browser, installed PWA version, actual input/output and result; synthetic photos only. iPhone Safari/installed PWA and Android Chrome/installed PWA: gallery/file/camera chooser, JPEG/PNG/WebP decode/encode support, native HEIC/HEIF support/fallback, EXIF orientation, transparency, large image/low memory, cancel during native encoding, multiple successive single-image jobs, preview/download/share and share cancellation, offline reload and PWA update, touch/keyboard/long filename/320px layout, TR/EN themes, source retained and archive unchanged. Retain P12 external device and real Claude host checks. No emulation is physical acceptance.

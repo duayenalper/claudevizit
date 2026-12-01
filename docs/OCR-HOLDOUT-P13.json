@@ -1,0 +1,78 @@
+[
+  {
+    "id": "spaced-mail",
+    "emails": {
+      "correct": 0,
+      "falsePositive": 0,
+      "missing": 1
+    },
+    "phones": {
+      "correct": 1,
+      "falsePositive": 0,
+      "missing": 0
+    },
+    "openingMs": 137,
+    "routeMs": 113,
+    "totalMs": 1318.9000000003725,
+    "prepareMs": 897.8000000007451,
+    "imageMs": 66.5,
+    "ocrMs": 350.29999999981374
+  },
+  {
+    "id": "international",
+    "emails": {
+      "correct": 1,
+      "falsePositive": 0,
+      "missing": 0
+    },
+    "phones": {
+      "correct": 1,
+      "falsePositive": 0,
+      "missing": 0
+    },
+    "openingMs": 77,
+    "routeMs": 132,
+    "totalMs": 1583.5999999996275,
+    "prepareMs": 178.20000000018626,
+    "imageMs": 1056.2000000001863,
+    "ocrMs": 345.09999999962747
+  },
+  {
+    "id": "reference-not-phone",
+    "emails": {
+      "correct": 1,
+      "falsePositive": 0,
+      "missing": 0
+    },
+    "phones": {
+      "correct": 0,
+      "falsePositive": 0,
+      "missing": 0
+    },
+    "openingMs": 77,
+    "routeMs": 109,
+    "totalMs": 571.3999999994412,
+    "prepareMs": 213.09999999962747,
+    "imageMs": 58.59999999962747,
+    "ocrMs": 298.30000000074506
+  },
+  {
+    "id": "two-contacts",
+    "emails": {
+      "correct": 2,
+      "falsePositive": 0,
+      "missing": 0
+    },
+    "phones": {
+      "correct": 1,
+      "falsePositive": 0,
+      "missing": 0
+    },
+    "openingMs": 70,
+    "routeMs": 98,
+    "totalMs": 655.8999999994412,
+    "prepareMs": 235,
+    "imageMs": 58.299999999813735,
+    "ocrMs": 361.70000000018626
+  }
+]

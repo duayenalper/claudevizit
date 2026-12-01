@@ -8,3 +8,4 @@
 - Run npm ci, lint, typecheck, test, build, build:artifact, e2e; benchmark with explicit output paths so historical fixtures/results are never overwritten. Record actual outcomes, limitations and regression evidence. Do not weaken tests.
 - For changes in image/OCR/file processing use pure service functions where practical. P13+ expansion boundaries are described in docs/MODULAR-EXPANSION.md.
 - Preserve user changes and use fast-forward or reviewed merges; no force push. Verify Pages deployment when authorized. Do not claim deployment before checking live output.
+- P13+ image tools use image-decode.ts and image-tools.ts; keep OCR wrappers compatible. Always verify output actual MIME/signature, measured bytes, pixel bounds, cancellation and cleanup. Do not add persistence or upload for utility images by default.
