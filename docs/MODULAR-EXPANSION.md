@@ -16,3 +16,5 @@ Stay in the current repository and static PWA. Professional contact workflows re
 P13 start: preserve P12 acceptance baseline and original OCR fixtures; test image format, pixel bounds, aspect ratio, orientation, cancellation, memory cleanup and caller compatibility. Measure independent images and use existing local pipeline before adding libraries. Only extract code where a real caller needs it.
 
 P13 implementation boundary is now image-decode.ts and image-tools.ts (see IMAGE-TOOLS.md). P14 can reuse decoded dimensions, bounded transformations, cancellation and verified output; keep the card heuristics separate and do not introduce persistence by default.
+
+P14 adds the temporary DocumentPage/DocumentSession contract and document OCR layout. P15 may consume confirmed processed Files and ordered page dimensions; no PDF dependency was added by P14. See DOCUMENT-TOOLS.md.

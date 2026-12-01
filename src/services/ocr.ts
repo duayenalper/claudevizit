@@ -3,7 +3,7 @@ import type { Worker } from 'tesseract.js'
 import type { OcrResult } from './parser'
 export type OcrLanguage = 'tur+eng'|'tur'|'eng'
 export interface OcrProvider {
-  recognize(image:Blob, language:OcrLanguage, progress:(value:number)=>void, signal:AbortSignal, phase?:(phase:'preparing'|'reading',progress?:number)=>void,layout?:'block'|'sparse'):Promise<OcrResult>
+  recognize(image:Blob, language:OcrLanguage, progress:(value:number)=>void, signal:AbortSignal, phase?:(phase:'preparing'|'reading',progress?:number)=>void,layout?:'block'|'sparse'|'document'):Promise<OcrResult>
 }
 const root=() => new URL(import.meta.env.BASE_URL+'ocr/',location.origin).href
 const names=Object.keys(manifest) as (keyof typeof manifest)[]
@@ -90,7 +90,7 @@ const recognizeSerial:OcrProvider['recognize']=async(image,language,progress,sig
     try {
       if(pending) worker=await Promise.race([pending,aborted])
       if(!worker)throw new Error('Worker not running')
-      await Promise.race([worker.setParameters({tessedit_pageseg_mode:layout==='sparse'?PSM.SPARSE_TEXT:PSM.SINGLE_BLOCK}),aborted])
+      await Promise.race([worker.setParameters({tessedit_pageseg_mode:layout==='document'?PSM.AUTO:layout==='sparse'?PSM.SPARSE_TEXT:PSM.SINGLE_BLOCK}),aborted])
       phase?.('reading')
       const {data}=await Promise.race([worker.recognize(image,undefined,{text:true,blocks:true}),aborted])
       return {text:data.text,confidence:data.confidence,lines:(data.blocks??[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines.map(l=>({

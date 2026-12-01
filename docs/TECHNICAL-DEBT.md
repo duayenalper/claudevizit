@@ -20,3 +20,5 @@ P12: Critical development cross-spawn advisory fixed (compatible lockfile update
 P13: native HEIC/HEIF decode and WebP encoding dependent on browser; physical OS/camera/share and low-memory/long sequential image processing pending. Native decode of JPEG/WebP/HEIF may allocate before post-decode pixel cap; PNG has header precheck. Native encode is cooperative cancel/discard, no universal worker guarantee. P12 OCR email accuracy and external device/Claude host debt unchanged. P16 advanced metadata privacy not implemented.
 
 P13 Firefox 159 headless WebP download event remains unconfirmed after separate context and native download-link attempts. Verified WebP encoder output remains available via local open-image/preview; Firefox JPEG/PNG and Chromium WebP delivery pass. Do not claim Firefox WebP download acceptance until independent confirmation.
+
+P14: physical mobile document capture, native HEIC decode, low-memory 20-page stress and OS share remain external checks. Generic document OCR does not guarantee table/formula/handwriting fidelity; geometry suggestion is conservative and manually adjustable. No PDF or semantic AI in P14.

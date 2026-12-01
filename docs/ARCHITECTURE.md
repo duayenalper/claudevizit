@@ -39,3 +39,5 @@ P11: Shared claude-extraction.ts and transfer-contract.ts are independent of hos
 P12: contact parser now depends on the pure card contract instead of Dexie-backed cards service; serialized OCR worker ownership prevents overlap while previous calls unwind. Existing image pipeline remains the P13 compatibility boundary. See [modular expansion decisions](MODULAR-EXPANSION.md).
 
 P13: shared image-decode.ts preserves OCR decode semantics; independent image-tools.ts handles bounded transforms and verified local Blob output. Lazy ImageTools screen has no database coupling and no network call; existing file-contract delivery is shared. See IMAGE-TOOLS.md.
+
+P14: temporary document workspace consumes P13 validated images, P10 geometry and shared serial OCR provider with a separate document PSM. The ordered page contract in document-session.ts is the P15 boundary; no persistent DB schema change. See DOCUMENT-TOOLS.md.

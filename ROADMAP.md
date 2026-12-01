@@ -9,7 +9,7 @@ Status describes code and automated acceptance, not physical device or real Clau
 | P7–P11 | Implemented and published; P11 main 7e163f3. Physical/host validation pending |
 | P12 — Stabilization and Modular Expansion Readiness | Automated technical PASS; external verification pending; see docs/P12-STABILIZATION.md |
 | P13 — Shared Image Processing Engine | Automated Chromium technical PASS; Firefox WebP download and external verification pending; see docs/P13-ACCEPTANCE.md |
-| P14 — Document Scanning and General OCR | Planned |
+| P14 — Document Scanning and General OCR | Automated technical PASS; external validation pending; see docs/P14-ACCEPTANCE.md |
 | P15 — PDF Creation and Page Operations | Planned |
 | P16 — Privacy and Document Preparation Tools | Planned |
 | P17 — Batch File Processing | Planned |

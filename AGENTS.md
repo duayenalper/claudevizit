@@ -9,3 +9,4 @@
 - For changes in image/OCR/file processing use pure service functions where practical. P13+ expansion boundaries are described in docs/MODULAR-EXPANSION.md.
 - Preserve user changes and use fast-forward or reviewed merges; no force push. Verify Pages deployment when authorized. Do not claim deployment before checking live output.
 - P13+ image tools use image-decode.ts and image-tools.ts; keep OCR wrappers compatible. Always verify output actual MIME/signature, measured bytes, pixel bounds, cancellation and cleanup. Do not add persistence or upload for utility images by default.
+- P14 document tools keep temporary ordered page state in memory; raw OCR and edited text separate. Reuse shared OCR queue with document layout, never route general text to card parsing without explicit user action. P15 starts from the documented page contract, not persistent document storage.

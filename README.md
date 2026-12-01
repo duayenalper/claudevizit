@@ -114,3 +114,7 @@ P11: İsteğe bağlı Claude sohbeti ve Artifact aktarımı — yapılandırılm
 The next development direction is modular, local-first information processing. See [ROADMAP.md](ROADMAP.md), [development instructions](AGENTS.md) and [modular expansion decisions](docs/MODULAR-EXPANSION.md). P12 is stabilization; PDF, documents and new tools are not implemented by it.
 
 P13 introduces **Araçlar / Image tools**: local photo compression, measured target-byte attempts, resize and JPEG/PNG/WebP conversion. See [image tools](docs/IMAGE-TOOLS.md). HEIC decode and WebP encode depend on browser capabilities.
+
+### Belge ve metin araçları (P14)
+
+Araçlar → Belge tara / Görselden metin çıkar / Çok sayfalı belge tara. Köşeleri, yönü ve filtreyi inceleyin; Türkçe veya İngilizce OCR ile metin çıkarın, düzenleyin, TXT veya sayfa görselini indirin. Geçici oturum arşive yazılmaz. Çevrimdışı OCR için kaynakları önce hazırlayın; PDF çıktısı P15 kapsamındadır. Ayrıntılar: [Belge araçları](docs/DOCUMENT-TOOLS.md).
