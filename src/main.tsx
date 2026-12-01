@@ -28,6 +28,7 @@ import './styles.css'
 type Page='insights'|'archive'|'scan'|'favorites'|'settings'|'bridge'|'personal'|'networking'
 type Dialog={kind:'export'|'delete'|'tags';items:Card[];all?:boolean;fullBackup?:boolean}
 const empty:Card[]=[]
+const SmartCapture=lazy(()=>import('./features/SmartCapture').then(m=>({default:m.SmartCapture})))
 const ContactNetworking=lazy(()=>import('./features/Networking').then(m=>({default:m.ContactNetworking})))
 const Insights=lazy(()=>import('./features/Insights').then(m=>({default:m.Insights})))
 const tools:Record<string,Page>={scan:'scan',bridge:'bridge','my-card':'personal',health:'archive',insights:'insights'}
@@ -40,7 +41,7 @@ function App(){
   const [page,setPage]=useState<Page>(Object.hasOwn(tools,initialTool)?tools[initialTool]:'archive')
   const [healthOpen,setHealthOpen]=useState(initialTool==='health')
   const [followFilter,setFollowFilter]=useState('all')
-  const [method,setMethod]=useState<'device'|'claude'|'claude-scan'|undefined>(initialTool==='scan'?'device':undefined)
+  const [method,setMethod]=useState<'device'|'claude'|'claude-scan'|'qr'|'text'|undefined>(initialTool==='scan'?'device':undefined)
   const [settings,setSettings]=useState(loadSettings)
   const [data,setData]=useState(empty)
   const [archiveReady,setArchiveReady]=useState(false)
@@ -131,6 +132,8 @@ function App(){
   const ocrState=ocrStatus===true?'ready':typeof ocrStatus==='string'&&ocrStatus!=='failed'&&ocrStatus!=='prepared'?'loading':'idle'
   const scanMethods=[
     { id:'device', Icon:ScanLine, name:t('Cihazda Tara','Scan on device'), description:t('Kamera veya galeriden kart ekleyin.','Add a card from your camera or gallery.') },
+    { id:'qr', Icon:ScanLine, name:t('QR Kod Oku','Scan QR Code'), description:t('Kamera veya QR görselinden kişi oluşturun.','Capture a contact from a camera or QR image.') },
+    { id:'text', Icon:Copy, name:t('Metinden Kişi Oluştur','Create Contact from Text'), description:t('Metin veya e-posta imzasını inceleyin.','Review text or an email signature.') },
     { id:'claude-scan', Icon:Cloud, name:t('Claude ile Tara','Scan with Claude'), description:t('Claude oturumunuzu veya özel Yapıtınızı açın.','Open your Claude session or private Artifact.') },
     { id:'claude', Icon:ArrowLeftRight, name:t('JSON aktarımı','JSON transfer'), description:t('Dosyadan veya panodan kart aktarın.','Transfer cards by file or clipboard.') },
   ] as const
@@ -161,12 +164,14 @@ function App(){
               <span className="method-icon"><Icon/></span><span><strong>{name}</strong><small id={`method-${id}-hint`}>{description}</small></span>
             </button>)}
           </div>
+          {(method==='qr'||method==='text')&&<Suspense fallback={<p role="status">{t('Yükleniyor…','Loading…')}</p>}><SmartCapture key={method} mode={method} t={t} review={openEditor} active={!editor}/></Suspense>}
           {method==='claude-scan'&&<ClaudeScan t={t} online={online}/>}
           {method==='claude'&&<ClaudeTransfer t={t} notify={setToast} online={online}/>}
           {method&&<div hidden={method!=='device'} className="screen-flow"><div className="scan-status" data-state={ocrState}><HardDrive/><span role="status">{status}</span>{ocrStatus!==true&&<button className="plain" disabled={ocrState==='loading'} onClick={()=>void prepare()}>{t('OCR kaynaklarını indir','Download OCR resources')}</button>}</div><Scanner t={t} settings={settings} onReview={openEditor} saved={saved}/></div>}
         </div>}
         {editor?<>{events.some(e=>e.status==='active')&&<div className="panel"><label>{t('Kaydedilecek etkinlik','Event for this card')}<select aria-label={t('Kaydedilecek etkinlik','Event for this card')} value={editor.eventId??''} onChange={e=>setEditor(old=>old?{...old,eventId:e.target.value||undefined}:old)}><option value="">{t('Etkinlik yok','No event')}</option>{events.filter(e=>e.status==='active').map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</select></label></div>}<Editor existingCard={data.some(c=>c.id===editor.card.id)} eventId={editor.eventId} key={editor.card.id} initial={editor.card} metricId={editor.metricId} previews={editor.previews} t={t} close={closeEditor} rescan={editor.scanId?closeEditor:undefined} onSaved={(id,undoable)=>{
           if(editor.scanId){setSaved(old=>[...old,editor.scanId!]);closeEditor()}
+          else if(editor.card.importSource==='qr'||editor.card.importSource==='text'){closeEditor()}
           else {go('archive');showDetail(id)}
           setMergeUndo(!!undoable);setToast(t('Kartvizit kaydedildi.','Card saved.'))
         }}/></>:

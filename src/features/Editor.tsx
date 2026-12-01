@@ -1,3 +1,4 @@
+import {duplicateCandidates} from '../services/contact-health'
 import {registerUndo,type Undo} from '../services/archive-store'
 import { useState } from 'react'
 import { FileText, ScanLine, Save, Plus, Trash2, TriangleAlert, X } from 'lucide-react'
@@ -28,7 +29,7 @@ export function Editor({existingCard=false,eventId,metricId,initial,previews,t,c
     setDraft(old=>({...old,[key]:value}))
   }
   const mark=(key:string)=>draft.fieldConfidence[key]!==undefined&&draft.fieldConfidence[key]<80?<span className="field-review">{t('Kontrol edin','Check')}</span>:null
-  async function save(mode?:'new'|'replace'|'merge'){
+  async function save(mode?:'new'|'replace'|'merge'|'keep'){
     setError('')
     setSaving(true)
     try {
@@ -40,8 +41,8 @@ export function Editor({existingCard=false,eventId,metricId,initial,previews,t,c
         addresses:draft.addresses.filter(a=>Object.values(a).some(value=>value.trim())),
         tags:[...new Set(draft.tags.map(s=>s.trim()).filter(Boolean))],updatedAt:new Date().toISOString(),
       })
-      if(!labelOf(next) && !next.phoneNumbers.length && !next.emailAddresses.length) {
-        setError(t('Bir ad, şirket, telefon veya e-posta girin.','Enter a name, company, phone or email.'));return
+      if(!labelOf(next) && !next.phoneNumbers.length && !next.emailAddresses.length && !next.websites.length && !next.socialLinks.length) {
+        setError(t('Bir ad, şirket veya iletişim bilgisi girin.','Enter a name, company or contact detail.'));return
       }
       let undo:Undo|undefined
       const id=await cards.db.transaction('rw',cards,networking,async()=>{
@@ -51,13 +52,15 @@ export function Editor({existingCard=false,eventId,metricId,initial,previews,t,c
         if(matches.length&&!mode){
           setCandidate(matches);setTarget(matches[0].id);return
         }
-        const existing=mode==='replace'||mode==='merge'?matches.find(m=>m.id===target):undefined
-        if((mode==='replace'||mode==='merge')&&(!existing||JSON.stringify(existing)!==JSON.stringify(duplicate)))throw new Error('Duplicate changed')
+        const existing=mode==='replace'||mode==='merge'||mode==='keep'?matches.find(m=>m.id===target):undefined
+        if((mode==='replace'||mode==='merge'||mode==='keep')&&(!existing||JSON.stringify(existing)!==JSON.stringify(duplicate)))throw new Error('Duplicate changed')
+        if(mode==='keep'&&existing){if(eventId)await linkInTransaction(existing.id,eventId);return existing.id}
         const merged=existing?combine(existing,next,mode==='merge'):next
+        if(existing&&(initial.importSource==='qr'||initial.importSource==='text'))Object.assign(merged,{sourceType:existing.sourceType,importSource:existing.importSource,scanEngine:existing.scanEngine,rawOcrText:existing.rawOcrText,ocrConfidence:existing.ocrConfidence,fieldConfidence:existing.fieldConfidence})
         if(mode==='merge'&&existing){const photos=[...new Set([...(existing.photos??[]),...(next.photos??[])])];if(photos.length>2)throw new Error('Photo limit');if(photos.length)merged.photos=photos;merged.isFavorite=existing.isFavorite||next.isFavorite}
         const record=cardSchema.parse(merged)
         const original=mode==='merge'&&existing&&initial.id!==record.id?await cards.get(initial.id):undefined
-        const before=original&&existing?[existing,original]:undefined
+        const before=original&&existing?[existing,original]:existing&&(initial.importSource==='qr'||initial.importSource==='text')?[existing]:undefined
         const beforeRelations=before?await networking.where('cardId').anyOf(before.map(c=>c.id)).toArray():[]
         await cards.put(record)
         if(mode==='merge'&&existing&&initial.id!==record.id&&await cards.get(initial.id)){await moveContactLinks(initial.id,record.id);await cards.delete(initial.id)}
@@ -71,6 +74,7 @@ export function Editor({existingCard=false,eventId,metricId,initial,previews,t,c
   }
   return <form className="screen-flow" onSubmit={e=>{e.preventDefault();void save()}}>
     <div className="page-heading editor-heading"><div><h1>{initial.sourceType==='scan'?t('Kartviziti kontrol et','Review business card'):t('Kartvizit bilgileri','Business card details')}</h1><p>{t('İletişim bilgilerini kaydetmeden önce doğrulayın.','Verify the contact details before saving.')}</p></div><button type="button" className="icon-button" aria-label={t('Kapat','Close')} onClick={close}><X/></button></div>
+    {(initial.importSource==='qr'||initial.importSource==='text')&&<p className="notice">{initial.importSource==='qr'?t('QR kod kaynağı','QR code source'):t('Metin kaynağı','Text source')} · {t('Alanları inceleyin; OCR puanı kullanılmaz.','Review fields; no OCR score is used.')}</p>}
     <div className={visibleSide?'editor-layout with-reference':'editor-layout'}>
     {visibleSide&&<aside className="panel scan-reference" aria-label={t('Kartvizit önizlemesi','Card preview')}>
       <div className="section-heading"><h2><ScanLine/>{t('Kartvizit görseli','Card image')}</h2><button type="button" className="preview-toggle" aria-controls="editor-preview" aria-expanded={showPreview} onClick={()=>setShowPreview(!showPreview)}>{showPreview?t('Gizle','Hide'):t('Göster','Show')}</button></div>
@@ -124,6 +128,7 @@ export function Editor({existingCard=false,eventId,metricId,initial,previews,t,c
     {!!candidate.length&&<section className="panel duplicate screen-flow">
       <div role="alert"><h2><TriangleAlert/>{t('Benzer kayıt bulundu','Similar record found')}</h2></div>
       <label>{t('Mevcut kayıt','Existing record')}<select value={target} onChange={e=>setTarget(e.target.value)}>{candidate.map(c=><option key={c.id} value={c.id}>{labelOf(c)} {c.company&&' · '+c.company} {(c.emailAddresses[0]||c.phoneNumbers[0]?.number)&&' · '+(c.emailAddresses[0]||c.phoneNumbers[0].number)}</option>)}</select></label>
+      {duplicate&&(initial.importSource==='qr'||initial.importSource==='text')&&<p>{t('Benzerlik','Similarity')}: {({high:t('Yüksek','High'),possible:t('Olası','Possible'),weak:t('Zayıf','Weak')})[duplicateCandidates([draft,duplicate]).candidates[0]?.level??'weak']}</p>}
       {duplicate&&<div className="comparison-grid">{([
         [duplicate,t('Arşivdeki kart','Archived card')],
         [draft,t('Düzenlenen kart','Edited card')],
@@ -131,7 +136,7 @@ export function Editor({existingCard=false,eventId,metricId,initial,previews,t,c
         <div key={label}><h3>{label}</h3><strong>{labelOf(card)}</strong><p>{card.company}</p><p>{[...card.emailAddresses,...card.phoneNumbers.map(phone=>phone.number)].join(' · ')}</p></div>
       )}</div>}
       {existingCard&&<p className="notice">{t('Birleştir seçeneği kaynak arşiv kaydını kaldırır; görüşmeler, takipler ve etkinlik bağlantıları hedef kayda taşınır.','Merge removes the source archive record and moves interactions, follow-ups and event links to the target.')}</p>}
-      <div className="actions"><button disabled={saving} type="button" onClick={()=>void save('replace')}>{t('Mevcut kaydı güncelle','Update existing')}</button><button disabled={saving} type="button" title={t('Mevcut kayıtlar birleştirilirse kaynak kayıt silinir; takip ve geçmiş hedefe taşınır.','When merging stored contacts, source is removed and relationships move to target.')} onClick={()=>void save('merge')}>{t('İki kaydı birleştir','Merge records')}</button><button disabled={saving} type="button" onClick={()=>void save('new')}>{t('Yeni kayıt olarak ekle','Save as new')}</button><button type="button" onClick={close}>{t('İşlemi iptal et','Cancel operation')}</button></div>
+      <div className="actions">{(initial.importSource==='qr'||initial.importSource==='text')&&<button disabled={saving} type="button" onClick={()=>void save('keep')}>{t('Mevcut kişiyi koru','Keep existing contact')}</button>}<button disabled={saving} type="button" onClick={()=>void save('replace')}>{t('Mevcut kaydı güncelle','Update existing')}</button><button disabled={saving} type="button" title={t('Mevcut kayıtlar birleştirilirse kaynak kayıt silinir; takip ve geçmiş hedefe taşınır.','When merging stored contacts, source is removed and relationships move to target.')} onClick={()=>void save('merge')}>{t('İki kaydı birleştir','Merge records')}</button><button disabled={saving} type="button" onClick={()=>void save('new')}>{t('Yeni kayıt olarak ekle','Save as new')}</button><button type="button" onClick={close}>{t('İşlemi iptal et','Cancel operation')}</button></div>
     </section>}
     {error&&<p className="notice" role="alert">{error}</p>}
     <div className="actions form-actions"><button className="primary" disabled={saving} type="submit"><Save/>{t('Kaydet','Save')}</button><button type="button" onClick={close}>{t('İptal','Cancel')}</button>{rescan&&<button type="button" onClick={rescan}>{t('Tarama ekranına dön','Return to scanner')}</button>}</div>

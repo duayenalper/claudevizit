@@ -10,3 +10,4 @@
 | Actual Claude host capabilities | Verification pending | P11 | Test host account/storage behavior, preserve explicit file contract |
 | Full performance profile incl. XLSX/PNG/startup/memory | S4 | 0.5–1 day | Measure same hardware and data sets before optimizing |
 | Search index and live deployment | Verification pending | After push | Verify Pages workflow and real public URLs; monitor indexing without analytics |
+| P8 actual camera, image decoding and clipboard on iOS/Android | Verification pending | Device checklist | SMART-CONTACT-CAPTURE.md; one QR per image, HEIC/HEIF deferred to P10 |

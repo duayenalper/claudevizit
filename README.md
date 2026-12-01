@@ -95,3 +95,7 @@ Roadmap 1 stabilization: [acceptance matrix](docs/ROADMAP-1-ACCEPTANCE.md), [qua
 ### Yedekleme Kasası (P7)
 
 Ayarlar ve Rehber Köprüsü üzerinden çevrimdışı, parola korumalı .cvault dosyası oluşturun; tam/hafif kapsam, doğrulama ve onaylı geri yükleme. Standart JSON şifrelenmez. Kasa sınırları ve cihaz testleri: [Yedekleme Kasası](docs/BACKUP-VAULT.md), [format](docs/VAULT-FORMAT.md).
+
+### Akıllı kişi yakalama (P8)
+
+Tara ekranından QR Kod Oku veya Metinden Kişi Oluştur seçin. Kameradan ve JPEG/PNG/WebP görsellerden yerel QR çözümleme; vCard/MECARD, telefon/e-posta, web adresi ve açıkça yapıştırılan iletişim metni için düzenlenebilir kişi adayları. Bağlantılar otomatik açılmaz; yalnızca açık kullanıcı onayıyla arşiv kaydı oluşturulur. [Kullanım ve kabul planı](docs/SMART-CONTACT-CAPTURE.md).

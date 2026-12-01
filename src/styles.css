@@ -317,3 +317,8 @@ dialog:has(.personal-qr-full) { width:min(100%,680px); max-width:100%; max-heigh
 .screen-flow > label:not(.check) {display:grid;gap:5px;min-width:0}
 .screen-flow > label > :is(select,input:not([type="checkbox"]),textarea) {width:100%;max-width:100%;min-width:0;min-height:44px}
 .screen-flow :is(p,a,article) {overflow-wrap:anywhere}
+
+.qr-camera{position:relative;max-width:560px;width:100%;margin:auto;overflow:hidden;border-radius:12px;background:#111}
+.qr-camera[hidden]{display:none}
+.qr-camera video{width:100%;display:block;max-height:400px;object-fit:contain}
+.qr-frame{position:absolute;inset:15% 20%;border:3px solid #fff;border-radius:12px;pointer-events:none}
