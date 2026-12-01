@@ -31,3 +31,5 @@ Use synthetic contacts only, fresh test profile and separately backed-up test da
 Do not erase actual user data. If hardware/browser capability is unavailable, mark unsupported rather than pass. See MOBILE-ACCEPTANCE.md for OCR-specific checks.
 
 P14 document scanning external checklist: see P14-DEVICE-ACCEPTANCE.md. All actual iOS and Android checks remain pending until physical validation.
+
+P15 PDF tools external checklist: see P15-DEVICE-ACCEPTANCE.md; actual mobile devices and low-memory/OS handling remain pending.

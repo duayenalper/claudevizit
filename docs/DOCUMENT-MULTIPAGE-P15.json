@@ -1,0 +1,26 @@
+[
+  {
+    "count": 1,
+    "additionMs": 121,
+    "recognitionMs": 1874,
+    "sourceBytes": 21783
+  },
+  {
+    "count": 5,
+    "additionMs": 385,
+    "recognitionMs": 884,
+    "sourceBytes": 108915
+  },
+  {
+    "count": 10,
+    "additionMs": 350,
+    "recognitionMs": 1481,
+    "sourceBytes": 217830
+  },
+  {
+    "count": 20,
+    "additionMs": 941,
+    "recognitionMs": 2071,
+    "sourceBytes": 435660
+  }
+]

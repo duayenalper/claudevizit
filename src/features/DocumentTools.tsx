@@ -1,16 +1,18 @@
-import {useEffect,useRef,useState} from 'react'
+import {lazy,Suspense,useEffect,useRef,useState} from 'react'
 import {CardCorners} from './CardCorners'
 import {fullQuad} from '../services/card-geometry'
 import {canAppend,combinedText,createPage,documentLimits,editText,movePage,prepareDocument,type DocumentPage,type DocumentFilter,type TextAction} from '../services/document-session'
 import {ocr,ocrReady,prepareOcr,type OcrLanguage} from '../services/ocr'
 import {deliver} from '../services/file-contract'
 import type {Translate} from '../i18n'
+const DocumentPdfExport=lazy(()=>import('./PdfTools').then(m=>({default:m.DocumentPdfExport})))
 function Preview({file,t}:{file:File;t:Translate}){
  const [url,setUrl]=useState('')
  useEffect(()=>{const u=URL.createObjectURL(file);setUrl(u);return()=>URL.revokeObjectURL(u)},[file])
  return url?<img className="utility-preview" src={url} alt={t('Sayfa önizlemesi','Page preview')}/>:null
 }
 export function DocumentTools({t,initial,onContact,onBack}:{t:Translate;initial:string;onContact:(text:string)=>void;onBack:()=>void}){
+ const [pdfOpen,setPdfOpen]=useState(false)
  const [pages,setPages]=useState<DocumentPage[]>([]),[selected,setSelected]=useState(''),[busy,setBusy]=useState(false),[status,setStatus]=useState(''),[error,setError]=useState(''),[language,setLanguage]=useState<OcrLanguage>('tur+eng'),[sourceUrl,setSourceUrl]=useState(''),[find,setFind]=useState(''),[replacement,setReplacement]=useState('')
  const controller=useRef<AbortController|undefined>(undefined),picker=useRef<HTMLInputElement>(null),camera=useRef<HTMLInputElement>(null)
  const active=pages.find(p=>p.id===selected)
@@ -77,6 +79,7 @@ export function DocumentTools({t,initial,onContact,onBack}:{t:Translate;initial:
    <label>{t('Bul','Find')}<input value={find} onChange={e=>setFind(e.target.value)}/></label><label>{t('Değiştir','Replace')}<input value={replacement} onChange={e=>setReplacement(e.target.value)}/></label><button disabled={!find} onClick={()=>patch(active.id,{edited:active.edited.replaceAll(find,replacement)})}>{t('Tümünü değiştir','Replace all')}</button>
    <div className="actions"><button onClick={()=>void copy(active.edited)}>{t('Kopyala','Copy')}</button><button onClick={()=>void output(txt(active.edited))}>{t('TXT indir','Download TXT')}</button><button disabled={!active.edited.trim()} onClick={()=>{if(window.confirm(t('Belge oturumundan çıkıp kişi taslağı oluşturulsun mu?','Leave the document session and create a contact draft?')))onContact(active.edited)}}>{t('Kişi oluştur','Create contact')}</button></div></fieldset>
   </div>}
+  {pages.length>0&&<div className="panel screen-flow"><button disabled={busy} onClick={()=>scan(pages,false)}>{t('Tüm sayfaları PDF için onayla','Confirm all pages for PDF')}</button><button disabled={busy||pages.some(p=>!p.processed)} onClick={()=>setPdfOpen(v=>!v)}>{t('Belgeden PDF oluştur','Create PDF from document')}</button>{pdfOpen&&!busy&&pages.every(p=>p.processed)&&<Suspense fallback={<p>{t('Yükleniyor…','Loading…')}</p>}><DocumentPdfExport t={t} files={pages.map(p=>p.processed!)}/></Suspense>}</div>}
   {pages.length>0&&<div className="actions"><button disabled={busy} onClick={()=>void output(txt(combinedText(pages)))}>{t('Birleşik TXT indir','Download combined TXT')}</button><button disabled={busy} onClick={()=>void copy(combinedText(pages))}>{t('Birleşik metni kopyala','Copy combined text')}</button>{typeof navigator.share==='function'&&<button disabled={busy} onClick={()=>void output(txt(combinedText(pages)),true)}>{t('Metni paylaş','Share text')}</button>}</div>}
  </section>
 }

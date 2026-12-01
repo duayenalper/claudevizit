@@ -22,3 +22,5 @@ P13: native HEIC/HEIF decode and WebP encoding dependent on browser; physical OS
 P13 Firefox 159 headless WebP download event remains unconfirmed after separate context and native download-link attempts. Verified WebP encoder output remains available via local open-image/preview; Firefox JPEG/PNG and Chromium WebP delivery pass. Do not claim Firefox WebP download acceptance until independent confirmation.
 
 P14: physical mobile document capture, native HEIC decode, low-memory 20-page stress and OS share remain external checks. Generic document OCR does not guarantee table/formula/handwriting fidelity; geometry suggestion is conservative and manually adjustable. No PDF or semantic AI in P14.
+
+P15: lossless structure-preserving size optimization not implemented; opt-in rasterization only. PDF.js legacy browser physical compatibility, large image-rich documents and low-memory/OS delivery require device validation. PDF copy intentionally does not preserve forms, annotations, signatures, bookmarks or document-level metadata; advanced redaction, OCR text layer and metadata editing not part of P15. P13 Firefox WebP issue and prior physical/Claude debt retained.

@@ -332,3 +332,4 @@ dialog:has(.personal-qr-full) { width:min(100%,680px); max-width:100%; max-heigh
 .image-tools fieldset{min-width:0}
 @media(max-width:760px){.bottom-nav{grid-template-columns:repeat(7,minmax(0,1fr))}.bottom-nav button{min-width:0;overflow-wrap:anywhere;font-size:clamp(.53rem,1.8vw,.72rem)}}
 .image-tools .image-progress{position:sticky;top:8px;z-index:4;background:var(--surface);display:flex;align-items:center;justify-content:space-between}
+.pdf-thumbnail{display:block;width:48px;height:64px;object-fit:contain;margin-inline:auto;background:white;border-radius:2px}

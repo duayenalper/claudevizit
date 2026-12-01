@@ -1,0 +1,11 @@
+# P15 PDF tools
+
+Tools has images to PDF, merge, split, edit pages, PDF to images, extract text, and image-based reduce PDF size. Select local files or drag-drop; photo tool supports camera chooser and P13 processed image handoff; single PDF image output can return to image tools. P14 can prepare all pages, then open PDF settings inline without losing document session or TXT export. Preview uses canvas only and no native PDF script/links; PDF output has preview, safe filename, download and supported system share.
+
+- Image to PDF: one photo per page, A4/A5/Letter/automatic size, orientation, margin, JPEG quality; preserves aspect ratio and fits entire image. No fill/crop mode; white transparency flattening and max long edge 2400 px.
+- Merge/edit: add/remove/reorder documents or pages, duplicate, rotate, reset original order, select pages. Page selection is 1-based, ordered comma ranges, all/odd/even; duplicates and invalid/overlapping ranges rejected. Split into one PDF or multiple PDFs in ZIP. Copy content, not document-level features.
+- PDF to images: active or range/all, DPI, JPEG/PNG/WebP where encoder supported. Sequential render, ZIP for multiple outputs; actual dimensions depend on page points and DPI.
+- Extract text: text layer first, no OCR initialization unless explicitly requested. Empty page text reported; explicit OCR uses existing Turkish/English P14 queue. Layout/table and OCR accuracy not guaranteed. Edit, cleanup, find/replace, restore raw, copy/TXT.
+- Compression: image-based rasterization only after explicit opt-in; no claimed lossless optimization. User-selected DPI and quality, optional byte target with up to three attempts and 96 DPI / 45% lower-bound. Actual bytes compared; target not guaranteed; may increase file size. Source untouched, output page count verified. Text, vector, form, annotation, link and signature loss explicitly displayed.
+
+Temporary in-memory workspace, no automatic upload or archive/backup, no user PDF cache. Leaving workspace discards state; export before leaving. Preparation needed for offline PDF assets and separately for OCR. System sharing cancellation is reported; download initiation is not confirmation of receipt. See PDF-ENGINE.md and P15-DEVICE-ACCEPTANCE.md.

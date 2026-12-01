@@ -18,3 +18,5 @@ P13 start: preserve P12 acceptance baseline and original OCR fixtures; test imag
 P13 implementation boundary is now image-decode.ts and image-tools.ts (see IMAGE-TOOLS.md). P14 can reuse decoded dimensions, bounded transformations, cancellation and verified output; keep the card heuristics separate and do not introduce persistence by default.
 
 P14 adds the temporary DocumentPage/DocumentSession contract and document OCR layout. P15 may consume confirmed processed Files and ordered page dimensions; no PDF dependency was added by P14. See DOCUMENT-TOOLS.md.
+
+P15 implements shared local PDF engine, immutable page references, bounded render, and explicit verified output. P16 may reuse these boundaries but secure redaction needs separate design and verification; no redaction implemented. P19 remains conditional and no external repository touched.

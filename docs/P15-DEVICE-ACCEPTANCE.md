@@ -1,0 +1,3 @@
+# P15 external verification — pending
+
+Actual iPhone Safari / installed PWA and Android Chrome / installed PWA: prepare resources and cold/warm offline restart, camera and photo inputs, 1/5/20 photo PDF, P14 processed pages with rotation and filter, 50/100-page PDF input, mixed sizes and text, encrypted rejection, page order and split ZIP, PNG/JPG/WebP, text and explicit OCR, rasterization warning and unmet target, cancellation, low-memory and storage pressure, system share cancellation, download/open in native PDF viewer, update from P14 with existing archive retained. Verify Turkish/English preview and responsive UI. Physical and real Claude acceptance remain separate; do not mark emulation as physical.

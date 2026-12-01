@@ -33,3 +33,5 @@ P11: Claude sohbetine kullanıcı tarafından yüklenen görseller harici hizmet
 P13 image utilities use transient local File/Canvas/Blob objects, not persistent archive records; no upload or analytics. Only explicit file delivery leaves the app, and receiving apps have their own policies. Browser re-encoding does not copy original EXIF metadata, but is not a comprehensive metadata redaction guarantee.
 
 P14: Belge oturumu kaynak ve işlenmiş dosyaları, önizlemeleri ve ham/düzenlenmiş OCR metnini geçici tarayıcı belleğinde tutar. Normal arşiv, yedek, OCR kartvizit ölçümleri ve Service Worker önbelleğine eklenmez. Yalnızca açık indirme, paylaşma, kopyalama veya kişi taslağına geçiş kullanıcı verisini ilgili hedefe taşır; kişi kaydı yine onay gerektirir.
+
+P15 PDF files and extracted text stay in ephemeral workspace memory; no automatic archive, backups or network transmission. Optional static PDF engine assets are cached separately, never user PDF contents. Preview renders without executing document actions or navigating links. Rasterization needs explicit consent; it is not a certified redaction process.

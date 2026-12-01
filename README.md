@@ -117,4 +117,7 @@ P13 introduces **Araçlar / Image tools**: local photo compression, measured tar
 
 ### Belge ve metin araçları (P14)
 
-Araçlar → Belge tara / Görselden metin çıkar / Çok sayfalı belge tara. Köşeleri, yönü ve filtreyi inceleyin; Türkçe veya İngilizce OCR ile metin çıkarın, düzenleyin, TXT veya sayfa görselini indirin. Geçici oturum arşive yazılmaz. Çevrimdışı OCR için kaynakları önce hazırlayın; PDF çıktısı P15 kapsamındadır. Ayrıntılar: [Belge araçları](docs/DOCUMENT-TOOLS.md).
+Araçlar → Belge tara / Görselden metin çıkar / Çok sayfalı belge tara. Köşeleri, yönü ve filtreyi inceleyin; Türkçe veya İngilizce OCR ile metin çıkarın, düzenleyin, TXT veya sayfa görselini indirin. Geçici oturum arşive yazılmaz. Çevrimdışı OCR için kaynakları önce hazırlayın; PDF çıktısı P15 ile kullanılabilir. Ayrıntılar: [Belge araçları](docs/DOCUMENT-TOOLS.md).
+
+### PDF araçları (P15)
+Araçlar → Fotoğraflardan PDF oluştur / PDF birleştir / PDF ayır / PDF sayfalarını düzenle / PDF’i görsele dönüştür / PDF’den metin çıkar / PDF boyutunu küçült. P14 belge sayfaları PDF olarak dışa aktarılabilir. PDF kaynaklarını çevrimdışı kullanımdan önce hazırlayın. Sıkıştırma açık onaylı görüntü tabanlı, kayıplı dönüşümdür; kaynak korunur, hedef garanti edilmez. [PDF araçları](docs/PDF-TOOLS.md).

@@ -18,5 +18,8 @@ const appShell=new URL('index.html',self.registration.scope).pathname
 const ocrPath=new URL('ocr/',self.registration.scope).pathname
 registerRoute(new NavigationRoute(createHandlerBoundToURL(appShell),{allowlist:[new RegExp("^"+appShell.replace(/index\.html$/,"")+"(?:index[.]html)?(?:\\?.*)?$")]}))
 registerRoute(({url})=>url.origin===self.location.origin && url.pathname.startsWith(ocrPath),new CacheFirst({cacheName:'kartvizit-ocr-v1'}))
+const pdfPath=new URL('pdf-assets/',self.registration.scope).pathname
+const assetsPath=new URL('assets/',self.registration.scope).pathname
+registerRoute(({url})=>url.origin===self.location.origin&&(url.pathname.startsWith(pdfPath)||(url.pathname.startsWith(assetsPath)&&/^pdf-(reader|writer)-[\w-]+\.js$/.test(url.pathname.slice(assetsPath.length)))),new CacheFirst({cacheName:'claudevizit-pdf-runtime-v1',matchOptions:{ignoreVary:true}}))
 self.addEventListener('message',event=>{if(event.data?.type==='SKIP_WAITING') void self.skipWaiting()})
 self.addEventListener('activate',event=>event.waitUntil(Promise.all([self.clients.claim(),listIncoming().catch(()=>[])])))

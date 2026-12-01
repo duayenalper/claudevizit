@@ -5,7 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 export default defineConfig({
   base: '/claudevizit/',
   worker: {format:'es'},
-  build: {rollupOptions:{output:{manualChunks:{storage:["dexie"],validation:["zod"],phone:["libphonenumber-js"]}}}},
+  build: {rollupOptions:{output:{manualChunks(id){if(id.includes('/node_modules/pdf-lib/')||id.includes('/node_modules/@pdf-lib/'))return 'pdf-writer';if(id.includes('/node_modules/pdfjs-dist/'))return 'pdf-reader';if(id.includes('/node_modules/dexie/'))return 'storage';if(id.includes('/node_modules/zod/'))return 'validation';if(id.includes('/node_modules/libphonenumber-js/'))return 'phone'}}}},
   plugins: [react(), tailwind(), VitePWA({
     registerType: 'prompt',
     strategies: 'injectManifest', srcDir: 'src', filename: 'sw.ts',
@@ -22,6 +22,6 @@ export default defineConfig({
         {src:'icons/maskable.png', sizes:'512x512', type:'image/png', purpose:'maskable'},
       ],
     },
-    injectManifest: { globPatterns: ['**/*.{js,css,html,png,webmanifest,txt}'], globIgnores: ['ocr/**'] },
+    injectManifest: { globPatterns: ['**/*.{js,css,html,png,webmanifest,txt}'], globIgnores: ['ocr/**','pdf-assets/**','**/pdf-writer-*.js','**/pdf-reader-*.js'] },
   })],
 })

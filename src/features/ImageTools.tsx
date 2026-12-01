@@ -3,7 +3,7 @@ import {deliver} from '../services/file-contract'
 import {formatBytes,inspectImage,transformImage,type ImageMime,type ImageOptions,type ImageResult,type Resize} from '../services/image-tools'
 import type {Translate} from '../i18n'
 export type ImageTool='compress'|'target'|'resize'|'convert'
-export function ImageTools({t,initial='compress',initialMime='image/jpeg'}:{t:Translate;initial?:ImageTool;initialMime?:ImageMime}){
+export function ImageTools({t,initial='compress',initialMime='image/jpeg',onPdf,initialFile}:{t:Translate;initial?:ImageTool;initialMime?:ImageMime;onPdf?:(file:File)=>void;initialFile?:File}){
  const [mode,setMode]=useState<ImageTool>(initial),[file,setFile]=useState<File>(),[info,setInfo]=useState<Awaited<ReturnType<typeof inspectImage>>>(),[result,setResult]=useState<ImageResult>()
  const [sourceUrl,setSourceUrl]=useState(''),[resultUrl,setResultUrl]=useState(''),[error,setError]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false)
  const [mime,setMime]=useState<ImageMime>(initialMime),[quality,setQuality]=useState(.8),[background,setBackground]=useState('#ffffff')
@@ -27,6 +27,8 @@ export function ImageTools({t,initial='compress',initialMime='image/jpeg'}:{t:Tr
   catch(e){if(!run.signal.aborted)setError(errorText(e))}
   finally{if(controller.current===run){controller.current=undefined;setBusy(false)}}
  }
+ const initialChosen=useRef(false)
+ useEffect(()=>{if(initialFile&&!initialChosen.current){initialChosen.current=true;void choose(initialFile)}},[initialFile])
  function selectMode(next:ImageTool){clearResult();setMode(next);if(next==='resize'){setResizeMode('percent');setValue(50)}else setResizeMode('original')}
  async function process(){
   if(!file||busy)return
@@ -67,6 +69,6 @@ export function ImageTools({t,initial='compress',initialMime='image/jpeg'}:{t:Tr
   {result&&info&&<div className="panel screen-flow"><h2>{t('Sonuç','Result')}</h2>{resultUrl&&<img className="utility-preview" src={resultUrl} alt={t('Çıktı görseli','Output image')}/>}<p data-testid="image-result" data-ms={result.elapsedMs} data-attempts={result.attempts} data-bytes={result.file.size} data-width={result.width} data-height={result.height}>{result.file.type} · {result.width} × {result.height} · {result.file.size} {t('bayt','bytes')} ({formatBytes(result.file.size)})</p>
    <p>{t('Boyut farkı','Size difference')}: {formatBytes(Math.abs(info.bytes-result.file.size))} · {((1-result.file.size/info.bytes)*100).toFixed(1)}% {t('küçülme','reduction')}{result.file.size>info.bytes?' · '+t('Kaynak dosyadan büyük','Larger than source'):''}</p>
    {result.targetMet!==undefined&&<p role="status">{result.targetMet?t('Hedefe ulaşıldı','Target reached'):t('Hedefe ulaşılamadı','Target not reached')} · {result.attempts} {t('deneme','attempts')}{result.quality<.2?' · '+t('Çok düşük kalite','Very low quality'):''}</p>}
-   <div className="actions">{resultUrl&&<a className="button primary" href={resultUrl} download={result.file.name} onClick={()=>setMessage(t('İndirme başlatıldı.','Download started.'))}>{t('İndir','Download')}</a>}{resultUrl&&<a className="button" href={resultUrl} target="_blank" rel="noopener noreferrer">{t('Görseli aç','Open image')}</a>}{typeof navigator.share==='function'&&<button onClick={()=>void output(true)}>{t('Paylaş','Share')}</button>}</div></div>}
+   <div className="actions">{resultUrl&&<a className="button primary" href={resultUrl} download={result.file.name} onClick={()=>setMessage(t('İndirme başlatıldı.','Download started.'))}>{t('İndir','Download')}</a>}{resultUrl&&<a className="button" href={resultUrl} target="_blank" rel="noopener noreferrer">{t('Görseli aç','Open image')}</a>}{onPdf&&<button onClick={()=>onPdf(result.file)}>{t('PDF oluştur','Create PDF')}</button>}{typeof navigator.share==='function'&&<button onClick={()=>void output(true)}>{t('Paylaş','Share')}</button>}</div></div>}
  </section>
 }

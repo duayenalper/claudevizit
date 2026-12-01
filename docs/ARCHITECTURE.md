@@ -41,3 +41,5 @@ P12: contact parser now depends on the pure card contract instead of Dexie-backe
 P13: shared image-decode.ts preserves OCR decode semantics; independent image-tools.ts handles bounded transforms and verified local Blob output. Lazy ImageTools screen has no database coupling and no network call; existing file-contract delivery is shared. See IMAGE-TOOLS.md.
 
 P14: temporary document workspace consumes P13 validated images, P10 geometry and shared serial OCR provider with a separate document PSM. The ordered page contract in document-session.ts is the P15 boundary; no persistent DB schema change. See DOCUMENT-TOOLS.md.
+
+P15: separate lazy pdf-lib writer and PDF.js legacy display/worker, local versioned optional assets; typed immutable page refs, bounded sequential render, in-memory tools and P14 inline export. No user PDF persistence, upload, script viewer or new schema. See PDF-ENGINE.md.
