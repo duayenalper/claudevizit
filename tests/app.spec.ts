@@ -1030,7 +1030,7 @@ test('P7 encrypted contacts vault round trip stays outside permanent archive',as
  await nav(page,'Kartvizitler').click();await expect(page.getByRole('heading',{name:'Henüz kartvizit yok'})).toBeVisible()
 })
 
-test('P7 browser worker verifies oversized legacy JSON equivalent and full versus light backup state',async({page})=>{
+test('P7 browser worker verifies oversized legacy JSON equivalent and full versus light backup state',async({page,context})=>{
  await home(page)
  await page.evaluate(async()=>{
   const db=await new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open('kartvizit');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})
@@ -1064,4 +1064,44 @@ test('P7 browser worker verifies oversized legacy JSON equivalent and full versu
  await page.getByLabel('Kasa parolası',{exact:true}).fill(pass);await page.getByRole('button',{name:'Kasayı aç ve doğrula'}).click()
  await expect(page.getByText(/55 kişi · 55 görsel/)).toBeVisible({timeout:90000})
  await expect(page.getByText(/55 eşleşen kimlik korunacak/)).toBeVisible()
+ const fresh=await context.browser()!.newContext()
+ try {
+  const next=await fresh.newPage();await next.goto('http://127.0.0.1:4173/claudevizit/')
+  await nav(next,'Ayarlar').click();await next.getByText('Yedekleme Kasası',{exact:true}).click()
+  await next.getByLabel('Kasa dosyası',{exact:true}).setInputFiles({name:'large.cvault',mimeType:'application/octet-stream',buffer:vault})
+  await next.getByLabel('Kasa parolası',{exact:true}).fill(pass);await next.getByRole('button',{name:'Kasayı aç ve doğrula'}).click()
+  await expect(next.getByText(/55 eklenecek/)).toBeVisible({timeout:90000})
+  await next.getByRole('button',{name:'Kasa geri yüklemesini onayla'}).click()
+  await expect(next.getByText(/Geri yükleme tamamlandı. 55 kişi eklendi/)).toBeVisible({timeout:90000})
+  const restored=await next.evaluate(async()=>{
+   const db=await new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open('kartvizit');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})
+   const count=await new Promise<number>((resolve,reject)=>{const tx=db.transaction('cards'),r=tx.objectStore('cards').openCursor();let count=0;r.onsuccess=()=>{const c=r.result;if(!c){resolve(count);return}if(c.value.photos?.[0]==='data:image/jpeg;base64,'+'A'.repeat(1048576))count++;c.continue()};r.onerror=()=>reject(r.error)})
+   db.close();return count
+  })
+  expect(restored).toBe(55)
+ }finally{await fresh.close()}
+})
+
+test('P7 sharing cancellation and successful sharing do not disclose password',async({page})=>{
+ await home(page);await create(page,'Synthetic share contact')
+ await nav(page,'Ayarlar').click();await page.getByText('Yedekleme Kasası',{exact:true}).click()
+ const pass='Synthetic long passphrase'
+ await page.getByLabel('Kasa parolası',{exact:true}).fill(pass);await page.getByLabel('Yeni kasa parola doğrulama',{exact:true}).fill(pass)
+ await page.getByRole('button',{name:'Şifreli kasa oluştur'}).click()
+ await expect(page.getByRole('button',{name:'Kasayı paylaş'})).toBeEnabled()
+ await expect(page.getByLabel('Kasa parolası',{exact:true})).toHaveValue('')
+ await page.evaluate(()=>{Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});Object.defineProperty(navigator,'share',{configurable:true,value:async()=>{throw new DOMException('Cancelled','AbortError')}})})
+ await page.getByRole('button',{name:'Kasayı paylaş'}).click()
+ await expect(page.getByText('Paylaşım iptal edildi.',{exact:true})).toBeVisible()
+ const snapshot=()=>page.evaluate(async()=>{
+  const db=await new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open('kartvizit');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})
+  const v=await new Promise<unknown>((resolve,reject)=>{const r=db.transaction('backupMeta').objectStore('backupMeta').get('snapshot');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})
+  db.close();return v
+ })
+ expect(await snapshot()).toBeUndefined()
+ await page.evaluate(()=>Object.defineProperty(navigator,'share',{configurable:true,value:async(data:ShareData)=>{(window as unknown as {sharedKeys:string[]}).sharedKeys=Object.keys(data);(window as unknown as {sharedName:string}).sharedName=data.files?.[0].name??''}}))
+ await page.getByRole('button',{name:'Kasayı paylaş'}).click()
+ await expect.poll(snapshot).toBeTruthy()
+ expect(await page.evaluate(()=>((window as unknown as {sharedKeys:string[]}).sharedKeys))).toEqual(['files'])
+ expect(await page.evaluate(()=>((window as unknown as {sharedName:string}).sharedName))).toMatch(/\.cvault$/)
 })

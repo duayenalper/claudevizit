@@ -36,13 +36,17 @@ export function encodePayload(value:unknown){
  if(bytes.length>vaultPlainLimit)throw new Error('size')
  return bytes
 }
-export function decodePayload(bytes:Uint8Array){
- if(bytes.length>vaultPlainLimit)throw new Error('size')
- const m=manifest.parse(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)))
+export function validatePayload(value:unknown){
+ const m=manifest.parse(value)
  if(m.kind==='contacts'){
-  if(typeof m.data!=='string'||new Blob([m.data]).size>bridgeLimits.bytes)throw new Error('format')
-  const parsed=parseVcf(m.data);if(parsed.invalid)throw new Error('format')
+  if(m.scope!=='full'||typeof m.data!=='string'||new Blob([m.data]).size>bridgeLimits.bytes)throw new Error('format')
+  const parsed=parseVcf(m.data);if(parsed.invalid||!parsed.contacts.length)throw new Error('format')
   return {kind:'contacts' as const,createdAt:m.createdAt,appVersion:m.appVersion,scope:m.scope,vcf:m.data,parsed}
  }
  return {kind:'application' as const,createdAt:m.createdAt,appVersion:m.appVersion,scope:m.scope,...parseFullBackup(m.data)}
+}
+
+export function decodePayload(bytes:Uint8Array){
+ if(bytes.length>vaultPlainLimit)throw new Error('size')
+ return validatePayload(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)))
 }

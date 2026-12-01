@@ -53,7 +53,7 @@ export function BackupControls({data,state,t,compact=false}:{data:Card[];state:S
     try{
       const result=await createFullBackup(share)
       setMessage(result==='cancelled'?t('Paylaşım iptal edildi.','Sharing cancelled.'):result==='shared'?t('Yedek oluşturuldu; paylaşım işlemi tamamlandı. Alıcıya ulaştığı doğrulanamaz.','Backup created; sharing completed. Receipt cannot be verified.'):t('Yedek oluşturuldu; indirme başlatıldı. Dosyayı güvenli bir yerde saklayın.','Backup created; download started. Keep the file somewhere safe.'))
-    }catch(error){setMessage(error instanceof Error&&error.message==='Backup size'?t('Yedek geri yükleme sınırını aşıyor (50 MB veya 25.000 kayıt). Veriler korunuyor; seçili kişileri ayrı dosyalara aktarın.','Backup exceeds restore limits (50 MB or 25,000 records). Data remains intact; export selected contacts separately.'):t('Yedekleme tamamlanamadı. Dosya ve depolama durumunu kontrol edin.','Backup could not be completed. Check the file and storage.'))}
+    }catch(error){setMessage(error instanceof Error&&error.message==='Backup size'?t('JSON yedek sınırını aşıyor (50 MiB veya 25.000 kayıt). Veriler korunuyor; Yedekleme Kasası’nda tam veya hafif kasa deneyin, gerekirse seçili kişileri ayrıca aktarın.','JSON backup exceeds restore limits (50 MiB or 25,000 records). Data remains intact; try a full or light Backup Vault, and export selected contacts separately if needed.'):t('Yedekleme tamamlanamadı. Dosya ve depolama durumunu kontrol edin.','Backup could not be completed. Check the file and storage.'))}
     finally{setBusy(false)}
   }
   async function preference(next:ReminderPreferences){

@@ -15,7 +15,7 @@ export function BackupVault({t,contacts,onContacts}:{t:Translate;contacts?:()=>P
  useEffect(()=>()=>{generation.current++;worker.current?.terminate()},[])
  const resetSecrets=()=>{setPassword('');setConfirm('');setVisible(false)}
  function cancel(){generation.current++;worker.current?.terminate();worker.current=undefined;setBusy(false);setStage('');resetSecrets();setDecoded(undefined);setPreview(undefined);setReady(undefined);setMessage(t('İşlem iptal edildi; veri yazılmadı.','Operation cancelled; no data written.'))}
- const errorMessage=(error:string)=>error==='authentication'?t('Parola yanlış veya dosyanın bütünlüğü bozulmuş.','Incorrect password or damaged file.'):error==='size'?t('Kasa boyut sınırı aşıldı. Hafif yedek veya daha küçük rehber deneyin.','Vault size limit exceeded. Try a light backup or smaller contacts file.'):t('Kasa okunamadı veya desteklenmeyen biçim.','Invalid or unsupported vault.')
+ const errorMessage=(error:string)=>error==='empty'?t('Önce rehberden en az bir kişi seçin.','Select at least one contact first.'):error==='authentication'?t('Parola yanlış veya dosyanın bütünlüğü bozulmuş.','Incorrect password or damaged file.'):error==='size'?t('Kasa boyut sınırı aşıldı. Hafif yedek veya daha küçük rehber deneyin.','Vault size limit exceeded. Try a light backup or smaller contacts file.'):t('Kasa okunamadı veya desteklenmeyen biçim.','Invalid or unsupported vault.')
  function launch(input:unknown,token:number,callback:(r:Result)=>Promise<void>){
   const w=new Worker(new URL('../services/vault-worker.ts',import.meta.url),{type:'module'});worker.current=w
   const finish=()=>{w.terminate();if(worker.current===w)worker.current=undefined}
@@ -42,7 +42,7 @@ export function BackupVault({t,contacts,onContacts}:{t:Translate;contacts?:()=>P
     setReady({file:new File([r.blob],'claudevizit-'+(contacts?'rehber':'kasa')+'-'+date.toISOString().replace(/[:.]/g,'-')+'.cvault',{type:'application/octet-stream'}),originalSize:r.originalSize,snapshot:hashes?{date,hashes}:undefined})
     setMessage(t('Şifreli dosya hazır. İndirin veya paylaşın.','Encrypted file ready. Download or share it.'))
    })
-  }catch{if(generation.current===token){setBusy(false);setStage('');resetSecrets();setMessage(errorMessage('size'))}}
+  }catch(error){if(generation.current===token){setBusy(false);setStage('');resetSecrets();setMessage(errorMessage(error instanceof Error?error.message:'format'))}}
  }
  async function open(){
   if(!file||!password||busy)return
@@ -73,8 +73,8 @@ export function BackupVault({t,contacts,onContacts}:{t:Translate;contacts?:()=>P
  }
  const stageLabels:Record<string,string>={prepare:t('Veriler hazırlanıyor…','Preparing data…'),compress:t('Sıkıştırılıyor…','Compressing…'),encrypt:t('Şifreleniyor…','Encrypting…'),decrypt:t('Şifre çözülüyor…','Decrypting…'),expand:t('Arşiv açılıyor…','Expanding archive…'),restore:t('Geri yükleniyor…','Restoring…')}
  return <details className="panel screen-flow" onToggle={e=>{if(!e.currentTarget.open){resetSecrets();if(!busy){setDecoded(undefined);setPreview(undefined);setReady(undefined);setFile(undefined)}}}}><summary><strong>{contacts?t('Şifreli rehber kasası','Encrypted contacts vault'):t('Yedekleme Kasası','Backup Vault')}</strong></summary>
- <p>{t('Standart JSON ve VCF şifrelenmemiştir. Kasa yalnızca dışa aktarılan dosyayı korur; yerel veritabanını kilitlemez. Parola kurtarma yoktur. Dosyayı ve parolayı ayrı güvenli yerlerde saklayın.','Standard JSON and VCF are unencrypted. Vault protects exported files only, not the local database. No password recovery. Keep file and password separately in safe locations.')}</p>
- <p>{t('Kasa açılmış veri sınırı 64 MiB, rehber VCF sınırı 50 MiB. Fiziksel mobil cihaz sınırları henüz doğrulanmadı.','Vault expanded data limit 64 MiB, contacts VCF limit 50 MiB. Physical mobile limits are not yet verified.')}</p>
+ <p>{t('Standart JSON ve VCF şifrelenmemiştir. Kasa yalnızca dışa aktarılan dosyayı korur; yerel veritabanını kilitlemez. Parola kurtarma yoktur. Dosyayı ve parolayı ayrı güvenli yerlerde saklayın. Cihazı sıfırlamadan önce kasayı açıp doğrulayın ve başka cihazdan erişebildiğinizden emin olun.','Standard JSON and VCF are unencrypted. Vault protects exported files only, not the local database. No password recovery. Keep file and password separately in safe locations. Before resetting your device, open and verify the vault and ensure it is accessible from another device.')}</p>
+ <p>{t('Kasa açılmış veri sınırı 64 MiB, şifreli dosya sınırı 68 MiB, rehber VCF sınırı 50 MiB. Fiziksel mobil cihaz sınırları henüz doğrulanmadı.','Vault expanded data limit 64 MiB, encrypted file limit 68 MiB, contacts VCF limit 50 MiB. Physical mobile limits are not yet verified.')}</p>
  {!contacts&&<label>{t('Kasa kapsamı','Vault scope')}<select value={scope} disabled={busy} onChange={e=>setScope(e.target.value as Scope)}><option value="full">{t('Tam — görseller dahil','Full — includes images')}</option><option value="light">{t('Hafif — görseller hariç','Light — excludes images')}</option></select></label>}
  <label>{t('Kasa parolası','Vault password')}<input type={visible?'text':'password'} autoComplete="off" maxLength={1024} disabled={busy} value={password} onChange={e=>setPassword(e.target.value)}/></label>
  <label>{t('Yeni kasa parola doğrulama','Confirm new vault password')}<input type={visible?'text':'password'} autoComplete="off" maxLength={1024} disabled={busy} value={confirm} onChange={e=>setConfirm(e.target.value)}/></label>

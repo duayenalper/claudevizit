@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import {describe,it,expect} from 'vitest'
 import {seal,unseal,zipPayload,unzipPayload,vaultPlainLimit,vaultFileLimit} from '../src/services/vault-crypto'
-import {applicationPayload,contactsPayload,encodePayload,decodePayload} from '../src/services/vault-format'
+import {applicationPayload,contactsPayload,encodePayload,decodePayload,validatePayload} from '../src/services/vault-format'
 import {cards,db,newCard} from '../src/services/cards'
 import {archiveTools,trashContacts} from '../src/services/archive-store'
 import {networking,saveNetwork} from '../src/services/networking-store'
@@ -28,6 +28,13 @@ describe('P7 vault',()=>{
    expect(()=>decodePayload(encodePayload({version:2}))).toThrow()
    expect(()=>zipPayload(new Uint8Array(vaultPlainLimit+1))).toThrow('size')
  })
+ it('validates data before sealing, rejects invalid and empty contacts, and permits empty application vaults',()=>{
+   const empty=applicationPayload({data:[],personal:[],network:[],tools:[]},'full')
+   expect(validatePayload(empty)).toMatchObject({kind:'application',records:[]})
+   expect(()=>validatePayload({...empty,data:{format:'kartvizit',version:1,cards:[{id:'invalid'}]}})).toThrow()
+   expect(()=>validatePayload(contactsPayload(''))).toThrow()
+   expect(()=>validatePayload({...contactsPayload('BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Test\r\nEND:VCARD\r\n'),scope:'light'})).toThrow()
+ })
  it('keeps full data, images and trashed relations; light omits images without mutating original',async()=>{
    await db.transaction('rw',cards,networking,archiveTools,personalCards,async()=>{await cards.clear();await networking.clear();await archiveTools.clear();await personalCards.clear()})
    const a={...newCard(),fullName:'Synthetic',photos:['data:image/jpeg;base64,YWJj']},b={...newCard(),fullName:'Trash',photos:['data:image/jpeg;base64,YWJj']};await cards.bulkAdd([a,b])
@@ -42,6 +49,17 @@ describe('P7 vault',()=>{
    await restoreFull(full.records,full.personal,full.network,full.tools)
    const restored=await readFullSnapshot();expect(await fingerprint(restored.data,restored.personal,restored.network,restored.tools)).toEqual(await fingerprint(s.data,s.personal,s.network,s.tools))
    await restoreFull(light.records,light.personal,light.network,light.tools);expect((await cards.get(a.id))?.photos).toBeDefined()
+ })
+ it('rolls back the whole archive when a later relationship write fails',async()=>{
+   const card={...newCard(),fullName:'Rollback synthetic'}
+   const follow={...newMeta(),kind:'follow' as const,cardId:card.id,title:'Rollback synthetic',type:'other' as const,date:'2026-12-01',note:'',status:'pending' as const}
+   const fail=()=>{throw new Error('Synthetic database write failure')}
+   const before=await cards.count()
+   networking.hook('creating',fail)
+   try{await expect(restoreFull([card],[],[follow])).rejects.toThrow()}finally{networking.hook('creating').unsubscribe(fail)}
+   expect(await cards.get(card.id)).toBeUndefined()
+   expect(await networking.get(follow.id)).toBeUndefined()
+   expect(await cards.count()).toBe(before)
  })
  it('keeps raw VCF metadata without archive writes',async()=>{
    const raw='BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Test\r\nX-EXAMPLE:Preserved\r\nEND:VCARD\r\n'
