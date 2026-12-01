@@ -73,9 +73,24 @@ function App(){
   const [online,setOnline]=useState(navigator.onLine)
   const [ocrStatus,setOcrStatus]=useState<string|boolean>(false)
   const [hasUpdate,setHasUpdate]=useState(false)
+  const [updating,setUpdating]=useState(false)
+  const [updateError,setUpdateError]=useState(false)
   const progress=useRef(false)
-  const update=useRef<ReturnType<typeof registerSW>|undefined>(undefined)
   const t=(tr:string,en:string)=>settings.language==='tr'?tr:en
+  async function applyUpdate(){
+    if(updating)return
+    setUpdating(true);setUpdateError(false)
+    let timer:ReturnType<typeof setTimeout>|undefined
+    const changed=()=>{if(timer)clearTimeout(timer);navigator.serviceWorker.removeEventListener('controllerchange',changed);window.location.reload()}
+    try{
+      const registration=await navigator.serviceWorker.getRegistration()
+      if(!registration?.waiting)throw new Error('No waiting worker')
+      navigator.serviceWorker.addEventListener('controllerchange',changed,{once:true})
+      timer=setTimeout(()=>{navigator.serviceWorker.removeEventListener('controllerchange',changed);setUpdating(false);setUpdateError(true)},15000)
+      registration.waiting.postMessage({type:'SKIP_WAITING'})
+    }catch{if(timer)clearTimeout(timer);navigator.serviceWorker.removeEventListener('controllerchange',changed);setUpdating(false);setUpdateError(true)}
+  }
+
   useEffect(()=>{
     const subscription=liveQuery(()=>cards.toArray()).subscribe({next:rows=>{setData(rows);setArchiveReady(true);setStorageError(false)},error:()=>setStorageError(true)})
     return()=>subscription.unsubscribe()
@@ -83,7 +98,7 @@ function App(){
   useEffect(()=>{
     const refresh=()=>void ocrReady().then(ready=>{if(!progress.current)setOcrStatus(ready)}).catch(()=>{})
     const network=()=>{setOnline(navigator.onLine);refresh()}
-    update.current=registerSW({immediate:true,onNeedRefresh:()=>setHasUpdate(true),onOfflineReady:refresh})
+    registerSW({immediate:true,onNeedRefresh:()=>setHasUpdate(true),onOfflineReady:refresh})
     refresh()
     window.addEventListener('ocr-resources-ready',refresh)
     window.addEventListener('online',network)
@@ -166,7 +181,7 @@ function App(){
       <header className="topbar"><div className="breadcrumb"><ArchiveIcon/><strong>{t('Kişi arşivi','Contacts archive')}</strong></div><button className="mobile-brand plain" onClick={()=>go('archive')}><span className="brand-icon"><ContactRound/></span>Claudevizit</button><div className="network" data-online={online} role="status">{online?<Wifi/>:<WifiOff/>}<span>{online?t('Çevrimiçi','Online'):t('Çevrimdışı','Offline')}</span></div></header>
       <main id="content" tabIndex={-1}>
         <IncomingContent t={t} blocked={!!editor||!!dialog||busy} accept={acceptIncoming}/>
-        {hasUpdate&&<div className="notice">{t('Yeni sürüm hazır. Açık formları kaydettikten sonra güncelleyin.','An update is ready. Save open forms before updating.')} <button onClick={()=>void update.current?.(true)}>{t('Güncelle','Update')}</button></div>}
+        {hasUpdate&&<div className="notice">{t('Yeni sürüm hazır. Açık formları kaydettikten sonra güncelleyin.','An update is ready. Save open forms before updating.')} <button disabled={updating||!!editor||!!dialog||busy||page==='scan'} onClick={()=>void applyUpdate()}>{updating?t('Güncelleniyor…','Updating…'):t('Güncelle','Update')}</button>{updateError&&<p role="alert">{t('Güncelleme doğrulanamadı. Açık işlerinizi kaydedip sayfayı yeniden açın.','Update could not be confirmed. Save open work and reopen the page.')}</p>}</div>}
         {storageError&&<p className="notice" role="alert">{t('Yerel arşiv açılamadı. Tarayıcının depolama izinlerini kontrol edin.','The local archive could not open. Check browser storage permissions.')}</p>}
         {page==='scan'&&<div hidden={!!editor} className="screen-flow">
           <div className="page-heading"><h1>{t('Kartvizit ekle','Add a business card')}</h1><button onClick={()=>openEditor(newCard())}><Plus/>{t('Manuel ekle','Add manually')}</button></div>
@@ -179,7 +194,7 @@ function App(){
           {(method==='qr'||method==='text')&&<Suspense fallback={<p role="status">{t('Yükleniyor…','Loading…')}</p>}><SmartCapture onIncomingConsumed={releaseIncoming} key={method+':'+(handoff?.key??'')} incomingFile={handoff?.action==='qr'?handoff.files[0]:undefined} incomingText={handoff?.action==='text'?handoff.text:undefined} mode={method} t={t} review={openEditor} active={!editor}/></Suspense>}
           {method==='claude-scan'&&<ClaudeScan t={t} online={online} notify={setToast} local={()=>setMethod('device')}/>}
           {method==='claude'&&<ClaudeTransfer t={t} notify={setToast} online={online}/>}
-          {method&&<div hidden={method!=='device'} className="screen-flow"><div className="scan-status" data-state={ocrState}><HardDrive/><span role="status">{status}</span>{ocrStatus!==true&&<button className="plain" disabled={ocrState==='loading'} onClick={()=>void prepare()}>{t('OCR kaynaklarını indir','Download OCR resources')}</button>}</div><Scanner onIncomingConsumed={releaseIncoming} key={handoff?.key??'scanner'} incomingFiles={handoff?.action==='ocr'&&handoff.files.length?handoff.files:undefined} t={t} settings={settings} onReview={openEditor} saved={saved}/></div>}
+          {method&&<div hidden={method!=='device'} className="screen-flow"><div className="scan-status" data-state={ocrState}><HardDrive/><span role="status">{status}</span>{ocrStatus!==true&&<button className="plain" disabled={ocrState==='loading'} onClick={()=>void prepare()}>{t('OCR kaynaklarını indir','Download OCR resources')}</button>}</div><Scanner visible={method==='device'} onIncomingConsumed={releaseIncoming} key={handoff?.key??'scanner'} incomingFiles={handoff?.action==='ocr'&&handoff.files.length?handoff.files:undefined} t={t} settings={settings} onReview={openEditor} saved={saved}/></div>}
         </div>}
         {editor?<>{events.some(e=>e.status==='active')&&<div className="panel"><label>{t('Kaydedilecek etkinlik','Event for this card')}<select aria-label={t('Kaydedilecek etkinlik','Event for this card')} value={editor.eventId??''} onChange={e=>setEditor(old=>old?{...old,eventId:e.target.value||undefined}:old)}><option value="">{t('Etkinlik yok','No event')}</option>{events.filter(e=>e.status==='active').map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</select></label></div>}<Editor existingCard={data.some(c=>c.id===editor.card.id)} eventId={editor.eventId} key={editor.card.id} initial={editor.card} metricId={editor.metricId} previews={editor.previews} t={t} close={closeEditor} rescan={editor.scanId?closeEditor:undefined} onSaved={(id,undoable)=>{
           if(editor.scanId){setSaved(old=>[...old,editor.scanId!]);closeEditor()}

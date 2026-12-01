@@ -35,3 +35,5 @@ P6: derived insights use active cards and networking, shared P5 group and health
 P7: vault-format wraps the existing full backup contract; vault-worker performs bounded ZIP processing and Web Crypto authenticated encryption. Settings and Contact Bridge use the same vault UI; restoration uses existing Dexie transactions. No database migration or Artifact contract changes.
 
 P11: Shared claude-extraction.ts and transfer-contract.ts are independent of host APIs. PWA capability status is local URL/network information only. Artifact ports are injected, never discovered via undocumented globals. PWA writes use Dexie transaction and reject stale preview or trashed IDs. No SDK, network client or background synchronization added.
+
+P12: contact parser now depends on the pure card contract instead of Dexie-backed cards service; serialized OCR worker ownership prevents overlap while previous calls unwind. Existing image pipeline remains the P13 compatibility boundary. See [modular expansion decisions](MODULAR-EXPANSION.md).

@@ -1,0 +1,10 @@
+# Claudevizit development instructions
+
+- Read README.md, ROADMAP.md, docs/ARCHITECTURE.md, docs/TECHNICAL-DEBT.md and current package acceptance evidence before changes.
+- Local-first static PWA; no automatic uploads, accounts, external paid APIs or new backend. Explicit Claude manual transfer only.
+- Preserve PWA ID/scope/base path, IndexedDB v1–v5 data, legacy JSON, CVault and Artifact v1 contracts; no destructive migrations, real user data or silent truncation.
+- Keep Turkish/English, mobile layout and existing local OCR. Distinguish offline shell, downloaded OCR resources, host and physical device acceptance.
+- Use existing dependencies and small targeted changes. Do not start later roadmap packages without instruction.
+- Run npm ci, lint, typecheck, test, build, build:artifact, e2e; benchmark with explicit output paths so historical fixtures/results are never overwritten. Record actual outcomes, limitations and regression evidence. Do not weaken tests.
+- For changes in image/OCR/file processing use pure service functions where practical. P13+ expansion boundaries are described in docs/MODULAR-EXPANSION.md.
+- Preserve user changes and use fast-forward or reviewed merges; no force push. Verify Pages deployment when authorized. Do not claim deployment before checking live output.

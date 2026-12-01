@@ -41,8 +41,16 @@ async function prepareResources(progress:(done:number,total:number)=>void) {
 let worker:Worker|undefined
 let currentLanguage:OcrLanguage|undefined
 let onProgress:(value:number)=>void=()=>{}
+// A canceled scan may still be unwinding when the user starts another scan.
+let recognitionQueue:Promise<unknown>=Promise.resolve()
 export const ocr:OcrProvider={
-  async recognize(image,language,progress,signal,phase,layout='block') {
+  recognize(image,language,progress,signal,phase,layout='block') {
+    const task=recognitionQueue.then(()=>recognizeSerial(image,language,progress,signal,phase,layout))
+    recognitionQueue=task.catch(()=>{})
+    return task
+  },
+}
+const recognizeSerial:OcrProvider['recognize']=async(image,language,progress,signal,phase,layout='block')=>{
     phase?.('preparing')
     signal.throwIfAborted()
     const {createWorker,PSM}=await import('tesseract.js')
@@ -99,5 +107,4 @@ export const ocr:OcrProvider={
       signal.removeEventListener('abort',cancel)
       onProgress=()=>{}
     }
-  },
 }

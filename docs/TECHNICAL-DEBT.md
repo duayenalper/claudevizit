@@ -14,3 +14,5 @@
 | P9 real Android contacts and installed OS sharing, iOS alternatives | Verification pending | Device checklist | MOBILE-INTEGRATION.md; no generic File Handling registration |
 
 - P11: gerçek Claude Artifact host görsel analizi, Personal Storage izolasyonu, mobil dosya davranışı ve gerçek Claude/P10 kalite karşılaştırması bekliyor. Manuel JSON yolu bağımsızdır.
+
+P12: Critical development cross-spawn advisory fixed (compatible lockfile update); four moderate build-chain findings remain, runtime-only audit zero. Actual OCR holdout false-positive phone removed (1→0), standard/challenge unchanged, email still 4/8 challenge and 4/5 holdout. P11→P12 SW upgrade and P12 next-revision explicit activation tested locally; installed device upgrade and native OS integrations still require external validation. See P12-STABILIZATION.md and P12-DEVICE-ACCEPTANCE.md. No historical quality score replaced.

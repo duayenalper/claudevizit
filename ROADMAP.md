@@ -1,0 +1,20 @@
+# Claudevizit roadmap
+
+Status describes code and automated acceptance, not physical device or real Claude host certification.
+
+| Package | Status |
+|---|---|
+| P0–P6 | Implemented; Roadmap 1 acceptance and limitations retained in docs/ROADMAP-1-ACCEPTANCE.md |
+| R1-FINAL | Automated acceptance, 89/100 historical quality assessment; see docs/ROADMAP-1-QUALITY-AUDIT.md |
+| P7–P11 | Implemented and published; P11 main 7e163f3. Physical/host validation pending |
+| P12 — Stabilization and Modular Expansion Readiness | Automated technical PASS; external verification pending; see docs/P12-STABILIZATION.md |
+| P13 — Shared Image Processing Engine | Planned; start after P12 technical acceptance |
+| P14 — Document Scanning and General OCR | Planned |
+| P15 — PDF Creation and Page Operations | Planned |
+| P16 — Privacy and Document Preparation Tools | Planned |
+| P17 — Batch File Processing | Planned |
+| P18 — Professional Workflows and Presets | Planned |
+| P19 — Optional Duayen PDF Integration | Conditional: validate user need, explicit portable contract and no compulsory coupling |
+| P20 — UX, SEO and Final Product Acceptance | Planned |
+
+Only implement the explicitly authorized package. Earlier acceptance reports remain historical evidence; do not retroactively change them. Physical and real host validation remains separate.

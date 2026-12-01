@@ -1,4 +1,5 @@
-import { fold, newCard, normalizePhone, type Card } from './cards'
+import { fold, newCard, normalizePhone, type Card } from './card-contract'
+import {parsePhoneNumberFromString} from 'libphonenumber-js'
 export interface OcrLine { text:string; confidence:number; height?:number }
 export interface OcrResult { text:string; confidence:number; lines:OcrLine[] }
 const title = /\b(genel mudur|yonetim kurulu baskani|satis muduru|bilgisayar muhendisi|mimar|avukat|doktor|kurucu|yonetici|mudur|muhendis|ceo|cto|cfo|founder|manager|director|engineer|architect|attorney|president|head of|coordinator|specialist|uzman|koordinator)\b/
@@ -6,6 +7,13 @@ const organization = /\b(ltd|llc|inc|corp|gmbh|sirketi|holding|group|studio|tekn
 const address = /\b(adres|address|mah(?:alle)?|sok(?:ak)?|cad(?:de)?|street|avenue|boulevard|postal|zip)\b/
 const website = /(?:https?:\/\/|www\.)[^\s,;<>]+|\b(?:[a-z\d-]+\.)+(?:com(?:\.tr)?|org(?:\.tr)?|net|io|co(?:\.uk)?|tr|dev|biz|info)(?:\/[^\s,;<>]*)?/gi
 const email = /[\w.+%-]+@[\w.-]+\.[a-z]{2,}/gi
+const validEmail=(value:string)=>/^[a-z\d_%+-]+(?:\.[a-z\d_%+-]+)*@(?:[a-z\d](?:[a-z\d-]*[a-z\d])?\.)+[a-z]{2,}$/i.test(value)
+// Only repair whitespace around @ in clearly labelled OCR text; never substitute characters.
+function emailLine(text:string){
+  const labelled=/^(?:e[ -]?mail|e[ -]?posta|mail|e)\s*:/i.test(text)
+  const repaired=labelled?text.replace(/([a-z\d_%+.-])\s+@\s*([a-z\d])/gi,'$1@$2').replace(/([a-z\d_%+.-])@\s+([a-z\d])/gi,'$1@$2'):text
+  return {text:repaired,changed:repaired!==text}
+}
 const phone = /(?:\+|00)?\d[\d ().-]{6,}\d(?:\s*(?:ext\.?|dahili|x)\s*\d{1,8})?/gi
 export class BusinessCardParser {
   parse(result:OcrResult):Card {
@@ -23,15 +31,17 @@ export class BusinessCardParser {
       if (!line.text) continue
       const text=line.text
       const normalized=fold(text)
-      const emails=text.match(email)??[]
-      const urls=text.replace(email,'').match(website)??[]
-      if (emails.length) set('emailAddresses',[...new Set([...card.emailAddresses,...emails])],line)
+      const candidate=emailLine(text)
+      const emails=(candidate.text.match(email)??[]).filter(validEmail)
+      const withoutEmails=candidate.text.replace(email,'')
+      const urls=withoutEmails.match(website)??[]
+      if (emails.length) set('emailAddresses',[...new Set([...card.emailAddresses,...emails])],line,candidate.changed?65:100)
       for (const match of urls) {
         const url=match.replace(/[.)]+$/,'')
         const key=/(linkedin\.com|instagram\.com|facebook\.com|x\.com|twitter\.com)/i.test(url)?'socialLinks':'websites'
         set(key,[...new Set([...card[key],url])],line)
       }
-      const contactText=text.replace(email,'').replace(website,'')
+      const contactText=withoutEmails.replace(website,'')
       const labelled=text.match(/^([^:]{1,25}):\s*(.+)$/)
       if(labelled){const key=fold(labelled[1]),value=labelled[2].trim();if(/^(ad soyad|full name|name)$/.test(key)){set('fullName',value,line,79);continue}if(/^(company|sirket|firma|organization)$/.test(key)){set('company',value,line,89);continue}if(/^(title|job title|unvan)$/.test(key)){set('jobTitle',value,line,89);continue}}
       if (address.test(normalized) || /^(?:sehir|city|country|ulke|postcode|posta kodu)\s*:/.test(normalized)) {
@@ -51,10 +61,14 @@ export class BusinessCardParser {
         const previous=contactText.slice(0,m.index).split(/\s{2,}|[|;]/).at(-1)??''
         const hint=fold(previous).replace(/[\d().+ -]+/g,' ')
         const kind=/\b(faks|fax|f)\b/.test(hint)?'fax':/\b(gsm|cep|mobile|mobil|m)\b/.test(hint)?'mobile':/\b(tel|office|telefon|work|t|p)\b/.test(hint)?'work':'other'
-        return {number:normalizePhone(m[0].replace(/\s+dahili\s+/i,' ext ')),kind} as Card['phoneNumbers'][number]
-      }).filter(p=>p.number.split(' ext ')[0].replace(/\D/g,'').length>=7 && p.number.split(' ext ')[0].replace(/\D/g,'').length<=15)
+        const raw=m[0].replace(/\s+dahili\s+/i,' ext ')
+        const parsed=parsePhoneNumberFromString(raw.replace(/^00/,'+'),'TR')
+        // Unlabelled impossible digit sequences (e.g. reference IDs) are not contact numbers.
+        if(!parsed?.isPossible()&&kind==='other')return undefined
+        return {number:parsed?.isPossible()?normalizePhone(raw):raw.trim(),kind,uncertain:!parsed?.isPossible()} as Card['phoneNumbers'][number]&{uncertain:boolean}
+      }).filter((p):p is Card['phoneNumbers'][number]&{uncertain:boolean}=>!!p).filter(p=>p.number.split(' ext ')[0].replace(/\D/g,'').length>=7 && p.number.split(' ext ')[0].replace(/\D/g,'').length<=15)
       if (phones.length) {
-        set('phoneNumbers',[...new Map([...card.phoneNumbers,...phones].map(p=>[p.number,p])).values()],line)
+        set('phoneNumbers',[...new Map([...card.phoneNumbers,...phones.map(({number,kind})=>({number,kind}))].map(p=>[p.number,p])).values()],line,phones.some(p=>p.uncertain)?65:100)
       } else if(emails.length||urls.length) {continue
       } else if (/^(departman|department|birim)\s*:/.test(normalized)) {
         set('department',text.split(':').slice(1).join(':').trim(),line)

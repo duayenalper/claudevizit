@@ -10,10 +10,14 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc",
-    "test": "vitest run tests/unit.test.ts tests/bridge.test.ts tests/personal.test.ts tests/networking.test.ts tests/archive.test.ts tests/insights.test.ts tests/final.test.ts tests/vault.test.ts tests/smart-capture.test.ts tests/mobile-integration.test.ts tests/image-processing.test.ts tests/claude-integration.test.ts",
+    "test": "vitest run tests/unit.test.ts tests/bridge.test.ts tests/personal.test.ts tests/networking.test.ts tests/archive.test.ts tests/insights.test.ts tests/final.test.ts tests/vault.test.ts tests/smart-capture.test.ts tests/mobile-integration.test.ts tests/image-processing.test.ts tests/claude-integration.test.ts tests/p12-stability.test.ts",
     "e2e": "playwright test",
     "build:artifact": "vite build --config vite.artifact.config.ts && node scripts/pack-artifact.mjs",
     "benchmark": "playwright test --config playwright.benchmark.config.ts",
+    "benchmark:p12": "playwright test --config playwright.p12.config.ts",
+    "e2e:firefox": "playwright test --config playwright.firefox.config.ts",
+    "e2e:webkit": "playwright test --config playwright.webkit.config.ts",
+    "e2e:update": "playwright test --config playwright.update.config.ts",
     "postbuild": "node scripts/check-seo.mjs"
   },
   "repository": {
