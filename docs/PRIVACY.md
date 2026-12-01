@@ -37,3 +37,5 @@ P14: Belge oturumu kaynak ve işlenmiş dosyaları, önizlemeleri ve ham/düzenl
 P15 PDF files and extracted text stay in ephemeral workspace memory; no automatic archive, backups or network transmission. Optional static PDF engine assets are cached separately, never user PDF contents. Preview renders without executing document actions or navigating links. Rasterization needs explicit consent; it is not a certified redaction process.
 
 P16 privacy tools process user-selected files, masks, and signature drawings in temporary memory. No automatic upload, archive, analytics or backup; only static engine assets may be cached. Clear/leave releases references, not forensic erasure. Metadata cleanup does not remove visible private data or every hidden PDF object. Redaction creates fresh raster output and requires manual review of all visible sensitive regions.
+
+P17 batch files and outputs remain temporary in memory; no automatic upload or archive. JSON reports contain file names and settings, not contents, OCR text or GPS coordinates. Metadata cleanup is scoped, not anonymity; clear session releases references, not forensic deletion.

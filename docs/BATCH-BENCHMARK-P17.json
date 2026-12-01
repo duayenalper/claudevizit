@@ -1,0 +1,67 @@
+[
+  {
+    "count": 1,
+    "width": 320,
+    "height": 240,
+    "elapsedMs": 88.08867899999996,
+    "zipMs": 48.86739299999999,
+    "meanMs": 27.399999998509884,
+    "medianMs": 27.399999998509884,
+    "input": 6380,
+    "output": 3102,
+    "zipBytes": 3230,
+    "done": 1
+  },
+  {
+    "count": 10,
+    "width": 320,
+    "height": 240,
+    "elapsedMs": 210.42672900000002,
+    "zipMs": 55.971112999999946,
+    "meanMs": 12.950000000745058,
+    "medianMs": 7.800000000745058,
+    "input": 63800,
+    "output": 31020,
+    "zipBytes": 32102,
+    "done": 10
+  },
+  {
+    "count": 25,
+    "width": 1200,
+    "height": 900,
+    "elapsedMs": 905.431417,
+    "zipMs": 46.10545600000023,
+    "meanMs": 18.067999999970198,
+    "medianMs": 15.5,
+    "input": 962725,
+    "output": 386925,
+    "zipBytes": 389627,
+    "done": 25
+  },
+  {
+    "count": 50,
+    "width": 3000,
+    "height": 2000,
+    "elapsedMs": 3707.585056,
+    "zipMs": 87.32886199999939,
+    "meanMs": 69.78200000017881,
+    "medianMs": 62.5,
+    "input": 6642150,
+    "output": 2843350,
+    "zipBytes": 2848752,
+    "done": 50
+  },
+  {
+    "count": 100,
+    "width": 640,
+    "height": 480,
+    "elapsedMs": 2114.865263999999,
+    "zipMs": 84.81670900000063,
+    "meanMs": 16.086000000014902,
+    "medianMs": 16.399999998509884,
+    "input": 1613600,
+    "output": 660600,
+    "zipBytes": 671402,
+    "done": 100
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "inputBytes": 5762717,
+  "outputBytes": 277596,
+  "targetBytes": 500000,
+  "elapsedMs": 856,
+  "summary": "Rasterization (text/vector loss): 120 DPI / 64% · 5.76 MB → 277.6 KB · 95.2% · 1/1 pages · Target reached · 2 attempts"
+}

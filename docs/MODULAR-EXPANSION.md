@@ -22,3 +22,5 @@ P14 adds the temporary DocumentPage/DocumentSession contract and document OCR la
 P15 implements shared local PDF engine, immutable page references, bounded render, and explicit verified output. P16 may reuse these boundaries but secure redaction needs separate design and verification; no redaction implemented. P19 remains conditional and no external repository touched.
 
 P16 adds verified privacy transforms and document preparation; P17 may reuse the service contracts in DOCUMENT-PREPARATION.md with bounded sequential work, explicit cancellation and delivery; no batch engine exists yet.
+
+P17 adds a bounded sequential operation runner and per-file typed outcome, described in BATCH-ENGINE.md. P18 may reuse it for explicit presets; no saved presets or chains implemented.

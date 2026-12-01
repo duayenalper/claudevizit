@@ -45,3 +45,5 @@ P14: temporary document workspace consumes P13 validated images, P10 geometry an
 P15: separate lazy pdf-lib writer and PDF.js legacy display/worker, local versioned optional assets; typed immutable page refs, bounded sequential render, in-memory tools and P14 inline export. No user PDF persistence, upload, script viewer or new schema. See PDF-ENGINE.md.
 
 P16 adds independent privacy-engine.ts, normalized mask and overlay geometry, verified fresh PNG/raster PDF, scoped document metadata cleanup and two-image layout. Temporary component state, P13–P15 engines reused; no schema, upload or persistent signature. See PRIVACY-TOOLS.md.
+
+P17 adds a lazy batch tool and typed sequential runner, independent of DB. Reuses P13 image transform, P14 OCR queue, P15 reader and P16 verified metadata/mark transforms, existing fflate ZIP. See BATCH-ENGINE.md. No background persistence or P18 presets.

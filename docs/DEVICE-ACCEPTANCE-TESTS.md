@@ -35,3 +35,5 @@ P14 document scanning external checklist: see P14-DEVICE-ACCEPTANCE.md. All actu
 P15 PDF tools external checklist: see P15-DEVICE-ACCEPTANCE.md; actual mobile devices and low-memory/OS handling remain pending.
 
 P16 external checklist: P16-DEVICE-ACCEPTANCE.md. Actual mobile device acceptance pending.
+
+P17: see [batch device acceptance](P17-DEVICE-ACCEPTANCE.md). External verification pending.

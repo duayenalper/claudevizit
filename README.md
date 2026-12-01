@@ -124,3 +124,6 @@ Araçlar → Fotoğraflardan PDF oluştur / PDF birleştir / PDF ayır / PDF say
 
 ### Gizlilik ve evrak hazırlama (P16)
 Araçlar → Gizlilik ve belge hazırlama: fotoğraf metadata inceleme/temizleme, manuel görsel/PDF karartma, PDF belge bilgileri, iki yüzlü A4 kopya, görsel imza, filigran ve evrak hazırlama. PDF karartma açık onayla yeni raster PDF üretir; görünür diğer hassas bilgileri kontrol edin. Görsel imza elektronik imza değildir. [Gizlilik araçları](docs/PRIVACY-TOOLS.md).
+
+### Toplu dosya işlemleri (P17)
+Araçlar → Toplu işlemler: sırayla görsel sıkıştırma, hedef boyut, boyutlandırma, format, doğrulanmış PNG metadata temizleme, filigran, OCR, PDF metin/metadata ve isimlendirme; tekil/ZIP/TXT/JSON çıktıları. Oturum geçicidir ve kaynaklar değiştirilmez. [Toplu işlem araçları](docs/BATCH-PROCESSING.md).
