@@ -127,3 +127,6 @@ Araçlar → Gizlilik ve belge hazırlama: fotoğraf metadata inceleme/temizleme
 
 ### Toplu dosya işlemleri (P17)
 Araçlar → Toplu işlemler: sırayla görsel sıkıştırma, hedef boyut, boyutlandırma, format, doğrulanmış PNG metadata temizleme, filigran, OCR, PDF metin/metadata ve isimlendirme; tekil/ZIP/TXT/JSON çıktıları. Oturum geçicidir ve kaynaklar değiştirilmez. [Toplu işlem araçları](docs/BATCH-PROCESSING.md).
+
+### Profesyonel iş akışları (P18)
+Araçlar → İş Akışları: web görselleri, ürün fotoğrafları, metadata temizleme, evrak hedef boyutu ve belge metni. Sıralı adımlardan kişisel şablon kaydedin, ayrı JSON aktarın ve tekrar kullanın. Dosyalar geçici, cihazda işlenir. [İş akışı rehberi](docs/WORKFLOW-USER-GUIDE.md).

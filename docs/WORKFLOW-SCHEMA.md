@@ -1,0 +1,5 @@
+# Workflow schema and persistence
+
+Strict Zod v1 schema, 1–8 allowlisted steps, ID/name/description/category/timestamps/type/favorite/input/naming/failure. Step values have explicit numeric, enum and string bounds. Unknown fields, versions, kinds, invalid chains and duplicate import IDs fail closed. Export envelope: format `claudevizit-workflows`, version 1, templates array (1–100), max input 512 KiB. Import is preview-only until explicit new-copy or update-ID save. Imported presets become user templates; no automatic run or executable code. Multi-template import writes transactionally.
+
+Dexie v6 adds only `workflowTemplates: id, updatedAt, favorite`. Existing v1–v5 tables unchanged. No source files, signatures, OCR contents or image blobs in schema; text watermark/name fields are user settings and may themselves contain identifying information. Export separately from full archive JSON/CVault; existing backup versions remain unchanged and restore does not alter templates. Users must export template JSON separately to protect presets. No historical file-name or content persistence.

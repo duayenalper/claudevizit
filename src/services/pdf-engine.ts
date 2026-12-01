@@ -157,3 +157,14 @@ export async function rasterPdf(refs:PageRef[],dpi:number,quality:number,signal?
  return verifyOutput(out,'rasterized.pdf',refs.length,signal)
 }
 export async function imagePreview(file:File,signal?:AbortSignal){await inspectImage(file,signal);return transformImage(file,{mime:'image/jpeg',quality:.7,background:'#ffffff',rotation:0,resize:{mode:'long',value:350}},signal)}
+
+// Used by workflow preflight: never claim readiness from a stale UI flag.
+export async function pdfResourcesReady(){
+ if(!navigator.serviceWorker?.controller||!('caches' in globalThis))return false
+ try{const root=resourceRoot(),cache=await caches.open('claudevizit-pdf-runtime-v1'),manifest=await cache.match(root+'manifest.json');if(!manifest?.ok)return false
+ const files=await manifest.json() as string[]
+ if(!Array.isArray(files)||!files.length||!files.includes('pdf.worker.min.mjs'))return false
+ for(const file of files){if(typeof file!=='string'||!(await cache.match(root+file))?.ok)return false}
+ await reader();await writer();return true
+ }catch{return false}
+}

@@ -58,7 +58,7 @@ describe('R1-FINAL isolated data integrity',()=>{
  it('upgrades v1 database without losing card photo or identity',async()=>{
   const legacy=contact();db.close();await db.delete()
   const old=new Dexie('kartvizit');old.version(1).stores({cards:'id, createdAt, company, isFavorite, *tags'});await old.table('cards').add(legacy);old.close()
-  await db.open();expect(await cards.get(legacy.id)).toEqual(legacy);expect(db.verno).toBe(5);expect(await archiveTools.count()).toBe(0)
+  await db.open();expect(await cards.get(legacy.id)).toEqual(legacy);expect(db.verno).toBe(6);expect(await archiveTools.count()).toBe(0);expect(await db.table('workflowTemplates').count()).toBe(0)
  })
 })
 

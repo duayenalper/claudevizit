@@ -28,3 +28,5 @@ P15: lossless structure-preserving size optimization not implemented; opt-in ras
 P16: selective GPS-only cleanup, advanced PDF metadata traversal, searchable aligned Unicode OCR PDF and repeated watermark are deferred or unsupported; no guarantee of anonymization. Actual native HEIF, iOS/Android touch/OS sharing, memory pressure and physical PDF rendering remain external. PDF visual signature/watermark uses rasterization, not digital signature. P17 contract documented, not implemented.
 
 P17: advanced batch PDF raster compression/render/watermark and scanned PDF OCR deferred; content-based duplicate detection, worker memory instrumentation and more advanced streaming ZIP deferred. Physical mobile folder picker, memory pressure and share/ZIP delivery require external acceptance.
+
+P18: multi-input PDF merge/split chains, document-session handoff and advanced combined-step optimizer deferred; existing independent tools remain available. No searchable OCR PDF, workflow usage-history analytics, scripted automation or contact outreach. P19 is conditional; see P19-EVALUATION-START.md. Physical resource pressure and native sharing remain external.

@@ -24,3 +24,5 @@ P15 implements shared local PDF engine, immutable page references, bounded rende
 P16 adds verified privacy transforms and document preparation; P17 may reuse the service contracts in DOCUMENT-PREPARATION.md with bounded sequential work, explicit cancellation and delivery; no batch engine exists yet.
 
 P17 adds a bounded sequential operation runner and per-file typed outcome, described in BATCH-ENGINE.md. P18 may reuse it for explicit presets; no saved presets or chains implemented.
+
+P18 provides strict v1 linear workflow definitions, P17 sequential reuse and separate settings-only template persistence. Future P19 requires demand and explicit portable contract; no Duayen PDF changes.

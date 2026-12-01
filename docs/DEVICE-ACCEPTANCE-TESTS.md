@@ -37,3 +37,5 @@ P15 PDF tools external checklist: see P15-DEVICE-ACCEPTANCE.md; actual mobile de
 P16 external checklist: P16-DEVICE-ACCEPTANCE.md. Actual mobile device acceptance pending.
 
 P17: see [batch device acceptance](P17-DEVICE-ACCEPTANCE.md). External verification pending.
+
+P18: see P18-DEVICE-ACCEPTANCE.md; physical and real host validation pending.

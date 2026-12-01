@@ -47,3 +47,5 @@ P15: separate lazy pdf-lib writer and PDF.js legacy display/worker, local versio
 P16 adds independent privacy-engine.ts, normalized mask and overlay geometry, verified fresh PNG/raster PDF, scoped document metadata cleanup and two-image layout. Temporary component state, P13–P15 engines reused; no schema, upload or persistent signature. See PRIVACY-TOOLS.md.
 
 P17 adds a lazy batch tool and typed sequential runner, independent of DB. Reuses P13 image transform, P14 OCR queue, P15 reader and P16 verified metadata/mark transforms, existing fflate ZIP. See BATCH-ENGINE.md. No background persistence or P18 presets.
+
+P18 adds lazy workflow UI, strict v1 schema, P17 sequential runner adapter and Dexie v6 workflowTemplates only. Existing archives and backup contracts are unchanged; template transfer is separate. See WORKFLOW-ENGINE.md and WORKFLOW-SCHEMA.md.
