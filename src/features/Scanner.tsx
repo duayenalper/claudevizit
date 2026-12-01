@@ -12,7 +12,7 @@ export interface ScanPreview {url:string;rotation:number;crop:Crop}
 interface Side extends ScanPreview {file:File;threshold:boolean}
 interface Item {id:string;sides:Side[];result?:Card;error?:string;metricId?:string}
 const newSide=(file:File):Side=>({file,rotation:0,crop:{...noCrop},threshold:false,url:URL.createObjectURL(file)})
-export function Scanner({t,settings,onReview,saved}:{t:Translate;settings:Settings;onReview:(card:Card,id:string,previews:ScanPreview[],metricId?:string)=>void;saved:string[]}) {
+export function Scanner({t,settings,onReview,saved,incomingFiles,onIncomingConsumed}:{onIncomingConsumed?:()=>void;incomingFiles?:File[];t:Translate;settings:Settings;onReview:(card:Card,id:string,previews:ScanPreview[],metricId?:string)=>void;saved:string[]}) {
   const [items,setItems]=useState<Item[]>([])
   const [error,setError]=useState('')
   const [active,setActive]=useState<number|null>(null)
@@ -25,7 +25,7 @@ export function Scanner({t,settings,onReview,saved}:{t:Translate;settings:Settin
   const gallery=useRef<HTMLInputElement>(null)
   const camera=useRef<HTMLInputElement>(null)
   useEffect(()=>{const allocated=urls.current;return()=>{cancel.current?.abort();allocated.forEach(URL.revokeObjectURL)}},[])
-  function add(files:FileList|null,back?:string) {
+  function add(files:FileList|File[]|null,back?:string) {
     if(!files?.length || cancel.current)return
     setError('')
     const sides:Side[]=[]
@@ -36,6 +36,8 @@ export function Scanner({t,settings,onReview,saved}:{t:Translate;settings:Settin
     if(!sides.length)return
     setItems(old=>back?old.map(item=>item.id===back?{...item,sides:[item.sides[0],sides[0]],result:undefined}:item):[...old,...sides.map(side=>({id:crypto.randomUUID(),sides:[side]}))])
   }
+  const incomingHandled=useRef(false)
+  useEffect(()=>{if(incomingFiles&&!incomingHandled.current){incomingHandled.current=true;add(incomingFiles);onIncomingConsumed?.()}},[incomingFiles])
   function edit(id:string,index:number,patch:Partial<Side>) {
     setItems(old=>old.map(item=>item.id===id?{...item,result:undefined,error:undefined,sides:item.sides.map((side,i)=>i===index?{...side,...patch}:side)}:item))
   }

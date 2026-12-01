@@ -3,8 +3,8 @@ import type {Translate} from '../i18n'
 import {newCard,type Card,labelOf} from '../services/card-contract'
 import {parseQr,textDrafts,textLimit,type CaptureResult,type Draft} from '../services/smart-capture'
 import {decodeFrame,decodeQrFile} from '../services/qr-decoder'
-export function SmartCapture({mode,t,review,active}:{mode:'qr'|'text';t:Translate;review:(card:Card)=>void;active:boolean}){
- const [text,setText]=useState(''),[result,setResult]=useState<CaptureResult>(),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[camera,setCamera]=useState(false),[front,setFront]=useState(false)
+export function SmartCapture({mode,t,review,active,incomingFile,incomingText,onIncomingConsumed}:{onIncomingConsumed?:()=>void;incomingFile?:File;incomingText?:string;mode:'qr'|'text';t:Translate;review:(card:Card)=>void;active:boolean}){
+ const [text,setText]=useState(incomingText??''),[result,setResult]=useState<CaptureResult>(),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[camera,setCamera]=useState(false),[front,setFront]=useState(false)
  const video=useRef<HTMLVideoElement>(null),stream=useRef<MediaStream|undefined>(undefined),timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),generation=useRef(0),lastFile=useRef<File|undefined>(undefined),input=useRef<HTMLTextAreaElement>(null)
  function stop(){generation.current++;clearTimeout(timer.current);stream.current?.getTracks().forEach(track=>track.stop());stream.current=undefined;if(video.current)video.current.srcObject=null;setCamera(false);setBusy(false)}
  useEffect(()=>{const hide=()=>{if(document.hidden)stop()};document.addEventListener('visibilitychange',hide);window.addEventListener('pagehide',stop);return()=>{generation.current++;clearTimeout(timer.current);stream.current?.getTracks().forEach(track=>track.stop());document.removeEventListener('visibilitychange',hide);window.removeEventListener('pagehide',stop)}},[])
@@ -22,7 +22,10 @@ export function SmartCapture({mode,t,review,active}:{mode:'qr'|'text';t:Translat
   }catch{if(generation.current===id){stop();setMessage(t('Kamera erişilemedi. İzinleri kontrol edin veya görsel seçin.','Camera unavailable. Check permissions or choose an image.'))}}
  }
  async function image(file:File){stop();const id=++generation.current;lastFile.current=file;setBusy(true);setResult(undefined);setMessage('');try{const value=await decodeQrFile(file);if(id!==generation.current)return;if(value)receive(value);else setMessage(t('Görselde QR kod bulunamadı.','No QR code found in the image.'))}catch{if(id===generation.current)setMessage(t('Görsel okunamadı, biçimi desteklenmiyor veya çok büyük.','Image unreadable, unsupported or too large.'))}finally{if(id===generation.current)setBusy(false)}}
- function extract(value:string){setMessage('');try{const drafts=textDrafts(value);setResult({kind:'text',drafts});if(!drafts.length)setMessage(t('İletişim bilgisi bulunamadı.','No contact information found.'))}catch{setResult(undefined);setMessage(t('Metin çok büyük.','Text is too large.'))}}
+ const incomingHandled=useRef(false)
+ useEffect(()=>{if(incomingFile&&!incomingHandled.current){incomingHandled.current=true;void image(incomingFile);onIncomingConsumed?.()}},[incomingFile])
+ useEffect(()=>{if(incomingText!==undefined)onIncomingConsumed?.()},[incomingText])
+ function extract(value:string){setMessage('');try{if(/^(BEGIN:VCARD|MECARD:|https?:\/\/|www\.)/i.test(value.trim())&&!/\n/.test(value.trim())||/^BEGIN:VCARD/i.test(value.trim())){setResult(parseQr(value));return}const drafts=textDrafts(value);setResult({kind:'text',drafts});if(!drafts.length)setMessage(t('İletişim bilgisi bulunamadı.','No contact information found.'))}catch{setResult(undefined);setMessage(t('Metin çok büyük.','Text is too large.'))}}
  function clear(){stop();setResult(undefined);setText('');setMessage('');lastFile.current=undefined}
  function open(d:Draft){stop();setText('');lastFile.current=undefined;setResult(old=>old&&old.drafts.length>1?{...old,drafts:old.drafts.filter(x=>x.card.id!==d.card.id)}:undefined);review(d.card)}
  return <section className="panel screen-flow" aria-label={mode==='qr'?t('QR tarama','QR capture'):t('Metin girişi','Text capture')}>

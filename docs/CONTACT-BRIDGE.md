@@ -54,3 +54,5 @@ Gerçek cihaz erişimi olmadı. iPhone Safari ve Android Chrome için ayrı süt
 Testte gerçek iletişim bilgileri yerine sentetik kişiler kullanın. Sıfırlama yapmayın; yalnızca yedek erişimini ayrı cihazda doğrulayın.
 
 Tarayıcıda 10.000 fotoğrafsız sentetik kart için dosya seçimi → görünür önizleme ölçümü: masaüstü Chromium 666 ms, Pixel 7 emülasyonu 461 ms (aynı çalışma ortamı; fiziksel telefon değildir). Her iki koşuda yalnız 50 kart DOM'da ve arşiv boş kaldı. Paketlenmiş XLSX okuma parçası yaklaşık 47,4 kB (sıkıştırılmamış JS); runtime bağımlılık denetimi `npm audit --omit=dev` bu çalıştırmada 0 bildirilen açık döndürdü. Bu sonuç tüm gelecekteki güvenlik sorunlarının yokluğunu garanti etmez.
+
+P9: Desteklenen Android seçicisi name/tel/email/address alanlarından yalnız kullanıcının paylaştıklarını getirir. Fotoğraf istenmez. Geçici çalışma alanı ve P2 dışa aktarma, P7 rehber kasası ve arşiv onayı aynı şekilde kullanılır.

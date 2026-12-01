@@ -2,7 +2,7 @@ import { cardSchema, combine, fold, labelOf, newCard, normalizedCardName, type C
 import { parsePhoneNumberFromString } from 'libphonenumber-js'
 import { vcard, type Format } from './file-contract'
 export const bridgeLimits={bytes:50*1024*1024,records:25000,columns:200,field:30000}
-export type Contact={card:Card;source:'vcf'|'csv'|'xlsx';raw?:string;uid?:string;warnings:string[]}
+export type Contact={card:Card;source:'vcf'|'csv'|'xlsx'|'picker';raw?:string;uid?:string;warnings:string[]}
 export type ParsedContacts={contacts:Contact[];invalid:number;total:number}
 export type Sheet={name:string;rows:string[][];warnings:string[]}
 const unescape=(s:string)=>s.replace(/\\([nN,;\\])/g,(_,c:string)=>c.toLowerCase()==='n'?'\n':c)

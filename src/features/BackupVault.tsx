@@ -7,12 +7,14 @@ import {restoreFull,deliver} from '../services/export'
 type Decoded=ReturnType<typeof decodePayload>
 type Result={ok:true;blob:Blob;originalSize:number}|{ok:true;decoded:Decoded}|{ok:false;error:string}
 type Ready={file:File;originalSize:number;snapshot?:{date:Date;hashes:Record<string,string>}}
-export function BackupVault({t,contacts,onContacts}:{t:Translate;contacts?:()=>Promise<string>;onContacts?:(decoded:Extract<Decoded,{kind:'contacts'}>)=>boolean}){
+export function BackupVault({t,contacts,onContacts,incomingFile,onIncomingConsumed}:{t:Translate;incomingFile?:File;onIncomingConsumed?:()=>void;contacts?:()=>Promise<string>;onContacts?:(decoded:Extract<Decoded,{kind:'contacts'}>)=>boolean}){
+ const [vaultOpen,setVaultOpen]=useState(!!incomingFile)
  const [scope,setScope]=useState<Scope>('full'),[password,setPassword]=useState(''),[confirm,setConfirm]=useState(''),[visible,setVisible]=useState(false)
- const [file,setFile]=useState<File>(),[ready,setReady]=useState<Ready>(),[decoded,setDecoded]=useState<Decoded>(),[busy,setBusy]=useState(false),[stage,setStage]=useState(''),[message,setMessage]=useState('')
+ const [file,setFile]=useState<File|undefined>(incomingFile),[ready,setReady]=useState<Ready>(),[decoded,setDecoded]=useState<Decoded>(),[busy,setBusy]=useState(false),[stage,setStage]=useState(''),[message,setMessage]=useState('')
  const [preview,setPreview]=useState<Awaited<ReturnType<typeof previewRestore>>>()
  const worker=useRef<Worker|undefined>(undefined),generation=useRef(0)
  useEffect(()=>()=>{generation.current++;worker.current?.terminate()},[])
+ useEffect(()=>{if(incomingFile)onIncomingConsumed?.()},[incomingFile])
  const resetSecrets=()=>{setPassword('');setConfirm('');setVisible(false)}
  function cancel(){generation.current++;worker.current?.terminate();worker.current=undefined;setBusy(false);setStage('');resetSecrets();setDecoded(undefined);setPreview(undefined);setReady(undefined);setMessage(t('İşlem iptal edildi; veri yazılmadı.','Operation cancelled; no data written.'))}
  const errorMessage=(error:string)=>error==='empty'?t('Önce rehberden en az bir kişi seçin.','Select at least one contact first.'):error==='authentication'?t('Parola yanlış veya dosyanın bütünlüğü bozulmuş.','Incorrect password or damaged file.'):error==='size'?t('Kasa boyut sınırı aşıldı. Hafif yedek veya daha küçük rehber deneyin.','Vault size limit exceeded. Try a light backup or smaller contacts file.'):t('Kasa okunamadı veya desteklenmeyen biçim.','Invalid or unsupported vault.')
@@ -72,7 +74,7 @@ export function BackupVault({t,contacts,onContacts}:{t:Translate;contacts?:()=>P
   finally{setBusy(false);setStage('')}
  }
  const stageLabels:Record<string,string>={prepare:t('Veriler hazırlanıyor…','Preparing data…'),compress:t('Sıkıştırılıyor…','Compressing…'),encrypt:t('Şifreleniyor…','Encrypting…'),decrypt:t('Şifre çözülüyor…','Decrypting…'),expand:t('Arşiv açılıyor…','Expanding archive…'),restore:t('Geri yükleniyor…','Restoring…')}
- return <details className="panel screen-flow" onToggle={e=>{if(!e.currentTarget.open){resetSecrets();if(!busy){setDecoded(undefined);setPreview(undefined);setReady(undefined);setFile(undefined)}}}}><summary><strong>{contacts?t('Şifreli rehber kasası','Encrypted contacts vault'):t('Yedekleme Kasası','Backup Vault')}</strong></summary>
+ return <details className="panel screen-flow" open={vaultOpen} onToggle={e=>{setVaultOpen(e.currentTarget.open);if(!e.currentTarget.open){resetSecrets();if(!busy){setDecoded(undefined);setPreview(undefined);setReady(undefined);setFile(undefined)}}}}><summary><strong>{contacts?t('Şifreli rehber kasası','Encrypted contacts vault'):t('Yedekleme Kasası','Backup Vault')}</strong></summary>
  <p>{t('Standart JSON ve VCF şifrelenmemiştir. Kasa yalnızca dışa aktarılan dosyayı korur; yerel veritabanını kilitlemez. Parola kurtarma yoktur. Dosyayı ve parolayı ayrı güvenli yerlerde saklayın. Cihazı sıfırlamadan önce kasayı açıp doğrulayın ve başka cihazdan erişebildiğinizden emin olun.','Standard JSON and VCF are unencrypted. Vault protects exported files only, not the local database. No password recovery. Keep file and password separately in safe locations. Before resetting your device, open and verify the vault and ensure it is accessible from another device.')}</p>
  <p>{t('Kasa açılmış veri sınırı 64 MiB, şifreli dosya sınırı 68 MiB, rehber VCF sınırı 50 MiB. Fiziksel mobil cihaz sınırları henüz doğrulanmadı.','Vault expanded data limit 64 MiB, encrypted file limit 68 MiB, contacts VCF limit 50 MiB. Physical mobile limits are not yet verified.')}</p>
  {!contacts&&<label>{t('Kasa kapsamı','Vault scope')}<select value={scope} disabled={busy} onChange={e=>setScope(e.target.value as Scope)}><option value="full">{t('Tam — görseller dahil','Full — includes images')}</option><option value="light">{t('Hafif — görseller hariç','Light — excludes images')}</option></select></label>}

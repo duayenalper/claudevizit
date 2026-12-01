@@ -14,6 +14,7 @@ export default defineConfig({
       // Keep the installed app identity when the project URL changes on the same origin.
       id: '/kartvizit/', name: 'Claudevizit', short_name: 'Claudevizit', lang: 'tr',
       start_url: '/claudevizit/', scope: '/claudevizit/', display: 'standalone',
+      share_target:{action:'/claudevizit/share-target/',method:'POST',enctype:'multipart/form-data',params:{title:'title',text:'text',url:'url',files:[{name:'files',accept:['image/jpeg','image/png','image/webp','text/vcard','text/x-vcard','text/csv','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/json','text/plain','.vcf','.csv','.xlsx','.json','.cvault','.txt']}]}},
       theme_color: '#142b24', background_color: '#f5f2e9',
       icons: [
         {src:'icons/192.png', sizes:'192x192', type:'image/png'},

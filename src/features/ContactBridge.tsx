@@ -1,3 +1,5 @@
+import {picker,pickerFields,type ContactField} from '../services/platform-capabilities'
+import {pickedContacts} from '../services/contact-picker'
 import {BackupVault} from './BackupVault'
 import {health,standardize,correctionsOf} from '../services/contact-health'
 import {useEffect,useMemo,useRef,useState} from 'react'
@@ -9,7 +11,8 @@ import {importBridge,type Decision} from '../services/bridge-archive'
 import {deliver,type Format} from '../services/file-contract'
 import {Dialog} from './Dialog'
 const labels:Record<Mapping,[string,string]>={ignore:['Yok say','Ignore'],firstName:['Ad','First name'],lastName:['Soyad','Last name'],fullName:['Tam ad','Full name'],company:['Şirket','Company'],department:['Departman','Department'],jobTitle:['Unvan','Job title'],phone:['Telefon','Phone'],workPhone:['İş telefonu','Work phone'],mobilePhone:['Cep telefonu','Mobile phone'],email:['E-posta','Email'],website:['Web sitesi','Website'],street:['Adres','Address'],city:['Şehir','City'],country:['Ülke','Country'],postalCode:['Posta kodu','Postal code'],notes:['Notlar','Notes'],tags:['Etiketler','Tags']}
-export function ContactBridge({t,archive}:{t:Translate;archive:Card[]}){
+export function ContactBridge({t,archive,incomingFile,incomingVault,onIncomingConsumed}:{onIncomingConsumed?:()=>void;t:Translate;archive:Card[];incomingFile?:File;incomingVault?:File}){
+  const [fields,setFields]=useState<ContactField[]>([])
   const [healthOpen,setHealthOpen]=useState(false)
   const [contacts,setContacts]=useState<Contact[]>([])
   const [selected,setSelected]=useState<Set<string>>(new Set())
@@ -93,6 +96,10 @@ export function ContactBridge({t,archive}:{t:Translate;archive:Card[]}){
     setContacts(items=>items.filter(c=>c.card.id!==next.card.id).map(c=>c.card.id===old.card.id?merged:c))
     setSelected(ids=>new Set([...ids].filter(id=>id!==next.card.id)));setDecisions({});setMergePending(undefined);setPage(0)
   }catch{setError(t('Birleştirme alan sınırlarını aşıyor.','Merge exceeds field limits.'));setMergePending(undefined)}}
+  useEffect(()=>{const api=picker();let active=true;if(api)void pickerFields(api).then(f=>{if(active)setFields(f)}).catch(()=>{});return()=>{active=false}},[])
+  const incomingHandled=useRef(false)
+  useEffect(()=>{if(incomingFile&&!incomingHandled.current){incomingHandled.current=true;open(incomingFile);onIncomingConsumed?.()}},[incomingFile])
+  async function selectPhone(){const api=picker();if(!api||!fields.length||busy)return;setBusy(true);setError('');try{const rows=await api.select(fields,{multiple:true});if(!rows.length)return;const parsed=pickedContacts(rows);fileBytes.current=new Blob([JSON.stringify(parsed.contacts)]).size;append(parsed,t('Telefon rehberi','Phone contacts'))}catch(e){if(!(e instanceof DOMException&&e.name==='AbortError'))setError(t('Telefon rehberi açılamadı. VCF dosyası kullanabilirsiniz.','Phone contacts unavailable. Use a VCF file instead.'))}finally{setBusy(false)}}
   const rows=pending?.sheets[sheet]?.rows??[]
   const reason=(a:Contact,b:Contact)=>({
     'same-fields':t('Ad, telefon ve e-posta eşleşiyor','Name, phone and email match'),uid:t('Dosya kimliği eşleşiyor','File UID matches'),email:t('E-posta eşleşiyor','Email matches'),'shared-phone':t('Farklı adlar, ortak telefon','Different names, shared phone'),phone:t('Telefon eşleşiyor','Phone matches'),name:t('Yalnızca ad eşleşiyor','Name only matches')
@@ -100,11 +107,11 @@ export function ContactBridge({t,archive}:{t:Translate;archive:Card[]}){
   return <section className="screen-flow">
     <div className="page-heading"><h1>{t('Rehber Köprüsü','Contact Bridge')}</h1></div>
     <div className="panel screen-flow">
-      <p>{t('Dosyalar yalnızca bu oturumda, cihazınızda işlenir. Sayfadan ayrılınca veya yenileyince geçici alan silinir. Telefon rehberine doğrudan erişilmez.','Files are processed on your device for this session only. Leaving or refreshing clears the workspace. No direct phone contact access.')}</p>
+      <p>{t('Dosyalar yalnızca bu oturumda, cihazınızda işlenir. Sayfadan ayrılınca veya yenileyince geçici alan silinir. Telefon rehberinin tamamına erişilmez; varsa sistem seçicisinden yalnız seçilen kişiler alınır.','Files are processed on your device for this session only. Leaving or refreshing clears the workspace. No full phone contact access; only contacts explicitly chosen in the system picker are received.')}</p>
       <label>{t('Çalışma modu','Workspace mode')}<select value={mode} onChange={e=>setMode(e.target.value as typeof mode)}><option value="move">{t('Rehber taşıma','Move contacts')}</option><option value="archive">{t('Arşive kişi aktarma','Import into archive')}</option></select></label>
-      <div className="actions"><label className="button file-button">{t('Rehber dosyası aç (VCF, CSV, XLSX)','Open contacts file (VCF, CSV, XLSX)')}<input aria-label={t('Rehber dosyası','Contacts file')} disabled={busy||!!pending} type="file" accept=".vcf,.csv,.xlsx" onChange={e=>{open(e.currentTarget.files?.[0]);e.currentTarget.value=''}}/></label><button disabled={busy} onClick={clear}>{t('Çalışma alanını temizle','Clear workspace')}</button>{busy&&worker.current&&<button onClick={cancelRead}>{t('Okumayı iptal et','Cancel reading')}</button>}</div>
+      <div className="actions">{fields.length>0&&<button disabled={busy||!!pending} onClick={()=>void selectPhone()}>{t('Telefon Rehberinden Seç','Select from Phone Contacts')}</button>}<label className="button file-button">{t('Rehber dosyası aç (VCF, CSV, XLSX)','Open contacts file (VCF, CSV, XLSX)')}<input aria-label={t('Rehber dosyası','Contacts file')} disabled={busy||!!pending} type="file" accept=".vcf,.csv,.xlsx" onChange={e=>{open(e.currentTarget.files?.[0]);e.currentTarget.value=''}}/></label><button disabled={busy} onClick={clear}>{t('Çalışma alanını temizle','Clear workspace')}</button>{busy&&worker.current&&<button onClick={cancelRead}>{t('Okumayı iptal et','Cancel reading')}</button>}</div>
       {busy&&<p role="status">{t('İşlem sürüyor…','Processing…')}</p>}
-      <BackupVault t={t} contacts={async()=>{if(!chosen.length)throw new Error('empty');return (await bridgeFile(chosen,'vcf')).text()}} onContacts={value=>{fileBytes.current=new Blob([value.vcf]).size;return append(value.parsed,'CVault')}}/>
+      <p>{fields.length?t('Yalnız seçilen kişiler ve desteklenen alanlar alınır. Fotoğraf veya tüm rehber yedeği alınmaz.','Only selected contacts and supported fields are received. No photo or complete phone backup.')+' '+fields.map(f=>({name:t('Ad','Name'),tel:t('Telefon','Phone'),email:t('E-posta','Email'),address:t('Adres','Address'),icon:t('Fotoğraf','Photo')})[f]).join(', '):t('Doğrudan rehber seçimi bu ortamda kullanılmıyor. VCF dosyasını açabilirsiniz.','Direct contact selection is unavailable here. Open a VCF file instead.')}</p><BackupVault t={t} incomingFile={incomingVault} onIncomingConsumed={onIncomingConsumed} contacts={async()=>{if(!chosen.length)throw new Error('empty');return (await bridgeFile(chosen,'vcf')).text()}} onContacts={value=>{fileBytes.current=new Blob([value.vcf]).size;return append(value.parsed,'CVault')}}/>
       <details><summary>{t('Telefonlar arasında taşıma / sıfırlama','Move between phones / reset')}</summary>
         <label>{t('Senaryo','Scenario')}<select value={scenario} onChange={e=>setScenario(e.target.value)}><option value="general">{t('Genel VCF yönetimi','General VCF management')}</option>{['iPhone → Android','Android → iPhone','iPhone → iPhone','Android → Android'].map(s=><option key={s}>{s}</option>)}<option value="reset">{t('Telefonumu sıfırlayacağım','Reset my phone')}</option></select></label>
         <p>{scenario.startsWith('iPhone')?t('iPhone Kişiler → Listeler: listeye basılı tutup Dışa Aktar seçeneğini kullanın; alternatif olarak iCloud.com Kişiler (tablet/bilgisayar).','iPhone Contacts → Lists: touch and hold a list and choose Export; alternatively iCloud.com Contacts (tablet/computer).'):scenario.startsWith('Android')?t('Google Kişiler → Düzenle/Yönet → Dosyaya aktar → VCF; menüler üreticiye göre değişebilir.','Google Contacts → Fix & manage → Export to file → VCF; menus vary by manufacturer.'):t('Kaynak cihazın Kişiler uygulamasında VCF dışa aktarma seçeneğini kullanın.','Use VCF export in the source device Contacts app.')}</p>

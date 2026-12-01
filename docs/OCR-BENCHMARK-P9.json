@@ -1,0 +1,165 @@
+{
+  "engine": "tesseract",
+  "sampleCount": 12,
+  "fieldMatch": 0.9795918367346939,
+  "fields": {
+    "name": {
+      "matched": 12,
+      "total": 12
+    },
+    "company": {
+      "matched": 12,
+      "total": 12
+    },
+    "title": {
+      "matched": 12,
+      "total": 12
+    },
+    "phones": {
+      "matched": 3,
+      "total": 3
+    },
+    "emails": {
+      "matched": 9,
+      "total": 10
+    }
+  },
+  "meanMs": 1510.1666666654248,
+  "medianMs": 1571.1000000014901,
+  "technicalErrorRate": 0,
+  "results": [
+    {
+      "id": "turkish",
+      "checks": {
+        "name": true,
+        "company": true,
+        "title": true,
+        "emails": true
+      },
+      "totalMs": 1463,
+      "result": "completed"
+    },
+    {
+      "id": "english",
+      "checks": {
+        "name": true,
+        "company": true,
+        "title": true,
+        "emails": true
+      },
+      "totalMs": 1514.7999999970198,
+      "result": "completed"
+    },
+    {
+      "id": "unicode",
+      "checks": {
+        "name": true,
+        "company": true,
+        "title": true,
+        "emails": true
+      },
+      "totalMs": 1539.6000000014901,
+      "result": "completed"
+    },
+    {
+      "id": "phones",
+      "checks": {
+        "name": true,
+        "company": true,
+        "title": true,
+        "phones": true
+      },
+      "totalMs": 1666.5999999940395,
+      "result": "completed"
+    },
+    {
+      "id": "emails",
+      "checks": {
+        "name": true,
+        "company": true,
+        "title": true,
+        "emails": true
+      },
+      "totalMs": 519.8999999985099,
+      "result": "completed"
+    },
+    {
+      "id": "long-company",
+      "checks": {
+        "name": true,
+        "company": true,
+        "title": true,
+        "emails": true
+      },
+      "totalMs": 1602.6000000014901,
+      "result": "completed"
+    },
+    {
+      "id": "complex-title",
+      "checks": {
+        "name": true,
+        "company": true,
+        "title": true,
+        "emails": true
+      },
+      "totalMs": 1624,
+      "result": "completed"
+    },
+    {
+      "id": "international",
+      "checks": {
+        "name": true,
+        "company": true,
+        "title": true,
+        "phones": true
+      },
+      "totalMs": 1498.7999999970198,
+      "result": "completed"
+    },
+    {
+      "id": "two-sided",
+      "checks": {
+        "name": true,
+        "company": true,
+        "title": true,
+        "phones": true,
+        "emails": true
+      },
+      "totalMs": 1721.6000000014901,
+      "result": "completed"
+    },
+    {
+      "id": "low-contrast",
+      "checks": {
+        "name": true,
+        "company": true,
+        "title": true,
+        "emails": true
+      },
+      "totalMs": 1749.6000000014901,
+      "result": "completed"
+    },
+    {
+      "id": "small-text",
+      "checks": {
+        "name": true,
+        "company": true,
+        "title": true,
+        "emails": true
+      },
+      "totalMs": 1692.0999999940395,
+      "result": "completed"
+    },
+    {
+      "id": "rotated",
+      "checks": {
+        "name": true,
+        "company": true,
+        "title": true,
+        "emails": false
+      },
+      "totalMs": 1529.3999999985099,
+      "result": "completed"
+    }
+  ]
+}

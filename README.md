@@ -78,7 +78,7 @@ Ayarlar → Veri ve yedekleme altında kayıt sayısıyla tam JSON yedeği oluş
 İlk açılışta isteğe bağlı üç maddelik rehber gösterilir; Ayarlar'dan yeniden açılabilir. İlk tarama OCR kaynaklarını otomatik hazırlar (yaklaşık 17 MB); hazır kaynaklar tekrar indirilmez. Çevrimdışı tarama için hizmet çalışanı ve doğrulanmış OCR önbelleği gerekir. Tarama performansı bölümünde yalnızca yerel teknik ölçümler görülür; kapatılabilir, silinebilir veya JSON indirilebilir. OCR güveni gerçek doğruluk oranı değildir. [Sentetik benchmark](docs/OCR-BENCHMARK.md) · [Fiziksel cihaz kabul testi](docs/MOBILE-ACCEPTANCE.md).
 
 ### P2 Rehber Köprüsü
-Ana menüden VCF (2.1/3.0/4.0), CSV ve XLSX kişi listelerini cihazdaki geçici alanda açın, sütunları eşleyin, seçin ve dışa aktarın. Arşive ekleme ayrı modda açık onay gerektirir. Telefon rehberine doğrudan erişim yoktur. [Kullanım, veri sınırları, performans ve cihaz kabul testi](docs/CONTACT-BRIDGE.md).
+Ana menüden VCF (2.1/3.0/4.0), CSV ve XLSX kişi listelerini cihazdaki geçici alanda açın, sütunları eşleyin, seçin ve dışa aktarın. Arşive ekleme ayrı modda açık onay gerektirir. Telefon rehberinin tamamına erişim yoktur; desteklenen ortamlarda yalnız açıkça seçilen kişiler alınabilir. [Kullanım, veri sınırları, performans ve cihaz kabul testi](docs/CONTACT-BRIDGE.md).
 
 ### P3 Kartvizitim
 Kendi kartvizitlerinizi yerel olarak oluşturun, dört şablon ve renk seçenekleriyle düzenleyin, paylaşılacak alanları seçin. QR/PNG/VCF/metin çıktıları cihazda üretilir; dinamik profil URL'si yoktur. Tam P0 yedeği kişisel kartları da içerir. [Kullanım ve cihaz kabul planı](docs/MY-BUSINESS-CARD.md).
@@ -99,3 +99,7 @@ Ayarlar ve Rehber Köprüsü üzerinden çevrimdışı, parola korumalı .cvault
 ### Akıllı kişi yakalama (P8)
 
 Tara ekranından QR Kod Oku veya Metinden Kişi Oluştur seçin. Kameradan ve JPEG/PNG/WebP görsellerden yerel QR çözümleme; vCard/MECARD, telefon/e-posta, web adresi ve açıkça yapıştırılan iletişim metni için düzenlenebilir kişi adayları. Bağlantılar otomatik açılmaz; yalnızca açık kullanıcı onayıyla arşiv kaydı oluşturulur. [Kullanım ve kabul planı](docs/SMART-CONTACT-CAPTURE.md).
+
+### Mobil platform entegrasyonları (P9)
+
+Desteklenen Android Chrome ortamlarında Rehber Köprüsü içinden telefon rehberinden kişi seçin. Kurulu ve aktif Service Worker ile çalışan uyumlu PWA ortamlarında paylaşım menüsünden dosya/metin alma, yerel geçici kuyruk ve mevcut modüllere açık yönlendirme. iPhone ve diğer desteklenmeyen ortamlarda manuel dosya ve metin yöntemleri korunur. [Platform desteği ve cihaz kabulü](docs/MOBILE-INTEGRATION.md).

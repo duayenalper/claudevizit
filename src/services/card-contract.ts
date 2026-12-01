@@ -15,7 +15,7 @@ export const cardSchema = z.object({
   ocrConfidence: z.number().min(0).max(100).nullable(),
   fieldConfidence: z.record(z.string(),z.number().min(0).max(100)),
   needsReview: z.boolean(), createdAt: z.iso.datetime(), updatedAt: z.iso.datetime(),
-  sourceType: z.enum(['manual','scan']), importSource:z.enum(['vcf','csv','xlsx','qr','text']).optional(), scanEngine:z.enum(['claude','tesseract','manual']).optional(), photos: z.array(z.string().max(3000000).regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/)).max(2).optional(),
+  sourceType: z.enum(['manual','scan']), importSource:z.enum(['vcf','csv','xlsx','qr','text','picker']).optional(), scanEngine:z.enum(['claude','tesseract','manual']).optional(), photos: z.array(z.string().max(3000000).regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/)).max(2).optional(),
 })
 export type Card = z.infer<typeof cardSchema>
 export function newCard(sourceType: Card['sourceType'] = 'manual'): Card {

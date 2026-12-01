@@ -14,7 +14,7 @@ export function portableCard(card:Card):Card {
   const result={...card,rawOcrText:'',ocrConfidence:null,fieldConfidence:{},
     phoneNumbers:card.phoneNumbers.map(p=>({...p,number:normalizePhone(p.number)}))}
   delete result.photos
-  if(result.importSource==='qr'||result.importSource==='text')delete result.importSource
+  if(result.importSource==='qr'||result.importSource==='text'||result.importSource==='picker')delete result.importSource
   return cardSchema.parse(result)
 }
 export const claudeExport=(data:Card[])=>backup(data.map(portableCard))

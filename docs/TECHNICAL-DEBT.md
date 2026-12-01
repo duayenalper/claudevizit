@@ -11,3 +11,4 @@
 | Full performance profile incl. XLSX/PNG/startup/memory | S4 | 0.5–1 day | Measure same hardware and data sets before optimizing |
 | Search index and live deployment | Verification pending | After push | Verify Pages workflow and real public URLs; monitor indexing without analytics |
 | P8 actual camera, image decoding and clipboard on iOS/Android | Verification pending | Device checklist | SMART-CONTACT-CAPTURE.md; one QR per image, HEIC/HEIF deferred to P10 |
+| P9 real Android contacts and installed OS sharing, iOS alternatives | Verification pending | Device checklist | MOBILE-INTEGRATION.md; no generic File Handling registration |

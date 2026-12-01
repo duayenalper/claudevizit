@@ -1,3 +1,5 @@
+import {PlatformHelp} from './IncomingContent'
+import {useEffect,useRef} from 'react'
 import {Discovery} from './Discovery'
 import {BackupVault} from './BackupVault'
 import { useState } from 'react'
@@ -11,7 +13,7 @@ import { BackupControls,StorageControls,type useBackup } from './Backup'
 import { previewRestore } from '../services/backup'
 import type { Card } from '../services/cards'
 
-export function Settings({discover,showIntro,data,backupState,t,value,change,prepare,ocrStatus,ocrState,onExport,onDelete,notify}:{discover:(page:'archive'|'bridge'|'personal'|'networking'|'insights')=>void;showIntro:()=>void;data:Card[];backupState:ReturnType<typeof useBackup>;t:Translate;value:SettingsData;change:(value:SettingsData)=>void;prepare:()=>void;ocrStatus:string;ocrState:'idle'|'loading'|'ready';onExport:()=>void;onDelete:()=>void;notify:(message:string)=>void}) {
+export function Settings({discover,showIntro,data,backupState,t,value,change,prepare,ocrStatus,ocrState,onExport,onDelete,notify,incomingFile,incomingVault,onIncomingConsumed}:{onIncomingConsumed?:()=>void;incomingFile?:File;incomingVault?:File;discover:(page:'archive'|'bridge'|'personal'|'networking'|'insights')=>void;showIntro:()=>void;data:Card[];backupState:ReturnType<typeof useBackup>;t:Translate;value:SettingsData;change:(value:SettingsData)=>void;prepare:()=>void;ocrStatus:string;ocrState:'idle'|'loading'|'ready';onExport:()=>void;onDelete:()=>void;notify:(message:string)=>void}) {
   const [importing,setImporting]=useState(false)
   const [restoreError,setRestoreError]=useState('')
   const [pending,setPending]=useState<{name:string;records:Awaited<ReturnType<typeof readFullRestoreFile>>['records'];personal:Awaited<ReturnType<typeof readFullRestoreFile>>['personal'];network:Awaited<ReturnType<typeof readFullRestoreFile>>['network'];tools:Awaited<ReturnType<typeof readFullRestoreFile>>['tools'];opener:HTMLElement;added:number;skipped:number;preserved:number}>()
@@ -23,6 +25,8 @@ export function Settings({discover,showIntro,data,backupState,t,value,change,pre
     catch{setRestoreError(t('Yedek açılamadı. Geçerli bir Kartvizit JSON dosyası seçin (en fazla 50 MB).','Could not restore. Select a valid Kartvizit JSON backup (up to 50 MB).'))}
     finally{setImporting(false)}
   }
+  const restoreOpener=useRef<HTMLDivElement>(null),incomingHandled=useRef(false)
+  useEffect(()=>{if(incomingFile&&restoreOpener.current&&!incomingHandled.current){incomingHandled.current=true;void read(incomingFile,restoreOpener.current);onIncomingConsumed?.()}},[incomingFile])
   async function commitRestore(){
     if(!pending||importing)return
     setRestoreError('')
@@ -55,7 +59,7 @@ export function Settings({discover,showIntro,data,backupState,t,value,change,pre
       <h2><Database/>{t('Veri ve yedekleme','Data and backup')}</h2>
       <p>{t('JSON yedeğini cihaz dışında saklayın. Tam yedek kişisel kartvizitlerin gizli alanlarını, görsellerini ve görüşme notlarını da içerir. İçe aktarma mevcut kayıtları korur.','Keep a JSON backup outside this device. Full backups include hidden personal card fields, images and interaction notes. Importing preserves existing records.')}</p>
       <BackupControls data={data} state={backupState} t={t}/>
-      <BackupVault t={t}/>
+      <div ref={restoreOpener} tabIndex={-1}><BackupVault t={t} incomingFile={incomingVault} onIncomingConsumed={onIncomingConsumed}/></div><PlatformHelp t={t}/>
       <StorageControls t={t}/>
       <div className="actions"><button onClick={onExport}><Download/>{t('Dışa aktar ve yedekle','Export and back up')}</button><label className="button file-button"><Upload/>{t('Yedeği geri yükle','Restore backup')}<input disabled={importing} type="file" accept=".json,application/json" aria-label={t('Yedek dosyası','Backup file')} onChange={e=>{void read(e.currentTarget.files?.[0],e.currentTarget);e.currentTarget.value=''}}/></label><button className="danger" onClick={onDelete}><Trash2/>{t('Tüm kayıtları sil','Delete all cards')}</button></div>
       {importing&&!pending&&<p role="status">{t('Yedek okunuyor…','Reading backup…')}</p>}
