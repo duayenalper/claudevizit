@@ -133,10 +133,10 @@ function App(){
   },[settings])
   useEffect(()=>{if(!toast)return;const timer=setTimeout(()=>(setToast(''),setDeleted([]),setMergeUndo(false)),5500);return()=>clearTimeout(timer)},[toast])
   function dismissIntro(){finishOnboarding();setIntro(false);setForceIntro(false)}
-  function go(next:Page){if(next!=='tools'){setDocumentMode('');setImageMode('');setWorkflowMode('');setBatchMode('');setPrivacyMode('');setPdfImages([]);setPdfMode('');setImageInput(undefined)}setHandoff(undefined);dismissIntro();setPage(next);setEditor(undefined);setDetail(undefined);setDetailAction(undefined);setDetailEvent(undefined);if(next==='scan')setCaptureEvent(activeEvent?.id??'');if(next!=='scan'){setSaved([]);setMethod(undefined)};window.scrollTo(0,0)}
+  function go(next:Page,preserveRoute=false){if(!preserveRoute&&new URLSearchParams(location.search).has('tool')){const url=new URL(location.href);url.searchParams.delete('tool');url.searchParams.delete('format');url.searchParams.delete('lang');if(url.href!==location.href)history.pushState(null,'',url)}if(next!=='tools'){setDocumentMode('');setImageMode('');setWorkflowMode('');setBatchMode('');setPrivacyMode('');setPdfImages([]);setPdfMode('');setImageInput(undefined)}setHandoff(undefined);dismissIntro();setPage(next);setEditor(undefined);setDetail(undefined);setDetailAction(undefined);setDetailEvent(undefined);if(next==='scan')setCaptureEvent(activeEvent?.id??'');if(next!=='scan'){setSaved([]);setMethod(undefined)};window.scrollTo(0,0)}
   function openTool(id:string,historyEntry=true){
     if(!Object.hasOwn(tools,id))return
-    go(tools[id]);
+    go(tools[id],true);
     if(historyEntry){const url=new URL(location.href);url.searchParams.set('tool',id);url.searchParams.set('lang',settings.language);url.searchParams.delete('format');if(url.href!==location.href)history.pushState(null,'',url)}
     setDocumentMode(['document','text-ocr','multi-document'].includes(id)?id:'')
     setWorkflowMode(workflowModes.includes(id)?id:'');setBatchMode(batchModes.find(x=>x===id)??'')
