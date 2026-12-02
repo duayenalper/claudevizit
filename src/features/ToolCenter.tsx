@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react'
-import {ArrowRight,FileText,Image,ScanLine,ShieldCheck,Layers,Workflow,ContactRound,GraduationCap,Search,Star} from 'lucide-react'
+import {FileText,Image,ScanLine,ShieldCheck,Layers,Workflow,ContactRound,GraduationCap,Search,Star} from 'lucide-react'
 type T=(tr:string,en:string)=>string
 const groups=[
  ['Görsel araçları','Image tools',Image,[
@@ -66,7 +66,7 @@ const groups=[
  ['education','Eğitim materyali hazırlama','Educational material preparation','soru duayen pdf cevap']
  ]]
 ] as const
-const entries=groups.flatMap(([tr,en,Icon,items])=>items.map(([id,title,english,keywords])=>({id,title,english,keywords,tr,en,Icon})))
+const entries=groups.flatMap(([tr,en,Icon,items])=>items.map(([id,title,english,keywords])=>({id,title,english,keywords,tr,en,Icon,accent:Icon===FileText?'coral':Icon===ScanLine?'jade':undefined})))
 const popular=['target','document','pdf-create','text-ocr','pdf-merge','convert','scan','batch-compress']
 const normalize=(s:string)=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu,'').replace(/ı/g,'i')
 function load(key:string):string[]{try{const value:unknown=JSON.parse(localStorage.getItem(key)??'[]');return Array.isArray(value)?value.filter((id):id is string=>typeof id==='string'&&entries.some(e=>e.id===id)).slice(0,entries.length):[]}catch{return []}}
@@ -84,13 +84,13 @@ export function ToolCenter({t,open,home=false,ocrStatus,prepareOcr,ocrLoading}:{
  }
  const select=(id:string)=>{const next=[id,...recent.filter(x=>x!==id)].slice(0,8);setRecent(next);save('claudevizit-tool-recent',next);open(id)}
  const toggle=(id:string)=>{const next=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];setFavorites(next);save('claudevizit-tool-favorites',next)}
- const tile=(e:typeof entries[number])=><article className="tool-tile" key={e.id}><button className="tool-open" onClick={()=>select(e.id)}><e.Icon/><span><strong>{t(e.title,e.english)}</strong><small>{t(e.tr,e.en)}</small></span><ArrowRight size={16}/></button><button className="tool-star" aria-label={t('Favori araç: ','Favorite tool: ')+t(e.title,e.english)} aria-pressed={favorites.includes(e.id)} onClick={()=>toggle(e.id)}><Star fill={favorites.includes(e.id)?'currentColor':'none'} size={18}/></button></article>
+ const tile=(e:typeof entries[number])=><article className="tool-tile" key={e.id} data-accent={e.accent}><button className="tool-open" onClick={()=>select(e.id)}><e.Icon/><span><strong>{t(e.title,e.english)}</strong><small>{t(e.tr,e.en)}</small></span></button><button className="tool-star" aria-label={t('Favori araç: ','Favorite tool: ')+t(e.title,e.english)} aria-pressed={favorites.includes(e.id)} onClick={()=>toggle(e.id)}><Star fill={favorites.includes(e.id)?'currentColor':'none'} size={18}/></button></article>
  const subset=(ids:string[])=>ids.flatMap(id=>entries.filter(e=>e.id===id))
  const filtered=entries.filter(e=>(!group||group===e.tr)&&normalize(query).split(/\s+/).every(word=>normalize([e.title,e.english,e.keywords,e.tr,e.en].join(' ')).includes(word)))
- return <section className="tool-center"><div className="tool-hero"><div><span className="tool-eyebrow"><ShieldCheck size={16}/>{t('Cihazınızda işleyin','Process on your device')}</span><h1>{home?t('Bugün ne yapmak istiyorsunuz?','What would you like to do today?'):t('Araçlar','Tools')}</h1><p>{t('Fotoğraflarınızı, PDF’lerinizi, belgelerinizi ve profesyonel işlerinizi hazırlayın. Hesap gerekmez.','Prepare images, PDFs, documents and professional workflows. No account required.')}</p></div></div>
+ return <section className="tool-center"><div className="tool-hero"><div className="tool-hero-copy"><span className="tool-eyebrow"><ShieldCheck size={16}/>{t('Cihazınızda işleyin','Process on your device')}</span><h1>{home?t('Bugün ne yapmak istiyorsunuz?','What would you like to do today?'):t('Araçlar','Tools')}</h1><p>{t('Fotoğraflarınızı, PDF’lerinizi, belgelerinizi ve profesyonel işlerinizi hazırlayın. Hesap gerekmez.','Prepare images, PDFs, documents and professional workflows. No account required.')}</p></div><span className="tool-hero-art" aria-hidden="true"><i/></span></div>
  <label className="tool-search"><Search size={20}/><input type="search" aria-label={t('Araç ara','Search tools')} placeholder={t('Araç ara: 500 KB, PDF, metin…','Search tools: 500 KB, PDF, text…')} value={query} onChange={e=>setQuery(e.target.value)}/></label>
  {!query&&!group&&<>{favorites.length>0&&<section><h2>{t('Favori araçlar','Favorite tools')}</h2><div className="tool-grid">{subset(favorites).map(tile)}</div></section>}{home&&<section><h2>{t('Sık kullanılan işlemler','Popular actions')}</h2><div className="tool-grid">{subset(popular).map(tile)}</div></section>}{recent.length>0&&<section><h2>{t('Son kullanılanlar','Recently used')}</h2><div className="tool-grid">{subset(recent).map(tile)}</div></section>}</>}
- {home&&!query&&!group&&<button onClick={()=>open('tools')}>{t('Tüm araçları keşfet','Explore all tools')}</button>}
+ {home&&!query&&!group&&<button className="all-tools soft" onClick={()=>open('tools')}>{t('Tüm araçları keşfet','Explore all tools')}</button>}
  <label className="tool-category">{t('Kategori','Category')}<select value={group} onChange={e=>setGroup(e.target.value)}><option value="">{t('Tüm araçlar','All tools')}</option>{groups.map(([tr,en])=><option key={tr} value={tr}>{t(tr,en)}</option>)}</select></label>
  {filtered.length===0&&<p role="status">{t('Eşleşen araç bulunamadı.','No matching tools.')}</p>}
  {(!home||query||group)&&groups.map(([tr,en])=>{const rows=filtered.filter(e=>e.tr===tr);return rows.length>0&&<section key={tr}><h2>{t(tr,en)}</h2><div className="tool-grid">{rows.map(tile)}</div></section>})}

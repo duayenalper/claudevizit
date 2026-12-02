@@ -52,7 +52,9 @@ export function App({ports={}}:{ports?:Ports}){
   const [decisions,setDecisions]=useState(new Map<string,TransferDecision>())
   const [pane,setPane]=useState<'scan'|'archive'|'transfer'>('scan')
   const [lang,setLang]=useState<'tr'|'en'>('tr')
-  const [dark,setDark]=useState(false)
+  const [systemDark,setSystemDark]=useState(()=>window.matchMedia('(prefers-color-scheme: dark)').matches)
+  const [themeOverride,setThemeOverride]=useState<boolean|null>(null)
+  const dark=themeOverride??systemDark
   const [query,setQuery]=useState('')
   const [tag,setTag]=useState('')
   const [favorites,setFavorites]=useState(false)
@@ -68,6 +70,13 @@ export function App({ports={}}:{ports?:Ports}){
   const abort=useRef<AbortController|null>(null)
   const t=(tr:string,en:string)=>lang==='tr'?tr:en
   useEffect(()=>{let active=true;void archive.load().then(data=>{if(active){setCards(data);setReady(true)}}).catch(()=>{if(active)setError('Personal Storage / Kişisel depolama açılamadı.')});return()=>{active=false;abort.current?.abort()}},[archive])
+  useEffect(()=>{
+    const appearance=window.matchMedia('(prefers-color-scheme: dark)')
+    const sync=()=>setSystemDark(appearance.matches)
+    sync()
+    appearance.addEventListener('change',sync)
+    return()=>appearance.removeEventListener('change',sync)
+  },[])
   useEffect(()=>{document.documentElement.lang=lang;document.documentElement.dataset.theme=dark?'dark':'light'},[dark,lang])
   const status=archive.persistent?(ready?t('Kişisel depolama','Personal storage'):t('Kişisel depolama açılamadı','Personal storage could not open')):t('Geçici oturum · Kapatmadan önce JSON indirin','Temporary session · Download JSON before closing')
   async function update(next:Card[]){
@@ -144,7 +153,7 @@ export function App({ports={}}:{ports?:Ports}){
   async function download(value:string,filename:string,type:string){try{await deliver(new File([value],filename,{type}))}catch{setError(t('Dosya indirilemedi.','Download failed.'))}}
   return <main>
     <header><div><h1>{t('Claudevizit çalışma alanı','Claudevizit workspace')}</h1><p>{status}</p></div>
-      <div className="actions"><button onClick={()=>setLang(lang==='tr'?'en':'tr')} aria-label={t('Switch to English','Türkçeye geç')}>{lang==='tr'?'EN':'TR'}</button><button onClick={()=>setDark(!dark)} aria-pressed={dark}>{t('Koyu tema','Dark mode')}</button></div></header>
+      <div className="actions"><button onClick={()=>setLang(lang==='tr'?'en':'tr')} aria-label={t('Switch to English','Türkçeye geç')}>{lang==='tr'?'EN':'TR'}</button><button onClick={()=>setThemeOverride(!dark)} aria-pressed={dark}>{t('Koyu tema','Dark mode')}</button></div></header>
     <nav aria-label={t('Çalışma alanı','Workspace')}>{(['scan','archive','transfer'] as const).map(key=><button key={key} aria-current={pane===key?'page':undefined} onClick={()=>{setPane(key);setMessage('');setError('')}}>{({scan:t('Tara','Scan'),archive:t('Arşiv','Archive'),transfer:t('JSON aktarımı','JSON transfer')})[key]}</button>)}</nav>
     {message&&<p role="status" className="notice">{message}</p>}{error&&<p role="alert" className="notice error">{error}</p>}
     {pane==='scan'&&<section>
