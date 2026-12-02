@@ -1,0 +1,5 @@
+# P20 UX audit
+
+Starting point: archive and dense Tools action list. Real desktop/mobile Chromium baseline screenshots captured in isolated environment. Tool center now has grouped tiles, bilingual search (including 500 KB, PDF, EXIF, WebP), favorites and recents, distinct task-oriented home through brand button, explicit return to tools and temporary-work warning. Existing contact navigation retained. Direct catalog selection pushes URL; browser back resolves allowlisted routes. Existing UI tokens and responsive layout retained. The catalog uses distinct 44px favorite targets, labels, focus indication and reduced motion; no certification claim.
+
+Typical paths from historic root: Tools → search/category → tool, or brand → popular action. Existing contacts remain one navigation action. No user timing or independent accessibility audit claimed. Cross-tool handoffs preserved; not all legacy routes have browser history integration. Full redesign, automatic unsaved-session confirmation, new demo collection and comprehensive accessibility audit remain open.

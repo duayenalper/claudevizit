@@ -1,0 +1,38 @@
+import {expect,test} from '@playwright/test'
+test('tool search, favorites, route and mobile layout',async({page})=>{
+ await page.goto('/claudevizit/?tool=tools&lang=tr')
+ await page.getByRole('searchbox',{name:'Araç ara'}).fill('500 KB')
+ await expect(page.getByRole('button',{name:'Hedef boyuta küçült Görsel araçları'})).toBeVisible()
+ await page.getByRole('button',{name:'Favori araç: Hedef boyuta küçült',exact:true}).click()
+ await page.reload()
+ await expect(page.getByRole('heading',{name:'Favori araçlar'})).toBeVisible()
+ await page.getByRole('searchbox').fill('500 KB')
+ await page.getByRole('button',{name:'Hedef boyuta küçült Görsel araçları'}).click()
+ await expect(page.getByRole('button',{name:'Araçlara dön'})).toBeVisible()
+ await page.getByRole('button',{name:'Araçlara dön'}).click()
+ await expect(page.getByRole('heading',{name:'Son kullanılanlar'})).toBeVisible()
+ for(const width of [320,375,390,430,768,1024,1440]){
+  await page.setViewportSize({width,height:800})
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+ }
+})
+
+test('historic root quick actions and bilingual discovery preserve archive access',async({page})=>{
+ await page.goto('/claudevizit/')
+ await expect(page.getByRole('heading',{name:'Kartvizitler',exact:true})).toBeVisible()
+ await page.getByRole('button',{name:'Fotoğrafı küçült',exact:true}).click()
+ await expect(page).toHaveURL(/tool=target/)
+ const png=Buffer.from(await page.evaluate(()=>{const c=document.createElement('canvas');c.width=640;c.height=480;const ctx=c.getContext('2d')!;ctx.fillStyle='#d6e5d9';ctx.fillRect(0,0,640,480);ctx.fillStyle='#123456';ctx.fillText('Synthetic image',50,50);return c.toDataURL('image/png').split(',')[1]}),'base64')
+ await page.getByLabel('Görsel dosyası').setInputFiles({name:'sample.png',mimeType:'image/png',buffer:png})
+ await page.getByRole('button',{name:'500 KB',exact:true}).click()
+ await page.getByRole('button',{name:'Görseli işle'}).click()
+ const output=page.getByTestId('image-result')
+ await expect(output).toBeVisible()
+ expect(Number(await output.getAttribute('data-bytes'))).toBeLessThanOrEqual(500000)
+ await page.goBack()
+ await expect(page.getByRole('heading',{name:'Kartvizitler',exact:true})).toBeVisible()
+ await page.goto('/claudevizit/?tool=home&lang=en')
+ await expect(page.getByRole('heading',{name:'What would you like to do today?'})).toBeVisible()
+ await page.getByRole('searchbox').fill('webp')
+ await expect(page.getByRole('button',{name:'Convert image Image tools'})).toBeVisible()
+})

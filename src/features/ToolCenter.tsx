@@ -1,0 +1,99 @@
+import {useEffect,useRef,useState} from 'react'
+import {ArrowRight,FileText,Image,ScanLine,ShieldCheck,Layers,Workflow,ContactRound,GraduationCap,Search,Star} from 'lucide-react'
+type T=(tr:string,en:string)=>string
+const groups=[
+ ['Görsel araçları','Image tools',Image,[
+ ['compress','Fotoğraf sıkıştır','Compress photo','jpeg jpg png kalite quality'],
+ ['target','Hedef boyuta küçült','Reduce to target size','500 kb 1 mb 2 mb fotoğraf küçült'],
+ ['resize','Fotoğraf boyutlandır','Resize image','piksel çözünürlük pixels'],
+ ['convert','Format değiştir','Convert image','jpg png webp heic']
+ ]],
+ ['PDF araçları','PDF tools',FileText,[
+ ['pdf-create','Fotoğraflardan PDF oluştur','Images to PDF','jpg pdf'],
+ ['pdf-merge','PDF birleştir','Merge PDF','combine'],
+ ['pdf-split','PDF ayır','Split PDF','sayfa extract'],
+ ['pdf-edit','PDF sayfalarını düzenle','Edit PDF pages','rotate reorder'],
+ ['pdf-render','PDF’i görsele dönüştür','PDF to images','jpg png'],
+ ['pdf-text','PDF’den metin çıkar','Extract PDF text','txt'],
+ ['pdf-compress','PDF boyutunu küçült','Reduce PDF size','compress raster']
+ ]],
+ ['Tarama ve OCR','Scanning and OCR',ScanLine,[
+ ['document','Belge tara','Document scanner','kamera scan'],
+ ['text-ocr','Görselden metin çıkar','Extract text from image','ocr metin yazı'],
+ ['multi-document','Çok sayfalı belge tara','Scan multiple pages','scan']
+ ]],
+ ['Gizlilik ve belge hazırlama','Privacy and document preparation',ShieldCheck,[
+ ['photo-metadata','Fotoğraf bilgilerini incele','Inspect photo metadata','exif gps'],
+ ['clean-photo','Fotoğraf metadata temizle','Clean photo metadata','exif gps'],
+ ['image-redact','Görselde hassas bilgileri gizle','Redact image','karart'],
+ ['pdf-redact','PDF’de hassas bilgileri gizle','Redact PDF','karart'],
+ ['pdf-metadata','PDF belge bilgilerini temizle','Clean PDF metadata','metadata'],
+ ['two-sided','Ön ve arka yüz PDF oluştur','Two-sided document PDF','kimlik'],
+ ['signature','Görsel imza ekle','Add visual signature','imza'],
+ ['watermark','Filigran ekle','Add watermark','logo'],
+ ['prepare-document','Evrak hazırla','Prepare document','başvuru']
+ ]],
+ ['Toplu işlemler','Batch operations',Layers,[
+ ['batch-compress','Toplu fotoğraf sıkıştır','Batch image compressor',''],
+ ['batch-target','Toplu hedef boyut','Batch target size','500 kb'],
+ ['batch-resize','Toplu boyutlandır','Batch resize',''],
+ ['batch-convert','Toplu format dönüştür','Batch converter','webp'],
+ ['batch-clean','Toplu metadata temizle','Batch metadata removal','exif'],
+ ['batch-watermark','Toplu filigran','Batch watermark',''],
+ ['batch-ocr','Toplu OCR','Batch OCR','metin'],
+ ['batch-pdf-text','Toplu PDF metin','Batch PDF text',''],
+ ['batch-rename','Toplu isimlendir','Batch rename',''],
+ ['batch-inspect','Toplu metadata incele','Batch metadata inspection',''],
+ ['batch-pdf-clean','Toplu PDF metadata','Batch PDF metadata','']
+ ]],
+ ['Profesyonel iş akışları','Professional workflows',Workflow,[
+ ['workflow','İş Akışları','Workflows','şablon preset'],
+ ['workflow-web','Web sitesi görselleri','Website images','webp'],
+ ['workflow-commerce','E-ticaret ürün görselleri','Product images',''],
+ ['workflow-privacy','Güvenli fotoğraf paylaşımı','Private photo sharing',''],
+ ['workflow-application','Başvuru evrakı','Application documents',''],
+ ['workflow-text','Belgeden metin çıkarma','Document text extraction','ocr'],
+ ['workflow-pdf-privacy','PDF metadata iş akışı','PDF metadata workflow','']
+ ]],
+ ['Kartvizit ve kişiler','Cards and contacts',ContactRound,[
+ ['scan','Kartvizit tara','Scan business card','qr'],
+ ['archive','Kartvizitler','Cards','excel csv vcf'],
+ ['my-card','Kartvizitim','My Card','digital qr'],
+ ['bridge','Rehber','Contacts','vcf'],
+ ['settings','Ayarlar ve yedekleme','Settings and backup','backup json vault kasa']
+ ]],
+ ['Eğitim materyalleri','Educational materials',GraduationCap,[
+ ['education','Eğitim materyali hazırlama','Educational material preparation','soru duayen pdf cevap']
+ ]]
+] as const
+const entries=groups.flatMap(([tr,en,Icon,items])=>items.map(([id,title,english,keywords])=>({id,title,english,keywords,tr,en,Icon})))
+const popular=['target','document','pdf-create','text-ocr','pdf-merge','convert','scan','batch-compress']
+const normalize=(s:string)=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu,'').replace(/ı/g,'i')
+function load(key:string):string[]{try{const value:unknown=JSON.parse(localStorage.getItem(key)??'[]');return Array.isArray(value)?value.filter((id):id is string=>typeof id==='string'&&entries.some(e=>e.id===id)).slice(0,entries.length):[]}catch{return []}}
+function save(key:string,value:string[]){try{localStorage.setItem(key,JSON.stringify(value))}catch{/* optional preferences */}}
+export function ToolCenter({t,open,home=false,ocrStatus,prepareOcr,ocrLoading}:{t:T;open:(id:string)=>void;home?:boolean;ocrStatus:string;prepareOcr:()=>void;ocrLoading:boolean}){
+ const [query,setQuery]=useState(''),[group,setGroup]=useState(''),[favorites,setFavorites]=useState(()=>load('claudevizit-tool-favorites')),[recent,setRecent]=useState(()=>load('claudevizit-tool-recent'))
+ const [pdf,setPdf]=useState(''),[pdfBusy,setPdfBusy]=useState(false)
+ const controller=useRef<AbortController|undefined>(undefined)
+ useEffect(()=>()=>controller.current?.abort(),[])
+ async function pdfCheck(prepare:boolean){
+  if(controller.current)return
+  const run=new AbortController();controller.current=run;setPdfBusy(true)
+  try{const engine=await import('../services/pdf-engine');run.signal.throwIfAborted();if(prepare)await engine.preparePdfResources(run.signal,(done,total)=>setPdf(done+'/'+total));if(!run.signal.aborted)setPdf(await engine.pdfResourcesReady()?'ready':'missing')}
+  catch{if(!run.signal.aborted)setPdf('failed')}finally{if(!run.signal.aborted)setPdfBusy(false);controller.current=undefined}
+ }
+ const select=(id:string)=>{const next=[id,...recent.filter(x=>x!==id)].slice(0,8);setRecent(next);save('claudevizit-tool-recent',next);open(id)}
+ const toggle=(id:string)=>{const next=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];setFavorites(next);save('claudevizit-tool-favorites',next)}
+ const tile=(e:typeof entries[number])=><article className="tool-tile" key={e.id}><button className="tool-open" onClick={()=>select(e.id)}><e.Icon/><span><strong>{t(e.title,e.english)}</strong><small>{t(e.tr,e.en)}</small></span><ArrowRight size={16}/></button><button className="tool-star" aria-label={t('Favori araç: ','Favorite tool: ')+t(e.title,e.english)} aria-pressed={favorites.includes(e.id)} onClick={()=>toggle(e.id)}><Star fill={favorites.includes(e.id)?'currentColor':'none'} size={18}/></button></article>
+ const subset=(ids:string[])=>ids.flatMap(id=>entries.filter(e=>e.id===id))
+ const filtered=entries.filter(e=>(!group||group===e.tr)&&normalize(query).split(/\s+/).every(word=>normalize([e.title,e.english,e.keywords,e.tr,e.en].join(' ')).includes(word)))
+ return <section className="tool-center"><div className="tool-hero"><div><span className="tool-eyebrow"><ShieldCheck size={16}/>{t('Cihazınızda işleyin','Process on your device')}</span><h1>{home?t('Bugün ne yapmak istiyorsunuz?','What would you like to do today?'):t('Araçlar','Tools')}</h1><p>{t('Fotoğraflarınızı, PDF’lerinizi, belgelerinizi ve profesyonel işlerinizi hazırlayın. Hesap gerekmez.','Prepare images, PDFs, documents and professional workflows. No account required.')}</p></div></div>
+ <label className="tool-search"><Search size={20}/><input type="search" aria-label={t('Araç ara','Search tools')} placeholder={t('Araç ara: 500 KB, PDF, metin…','Search tools: 500 KB, PDF, text…')} value={query} onChange={e=>setQuery(e.target.value)}/></label>
+ {!query&&!group&&<>{favorites.length>0&&<section><h2>{t('Favori araçlar','Favorite tools')}</h2><div className="tool-grid">{subset(favorites).map(tile)}</div></section>}{home&&<section><h2>{t('Sık kullanılan işlemler','Popular actions')}</h2><div className="tool-grid">{subset(popular).map(tile)}</div></section>}{recent.length>0&&<section><h2>{t('Son kullanılanlar','Recently used')}</h2><div className="tool-grid">{subset(recent).map(tile)}</div></section>}</>}
+ {home&&!query&&!group&&<button onClick={()=>open('tools')}>{t('Tüm araçları keşfet','Explore all tools')}</button>}
+ <label className="tool-category">{t('Kategori','Category')}<select value={group} onChange={e=>setGroup(e.target.value)}><option value="">{t('Tüm araçlar','All tools')}</option>{groups.map(([tr,en])=><option key={tr} value={tr}>{t(tr,en)}</option>)}</select></label>
+ {filtered.length===0&&<p role="status">{t('Eşleşen araç bulunamadı.','No matching tools.')}</p>}
+ {(!home||query||group)&&groups.map(([tr,en])=>{const rows=filtered.filter(e=>e.tr===tr);return rows.length>0&&<section key={tr}><h2>{t(tr,en)}</h2><div className="tool-grid">{rows.map(tile)}</div></section>})}
+ <details className="panel"><summary>{t('Çevrimdışı kullanım ve yardım','Offline resources and help')}</summary><p role="status">{ocrStatus}</p><button disabled={ocrLoading} onClick={prepareOcr}>{t('OCR kaynaklarını hazırla','Prepare OCR resources')}</button><p>{t('PDF kaynakları ayrıca hazırlanabilir. Uygulama önbelleği etkin olmalıdır.','PDF resources can be prepared separately. The app cache must be active.')}</p><div className="actions"><button disabled={pdfBusy} onClick={()=>void pdfCheck(false)}>{t('PDF durumunu kontrol et','Check PDF readiness')}</button><button disabled={pdfBusy} onClick={()=>void pdfCheck(true)}>{t('PDF kaynaklarını hazırla','Prepare PDF resources')}</button></div><p role="status">{pdf==='ready'?t('PDF kaynakları hazır.','PDF resources ready.'):pdf==='missing'?t('PDF kaynakları eksik.','PDF resources missing.'):pdf==='failed'?t('PDF hazırlığı doğrulanamadı. Yeniden deneyin.','PDF preparation could not be verified. Retry.'):pdf}</p><p>{t('iPhone: Safari paylaşım menüsünden Ana Ekrana Ekle. Android: tarayıcı menüsünden kurulum seçeneğini kullanın (varsa).','iPhone: Add to Home Screen from Safari share menu. Android: use the browser install option if available.')}</p></details>
+ <p className="notice">{t('Dosyalar varsayılan olarak geçicidir. OCR kaynakları ilk kullanımda internet gerektirebilir. Harici Claude ve paylaşım işlemleri sizin seçiminizle başlatılır.','Files are temporary by default. OCR resources may require internet on first use. External Claude and sharing actions are initiated by you.')}</p></section>
+}

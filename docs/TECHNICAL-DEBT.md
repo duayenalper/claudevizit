@@ -32,3 +32,8 @@ P17: advanced batch PDF raster compression/render/watermark and scanned PDF OCR 
 P18: multi-input PDF merge/split chains, document-session handoff and advanced combined-step optimizer deferred; existing independent tools remain available. No searchable OCR PDF, workflow usage-history analytics, scripted automation or contact outreach. P19 is conditional; see P19-EVALUATION-START.md. Physical resource pressure and native sharing remain external.
 
 P19: optional AI structure, auto crop, advanced answer OCR, multi-page question composition, persistent drafts and direct program transfer deferred. Native bank supports cropped/full-page PNG, not embedded original PDF or arbitrary OCR text. Receiver importer has narrower validation than producer; future independent receiver hardening may add complete schema/size limits. Physical devices and real Claude remain external.
+
+## P20
+- Complete full same-tree acceptance and physical matrix before final closure; historical P19 receiver evidence is not a new P20 test.
+- Expand consistent history and unsaved-work guard to all legacy navigation; current utility warning is informational.
+- Full cross-module accessibility audit and first-use demo expansion remain pending; no official WCAG certification.

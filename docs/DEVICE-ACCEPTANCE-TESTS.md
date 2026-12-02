@@ -41,3 +41,16 @@ P17: see [batch device acceptance](P17-DEVICE-ACCEPTANCE.md). External verificat
 P18: see P18-DEVICE-ACCEPTANCE.md; physical and real host validation pending.
 
 P19: see P19-DEVICE-ACCEPTANCE.md; actual isolated browser receiver acceptance is separate from physical cross-device sharing.
+
+## P20 consolidated priorities (external pending)
+| ID | Priority | Device | Preparation and action | Expected evidence |
+|---|---|---|---|---|
+| P20-D1 | Critical | iPhone 13 Safari/PWA | synthetic contact; install, scan, save, backup, update and restore | screen recording + non-sensitive backup counts, no lost record |
+| P20-D2 | Critical | Android Chrome/PWA | synthetic image/PDF; prepare resources, offline reopen, convert, download | correct bytes/pages, download/share outcome |
+| P20-D3 | Platform | iPhone 13 Safari/PWA | synthetic GPS photo and document; strip metadata, redact, export | independent metadata and pixel/text checks |
+| P20-D4 | Platform | macOS Safari, desktop Chromium, Firefox | synthetic workflow ZIP; import preset, execute, retry | correct extracted files, no overflow |
+| P20-D5 | Platform | iPhone/Android | synthetic five-question bank; manually transfer to Duayen PDF | order and answer key match |
+| P20-D6 | Platform | real Claude account | synthetic business card and manual Artifact JSON transfer | explicit transfer and review; no auto archive write |
+| P20-D7 | Later | all | larger allowed synthetic batches, zoom, screen reader | timings, limits, screenshots of failures |
+
+Use isolated browser profiles, keep originals, avoid real sensitive data. Record device/OS/browser, commit and exact failed step; do not count unperformed tests.
