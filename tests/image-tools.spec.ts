@@ -48,7 +48,7 @@ test('P13 compression, target and real JPEG bytes with offline processing',async
  await page.getByLabel('Hedef boyut (KB)').fill('0.001')
  await process(page);await expect(page.getByText(/Hedefe ulaşılamadı/)).toBeVisible()
  await context.setOffline(false)
- await page.getByRole('navigation').getByRole('button',{name:'Tara',exact:true}).filter({visible:true}).click()
+ page.once('dialog',d=>d.accept());await page.getByRole('navigation').getByRole('button',{name:'Tara',exact:true}).filter({visible:true}).click()
  await expect(page.getByRole('button',{name:'Cihazda Tara',exact:true})).toBeVisible()
 })
 test('P13 PNG JPEG conversion, background, resize and real dimensions',async({page})=>{

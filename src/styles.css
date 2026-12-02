@@ -370,3 +370,8 @@ dialog:has(.personal-qr-full) { width:min(100%,680px); max-width:100%; max-heigh
 .tool-category select{width:100%}
 .workspace-launch .workspace-quick{display:flex;flex-basis:100%;flex-wrap:wrap;gap:.4rem}
 .workspace-quick button{flex:1 1 9rem;font-size:.85rem;min-height:44px}
+
+/* P20-FINAL: native file controls and fieldsets must not dictate mobile width. */
+main fieldset, main .panel, main label { min-width: 0; max-width: 100%; }
+main input[type="file"]:not([hidden]) { display: block; max-width: 100%; min-width: 0; }
+main input[type="checkbox"] { width: 24px; height: 24px; }

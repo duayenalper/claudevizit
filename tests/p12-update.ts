@@ -30,8 +30,22 @@ test('P12 actual local P11 to P12 service-worker upgrade retains IndexedDB and o
   await page.getByLabel('Tam ad',{exact:true}).fill('P12 Synthetic Upgrade')
   await page.getByRole('button',{name:'Kaydet',exact:true}).click()
   await expect(page.getByRole('heading',{name:'P12 Synthetic Upgrade',exact:true})).toBeVisible()
-  await page.getByRole('button',{name:'Arşive dön'}).click()
+  if(process.env.P20_FINAL_UPDATE){
+  await page.getByRole('button',{name:'Yeni takip oluştur'}).click()
+  await page.getByRole('dialog').getByLabel('Takip başlığı').fill('P20 retained follow-up')
+  await page.getByRole('dialog').getByRole('button',{name:'Kaydet',exact:true}).click()
+ }
+ await page.getByRole('button',{name:'Arşive dön'}).click()
   await expect(page.getByRole('button',{name:'P12 Synthetic Upgrade',exact:true})).toBeVisible()
+  if(process.env.P20_FINAL_UPDATE){
+   await page.goto(url+'?tool=workflow-web&lang=en')
+   await page.getByLabel('Template name').fill('P20 retained template')
+   await page.getByRole('button',{name:'Save template',exact:true}).click()
+   await expect(page.getByRole('button',{name:'P20 retained template',exact:true})).toBeVisible()
+   await page.evaluate(()=>{const raw=JSON.parse(localStorage.getItem('kartvizit-settings')??'{}');raw.language='tr';localStorage.setItem('kartvizit-settings',JSON.stringify(raw))})
+   await page.goto(url)
+   await expect(page.getByRole('button',{name:'P12 Synthetic Upgrade',exact:true})).toBeVisible()
+  }
   active=after
   await page.evaluate(async()=>{const reg=await navigator.serviceWorker.ready;await reg.update()})
   await expect(page.getByRole('button',{name:'Güncelle',exact:true})).toBeVisible({timeout:60000})
@@ -62,6 +76,22 @@ test('P12 actual local P11 to P12 service-worker upgrade retains IndexedDB and o
   await page.getByRole('button',{name:'Güncelle',exact:true}).click()
   await page.waitForFunction(old=>performance.timeOrigin!==old,oldTime,{timeout:30000})
   await expect(page.getByRole('button',{name:'P12 Synthetic Upgrade',exact:true})).toBeVisible()
+  if(process.env.P20_FINAL_UPDATE){
+   await page.getByRole('button',{name:'P12 Synthetic Upgrade',exact:true}).click()
+   await expect(page.getByText('P20 retained follow-up',{exact:true})).toBeVisible()
+   await page.goto(url+'?tool=workflow-web&lang=en')
+   await expect(page.getByRole('button',{name:'P20 retained template',exact:true})).toBeVisible()
+   await page.evaluate(()=>{const raw=JSON.parse(localStorage.getItem('kartvizit-settings')??'{}');raw.language='tr';localStorage.setItem('kartvizit-settings',JSON.stringify(raw))})
+   await page.goto(url)
+   await page.getByRole('navigation').getByRole('button',{name:'Ayarlar',exact:true}).filter({visible:true}).click()
+   const pending=page.waitForEvent('download');await page.getByRole('button',{name:/^Yedek oluştur/}).click()
+   const backup=await readFile((await(await pending).path())!)
+   const data=JSON.parse(backup.toString());expect(data.cards).toHaveLength(1);expect(data.networking.some((r:{kind:string})=>r.kind==='follow')).toBe(true)
+   await page.getByLabel('Yedek dosyası').setInputFiles({name:'p20-update.json',mimeType:'application/json',buffer:backup})
+   await page.getByRole('button',{name:'Geri yüklemeyi onayla',exact:true}).click()
+   await page.getByRole('navigation').getByRole('button',{name:'Kartvizitler',exact:true}).filter({visible:true}).click()
+   await expect(page.getByRole('button',{name:'P12 Synthetic Upgrade',exact:true})).toBeVisible()
+  }
   await context.setOffline(true)
   await page.reload()
   await expect(page.getByRole('button',{name:'P12 Synthetic Upgrade',exact:true})).toBeVisible()

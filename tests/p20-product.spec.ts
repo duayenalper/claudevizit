@@ -29,6 +29,7 @@ test('historic root quick actions and bilingual discovery preserve archive acces
  const output=page.getByTestId('image-result')
  await expect(output).toBeVisible()
  expect(Number(await output.getAttribute('data-bytes'))).toBeLessThanOrEqual(500000)
+ const pending=page.waitForEvent('download');await page.getByRole('link',{name:'İndir',exact:true}).click();const downloaded=await pending;const bytes=await (await import('node:fs/promises')).readFile((await downloaded.path())!);expect(bytes.length).toBeLessThanOrEqual(500000);expect([...bytes.subarray(0,3)]).toEqual([255,216,255])
  await page.goBack()
  await expect(page.getByRole('heading',{name:'Kartvizitler',exact:true})).toBeVisible()
  await page.goto('/claudevizit/?tool=home&lang=en')
