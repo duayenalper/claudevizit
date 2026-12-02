@@ -43,3 +43,7 @@ P17 batch files and outputs remain temporary in memory; no automatic upload or a
 P18 persists only validated template settings in IndexedDB; source files, intermediate outputs and OCR content are temporary. Template JSON is a separate explicit export; names, description and watermark settings may contain user-entered information. No automatic runs, upload, or external execution.
 
 P19 educational sources/questions and OCR text remain temporary; native bank ZIP contains only supported question metadata and PNGs, not original PDF, file names, student or contact data. User explicitly initiates downloads/sharing; use authorized materials only.
+
+### P20 tool preferences
+
+Favorite and recent tools store only allowlisted tool identifiers locally (no user files, filenames, OCR or document content). Temporary sessions are not durable; download results before navigating or updating. PDF/OCR preparation downloads application resources, not user files. External sharing and Claude actions remain explicit user actions.

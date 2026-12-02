@@ -335,3 +335,43 @@ dialog:has(.personal-qr-full) { width:min(100%,680px); max-width:100%; max-heigh
 .pdf-thumbnail{display:block;width:48px;height:64px;object-fit:contain;margin-inline:auto;background:white;border-radius:2px}
 .privacy-preview{position:relative;display:inline-block;align-self:center;max-width:100%;line-height:0}.privacy-preview img{display:block;max-width:100%;max-height:640px;object-fit:contain;touch-action:none}.privacy-preview span{position:absolute;pointer-events:none;box-sizing:border-box}.privacy-outline{border:2px dashed #e43c3c;background:transparent!important}.signature-pad{display:block;max-width:100%;width:100%;height:auto;background:white;border:1px solid #999;touch-action:none}
 .batch-list{list-style:none;padding:0;max-height:34rem;overflow:auto}.batch-list li{padding:.75rem;border-bottom:1px solid var(--line,#8885);overflow-wrap:anywhere}.batch-list strong{word-break:break-word}.batch-list p{margin:.25rem 0}
+
+/* P20: shared tool discovery, independent of processing engines. */
+.tool-center{display:grid;gap:1.25rem;min-width:0}
+.tool-center section{display:grid;gap:.65rem;min-width:0}
+.tool-center h2{margin:0;font-size:1.08rem}
+.tool-hero{padding:clamp(1rem,4vw,2rem);border:1px solid currentColor;border-radius:1rem;min-width:0}
+.tool-hero h1{font-size:clamp(1.5rem,4vw,2.4rem);margin:.65rem 0}
+.tool-eyebrow{display:flex;align-items:center;gap:.4rem;font-size:.85rem}
+.tool-search{display:flex;align-items:center;gap:.65rem;min-width:0}
+.tool-search input{width:100%;min-width:0;font-size:1rem}
+.tool-category{max-width:30rem}
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:.65rem}
+.tool-tile{display:flex;align-items:stretch;min-width:0;border:1px solid currentColor;border-radius:.8rem;overflow:hidden}
+.tool-tile .tool-open{display:flex;flex:1;align-items:center;text-align:left;gap:.65rem;min-width:0;padding:.85rem;border:0;background:transparent;color:inherit;box-shadow:none}
+.tool-open span{flex:1;min-width:0;overflow-wrap:anywhere}
+.tool-open small{display:block;font-weight:400;font-size:.78rem;margin-top:.25rem}
+.tool-open svg,.tool-star svg{flex:none}
+.tool-tile .tool-star{min-width:44px;min-height:44px;border:0;background:transparent;color:inherit;box-shadow:none;padding:.3rem}
+.tool-tile:focus-within{outline:2px solid currentColor;outline-offset:2px}
+.workspace-launch{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;padding:.8rem;border:1px solid currentColor;border-radius:.8rem;margin-bottom:.8rem}
+.workspace-launch div{flex:1;min-width:min(100%,12rem)}
+.workspace-launch small{display:block}
+.workspace-temporary{font-size:.82rem;color:var(--muted);margin:0 0 .65rem;overflow-wrap:anywhere}
+.tool-hero,.tool-tile,.workspace-launch{border-color:var(--line)}
+.tool-tile{background:var(--surface)}
+.tool-tile .tool-open:hover,.tool-tile .tool-star:hover{background:var(--soft)}
+.tool-tile .tool-star[aria-pressed=true]{color:var(--blue)}
+@media(prefers-reduced-motion:reduce){.tool-center *{transition:none!important;animation:none!important}}
+.tool-hero{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow)}
+.tool-hero p{max-width:48rem;margin-bottom:0;color:var(--muted)}
+.tool-tile .tool-open>svg:first-child{width:1.3rem;height:1.3rem;color:var(--primary)}
+.tool-tile .tool-open>svg:last-child{color:var(--muted)}
+.tool-category select{width:100%}
+.workspace-launch .workspace-quick{display:flex;flex-basis:100%;flex-wrap:wrap;gap:.4rem}
+.workspace-quick button{flex:1 1 9rem;font-size:.85rem;min-height:44px}
+
+/* P20-FINAL: native file controls and fieldsets must not dictate mobile width. */
+main fieldset, main .panel, main label { min-width: 0; max-width: 100%; }
+main input[type="file"]:not([hidden]) { display: block; max-width: 100%; min-width: 0; }
+main input[type="checkbox"] { width: 24px; height: 24px; }

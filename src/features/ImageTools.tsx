@@ -1,3 +1,4 @@
+import {useTemporaryWork,confirmDiscard} from '../services/temporary-work'
 import {useEffect,useRef,useState} from 'react'
 import {deliver} from '../services/file-contract'
 import {formatBytes,inspectImage,transformImage,type ImageMime,type ImageOptions,type ImageResult,type Resize} from '../services/image-tools'
@@ -10,6 +11,8 @@ export function ImageTools({t,initial='compress',initialMime='image/jpeg',onPdf,
  const [resizeMode,setResizeMode]=useState<Resize['mode']>(initial==='resize'?'percent':'original'),[value,setValue]=useState(50),[width,setWidth]=useState(1080),[height,setHeight]=useState(1080),[ratio,setRatio]=useState(true)
  const [target,setTarget]=useState(1000),[allowResize,setAllowResize]=useState(false)
  const [rotation,setRotation]=useState<ImageOptions['rotation']>(0)
+ const [delivered,setDelivered]=useState<ImageResult>()
+ const dirty=busy||!!file&&(!result||delivered!==result);useTemporaryWork(dirty)
  const controller=useRef<AbortController|undefined>(undefined),gallery=useRef<HTMLInputElement|null>(null),camera=useRef<HTMLInputElement|null>(null)
  useEffect(()=>()=>controller.current?.abort(),[])
  useEffect(()=>{if(!file){setSourceUrl('');return}const url=URL.createObjectURL(file);setSourceUrl(url);return()=>URL.revokeObjectURL(url)},[file])
@@ -39,7 +42,7 @@ export function ImageTools({t,initial='compress',initialMime='image/jpeg',onPdf,
   catch(e){if(!run.signal.aborted)setError(errorText(e))}
   finally{if(controller.current===run){controller.current=undefined;setBusy(false)}}
  }
- async function output(share:boolean){if(!result)return;try{const status=await deliver(result.file,share);setMessage(status==='cancelled'?t('Paylaşım iptal edildi.','Sharing cancelled.'):status==='shared'?t('Sistem paylaşımı tamamlandı; teslim doğrulanamaz.','System sharing completed; receipt cannot be verified.'):t('İndirme başlatıldı.','Download started.'))}catch{setError(t('Dosya teslim edilemedi.','Could not deliver the file.'))}}
+ async function output(share:boolean){if(!result)return;try{const status=await deliver(result.file,share);if(status!=='cancelled')setDelivered(result);setMessage(status==='cancelled'?t('Paylaşım iptal edildi.','Sharing cancelled.'):status==='shared'?t('Sistem paylaşımı tamamlandı; teslim doğrulanamaz.','System sharing completed; receipt cannot be verified.'):t('İndirme başlatıldı.','Download started.'))}catch{setError(t('Dosya teslim edilemedi.','Could not deliver the file.'))}}
  const entries=[['compress',t('Fotoğraf sıkıştır','Compress photo')],['target',t('Hedef boyuta küçült','Compress to target size')],['resize',t('Fotoğraf boyutlandır','Resize photo')],['convert',t('Format değiştir','Convert format')]] as const
  return <section className="screen-flow image-tools">
   <div className="page-heading"><div><h1>{t('Görsel araçları','Image tools')}</h1><p>{t('Dosyanız cihazınızda işlenir; kaynak değiştirilmez ve arşive yazılmaz.','Files are processed on device; originals are unchanged and not archived.')}</p></div></div>
@@ -48,7 +51,7 @@ export function ImageTools({t,initial='compress',initialMime='image/jpeg',onPdf,
    <div><h2>{t('Görsel seç','Select image')}</h2><p>{t('JPEG, PNG, WebP; HEIC/HEIF cihaz desteğine bağlı. Animasyon desteklenmez.','JPEG, PNG, WebP; HEIC/HEIF depends on device support. Animation unsupported.')}</p></div>
    <input ref={gallery} type="file" hidden accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" aria-label={t('Görsel dosyası','Image file')} onChange={e=>{void choose(e.target.files?.[0]);e.target.value=''}}/>
    <input ref={camera} type="file" hidden accept="image/*" capture="environment" onChange={e=>{void choose(e.target.files?.[0]);e.target.value=''}}/>
-   <div className="actions"><button disabled={busy} onClick={()=>gallery.current?.click()}>{t('Dosya seç','Choose file')}</button><button disabled={busy} onClick={()=>camera.current?.click()}>{t('Kamera','Camera')}</button></div>
+   <div className="actions"><button disabled={busy} onClick={()=>gallery.current?.click()}>{t('Dosya seç','Choose file')}</button><button disabled={busy} onClick={()=>camera.current?.click()}>{t('Kamera','Camera')}</button><button disabled={busy} onClick={()=>void import('../services/demo-file').then(m=>m.demoImage()).then(choose).catch(()=>setError(t('Örnek oluşturulamadı.','Could not create sample.')))}>{t('Örnek görsel kullan','Use sample image')}</button>{file&&<button disabled={busy} onClick={()=>{if(confirmDiscard(t)){setFile(undefined);setInfo(undefined);clearResult()}}}>{t('Oturumu temizle','Clear session')}</button>}</div>
   </div>
   {busy&&<div className="notice image-progress" role="status">{t('Görsel işleniyor…','Processing image…')} <button onClick={()=>{controller.current?.abort();setMessage(t('İşlem iptal edildi.','Processing cancelled.'))}}>{t('İptal','Cancel')}</button></div>}
   {info&&file&&<div className="panel screen-flow"><h2>{t('Kaynak','Source')}</h2><p className="image-meta" data-testid="image-source" data-decode-ms={info.decodeMs}>{file.name} · {info.format.toUpperCase()} · {info.width} × {info.height} · {formatBytes(info.bytes)}</p>{sourceUrl&&<img className="utility-preview" alt={t('Kaynak görsel','Source image')} src={sourceUrl}/>}</div>}
@@ -69,6 +72,6 @@ export function ImageTools({t,initial='compress',initialMime='image/jpeg',onPdf,
   {result&&info&&<div className="panel screen-flow"><h2>{t('Sonuç','Result')}</h2>{resultUrl&&<img className="utility-preview" src={resultUrl} alt={t('Çıktı görseli','Output image')}/>}<p data-testid="image-result" data-ms={result.elapsedMs} data-attempts={result.attempts} data-bytes={result.file.size} data-width={result.width} data-height={result.height}>{result.file.type} · {result.width} × {result.height} · {result.file.size} {t('bayt','bytes')} ({formatBytes(result.file.size)})</p>
    <p>{t('Boyut farkı','Size difference')}: {formatBytes(Math.abs(info.bytes-result.file.size))} · {((1-result.file.size/info.bytes)*100).toFixed(1)}% {t('küçülme','reduction')}{result.file.size>info.bytes?' · '+t('Kaynak dosyadan büyük','Larger than source'):''}</p>
    {result.targetMet!==undefined&&<p role="status">{result.targetMet?t('Hedefe ulaşıldı','Target reached'):t('Hedefe ulaşılamadı','Target not reached')} · {result.attempts} {t('deneme','attempts')}{result.quality<.2?' · '+t('Çok düşük kalite','Very low quality'):''}</p>}
-   <div className="actions">{resultUrl&&<a className="button primary" href={resultUrl} download={result.file.name} onClick={()=>setMessage(t('İndirme başlatıldı.','Download started.'))}>{t('İndir','Download')}</a>}{resultUrl&&<a className="button" href={resultUrl} target="_blank" rel="noopener noreferrer">{t('Görseli aç','Open image')}</a>}{onBatch&&<button onClick={()=>onBatch(result.file)}>{t('Toplu işleme aktar','Send to batch')}</button>}{onPdf&&<button onClick={()=>onPdf(result.file)}>{t('PDF oluştur','Create PDF')}</button>}{typeof navigator.share==='function'&&<button onClick={()=>void output(true)}>{t('Paylaş','Share')}</button>}</div></div>}
+   <div className="actions">{resultUrl&&<a className="button primary" href={resultUrl} download={result.file.name} onClick={()=>{setDelivered(result);setMessage(t('İndirme başlatıldı.','Download started.'))}}>{t('İndir','Download')}</a>}{resultUrl&&<a className="button" href={resultUrl} target="_blank" rel="noopener noreferrer">{t('Görseli aç','Open image')}</a>}{onBatch&&<button onClick={()=>onBatch(result.file)}>{t('Toplu işleme aktar','Send to batch')}</button>}{onPdf&&<button onClick={()=>onPdf(result.file)}>{t('PDF oluştur','Create PDF')}</button>}{typeof navigator.share==='function'&&<button onClick={()=>void output(true)}>{t('Paylaş','Share')}</button>}</div></div>}
  </section>
 }

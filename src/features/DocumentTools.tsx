@@ -1,3 +1,4 @@
+import {useTemporaryWork,confirmDiscard} from '../services/temporary-work'
 import {lazy,Suspense,useEffect,useRef,useState} from 'react'
 import {CardCorners} from './CardCorners'
 import {fullQuad} from '../services/card-geometry'
@@ -14,6 +15,11 @@ function Preview({file,t}:{file:File;t:Translate}){
 export function DocumentTools({t,initial,onContact,onBack}:{t:Translate;initial:string;onContact:(text:string)=>void;onBack:()=>void}){
  const [pdfOpen,setPdfOpen]=useState(false)
  const [pages,setPages]=useState<DocumentPage[]>([]),[selected,setSelected]=useState(''),[busy,setBusy]=useState(false),[status,setStatus]=useState(''),[error,setError]=useState(''),[language,setLanguage]=useState<OcrLanguage>('tur+eng'),[sourceUrl,setSourceUrl]=useState(''),[find,setFind]=useState(''),[replacement,setReplacement]=useState('')
+ const [textDelivered,setTextDelivered]=useState<DocumentPage[]>(),[imageDelivered,setImageDelivered]=useState<DocumentPage[]>()
+ const hasText=pages.some(p=>p.edited.trim())
+ const needsText=hasText&&textDelivered!==pages
+ const needsImage=(initial!=='text-ocr'||!hasText)&&imageDelivered!==pages
+ useTemporaryWork(busy||pages.length>0&&(needsText||needsImage))
  const controller=useRef<AbortController|undefined>(undefined),picker=useRef<HTMLInputElement>(null),camera=useRef<HTMLInputElement>(null)
  const active=pages.find(p=>p.id===selected)
  useEffect(()=>()=>controller.current?.abort(),[])
@@ -45,7 +51,7 @@ export function DocumentTools({t,initial,onContact,onBack}:{t:Translate;initial:
   }
   setStatus(t('Tamamlanan','Completed')+': '+(items.length-failed)+' / '+items.length);if(failed)setError(t('Hatalı sayfa','Failed pages')+': '+failed)
  })}
- async function output(file:File,share=false){try{const result=await deliver(file,share);setStatus(result==='cancelled'?t('Paylaşım iptal edildi.','Sharing cancelled.'):result==='shared'?t('Sistem paylaşımı tamamlandı.','System sharing completed.'):t('İndirme başlatıldı.','Download started.'))}catch{setError(t('Dosya teslim edilemedi.','Could not deliver file.'))}}
+ async function output(file:File,share=false,all=false){try{const result=await deliver(file,share);if(result!=='cancelled'&&(all||pages.length===1)){if(file.type==='text/plain')setTextDelivered(pages);else setImageDelivered(pages)};setStatus(result==='cancelled'?t('Paylaşım iptal edildi.','Sharing cancelled.'):result==='shared'?t('Sistem paylaşımı tamamlandı.','System sharing completed.'):t('İndirme başlatıldı.','Download started.'))}catch{setError(t('Dosya teslim edilemedi.','Could not deliver file.'))}}
  const txt=(value:string)=>new File([value],'document.txt',{type:'text/plain'})
  async function copy(value:string){try{await navigator.clipboard.writeText(value);setStatus(t('Kopyalandı.','Copied.'))}catch{setError(t('Metni elle seçip kopyalayın.','Select and copy the text manually.'))}}
  const filters:[DocumentFilter,string][]=[['original',t('Orijinal','Original')],['auto',t('Otomatik iyileştirme','Auto enhance')],['gray',t('Gri tonlama','Grayscale')],['bw',t('Siyah-beyaz','Black and white')],['contrast',t('Yüksek kontrast','High contrast')],['color',t('Renkli belge','Color document')]]
@@ -55,7 +61,7 @@ export function DocumentTools({t,initial,onContact,onBack}:{t:Translate;initial:
   <div className="dropzone" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(!busy)add(Array.from(e.dataTransfer.files))}}>
    <input ref={picker} type="file" hidden multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" aria-label={t('Belge dosyaları','Document files')} onChange={e=>{add(Array.from(e.target.files??[]));e.target.value=''}}/>
    <input ref={camera} type="file" hidden accept="image/*" capture="environment" onChange={e=>{add(Array.from(e.target.files??[]));e.target.value=''}}/>
-   <div className="actions"><button disabled={busy} onClick={()=>picker.current?.click()}>{t('Sayfa ekle','Add pages')}</button><button disabled={busy} onClick={()=>camera.current?.click()}>{t('Kamera','Camera')}</button><button disabled={busy||!pages.length} onClick={()=>{if(window.confirm(t('Tüm geçici sayfalar silinsin mi?','Clear all temporary pages?'))){setPages([]);setSelected('');setStatus('');setError('')}}}>{t('Oturumu temizle','Clear session')}</button></div>
+   <div className="actions"><button disabled={busy} onClick={()=>picker.current?.click()}>{t('Sayfa ekle','Add pages')}</button><button disabled={busy} onClick={()=>camera.current?.click()}>{t('Kamera','Camera')}</button><button disabled={busy} onClick={()=>void import('../services/demo-file').then(m=>m.demoImage('text')).then(f=>add([f])).catch(()=>setError(t('Örnek oluşturulamadı.','Could not create sample.')))}>{t('Örnek belge kullan','Use sample document')}</button><button disabled={busy||!pages.length} onClick={()=>{if(confirmDiscard(t)){setPages([]);setSelected('');setStatus('');setError('')}}}>{t('Oturumu temizle','Clear session')}</button></div>
   </div>
   {busy&&<button onClick={()=>{controller.current?.abort();setStatus(t('İşlem iptal edildi.','Processing cancelled.'))}}>{t('İptal','Cancel')}</button>}
   {status&&<p role="status">{status}</p>}{error&&<p role="alert" className="notice">{error}</p>}
@@ -79,7 +85,7 @@ export function DocumentTools({t,initial,onContact,onBack}:{t:Translate;initial:
    <label>{t('Bul','Find')}<input value={find} onChange={e=>setFind(e.target.value)}/></label><label>{t('Değiştir','Replace')}<input value={replacement} onChange={e=>setReplacement(e.target.value)}/></label><button disabled={!find} onClick={()=>patch(active.id,{edited:active.edited.replaceAll(find,replacement)})}>{t('Tümünü değiştir','Replace all')}</button>
    <div className="actions"><button onClick={()=>void copy(active.edited)}>{t('Kopyala','Copy')}</button><button onClick={()=>void output(txt(active.edited))}>{t('TXT indir','Download TXT')}</button><button disabled={!active.edited.trim()} onClick={()=>{if(window.confirm(t('Belge oturumundan çıkıp kişi taslağı oluşturulsun mu?','Leave the document session and create a contact draft?')))onContact(active.edited)}}>{t('Kişi oluştur','Create contact')}</button></div></fieldset>
   </div>}
-  {pages.length>0&&<div className="panel screen-flow"><button disabled={busy} onClick={()=>scan(pages,false)}>{t('Tüm sayfaları PDF için onayla','Confirm all pages for PDF')}</button><button disabled={busy||pages.some(p=>!p.processed)} onClick={()=>setPdfOpen(v=>!v)}>{t('Belgeden PDF oluştur','Create PDF from document')}</button>{pdfOpen&&!busy&&pages.every(p=>p.processed)&&<Suspense fallback={<p>{t('Yükleniyor…','Loading…')}</p>}><DocumentPdfExport t={t} files={pages.map(p=>p.processed!)}/></Suspense>}</div>}
-  {pages.length>0&&<div className="actions"><button disabled={busy} onClick={()=>void output(txt(combinedText(pages)))}>{t('Birleşik TXT indir','Download combined TXT')}</button><button disabled={busy} onClick={()=>void copy(combinedText(pages))}>{t('Birleşik metni kopyala','Copy combined text')}</button>{typeof navigator.share==='function'&&<button disabled={busy} onClick={()=>void output(txt(combinedText(pages)),true)}>{t('Metni paylaş','Share text')}</button>}</div>}
+  {pages.length>0&&<div className="panel screen-flow"><button disabled={busy} onClick={()=>scan(pages,false)}>{t('Tüm sayfaları PDF için onayla','Confirm all pages for PDF')}</button><button disabled={busy||pages.some(p=>!p.processed)} onClick={()=>setPdfOpen(v=>!v)}>{t('Belgeden PDF oluştur','Create PDF from document')}</button>{pdfOpen&&!busy&&pages.every(p=>p.processed)&&<Suspense fallback={<p>{t('Yükleniyor…','Loading…')}</p>}><DocumentPdfExport t={t} files={pages.map(p=>p.processed!)} onDelivered={()=>setImageDelivered(pages)}/></Suspense>}</div>}
+  {pages.length>0&&<div className="actions"><button disabled={busy} onClick={()=>void output(txt(combinedText(pages)),false,true)}>{t('Birleşik TXT indir','Download combined TXT')}</button><button disabled={busy} onClick={()=>void copy(combinedText(pages))}>{t('Birleşik metni kopyala','Copy combined text')}</button>{typeof navigator.share==='function'&&<button disabled={busy} onClick={()=>void output(txt(combinedText(pages)),true,true)}>{t('Metni paylaş','Share text')}</button>}</div>}
  </section>
 }

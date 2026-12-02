@@ -1,6 +1,8 @@
 # Claudevizit
 
-Claudevizit, fiziksel kartvizitleri Türkçe ve İngilizce OCR ile okuyup yerel bir arşive dönüştüren mobil öncelikli bir PWA’dır.
+Claudevizit, fotoğraf, PDF, belge, kartvizit ve profesyonel iş akışlarını cihazınızda hazırlamanıza yardımcı olan gizlilik odaklı, çevrimdışı çalışabilen, mobil öncelikli bir PWA’dır. Hesap gerekmez.
+
+**Ana sayfa** için marka düğmesini, tüm kategoriler ve ihtiyaç odaklı arama için **Araçlar** bölümünü kullanın. Yerel kartvizit arşivi mevcut başlangıç adresinde korunur. Favori ve son kullanılan araçlar yalnız araç kimliklerini saklar. OCR/PDF kaynakları ayrı hazırlanabilir; harici Claude işlemleri internet ve açık kullanıcı seçimi gerektirir.
 
 - [Kaynak deposu](https://github.com/duayenalper/claudevizit)
 - [GitHub Pages yayın hedefi](https://duayenalper.github.io/claudevizit/)
@@ -133,3 +135,7 @@ Araçlar → İş Akışları: web görselleri, ürün fotoğrafları, metadata 
 
 ### Eğitim materyali hazırlama (P19)
 Araçlar → Eğitim materyali hazırlama: PDF/görsel seçimi, manuel soru kırpma, PNG optimizasyonu, cevap anahtarı ve Duayen PDF’in mevcut soru bankası ZIP v1 aktarımı. [Rehber](docs/EDUCATIONAL-MATERIALS.md).
+
+## P20-FINAL
+
+The shared temporary-work guard prompts before discarding unsaved tool work; output download/transfer is explicit. Do not rely on autosave or recovery after browser/OS termination. Synthetic samples are generated locally on demand and never auto-saved. See [Roadmap 3 software acceptance](docs/ROADMAP-3-FINAL.md), [P20 evidence](docs/P20-ACCEPTANCE.md) and [external device checklist](docs/DEVICE-ACCEPTANCE-TESTS.md).
