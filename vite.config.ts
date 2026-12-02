@@ -15,7 +15,7 @@ export default defineConfig({
       id: '/kartvizit/', name: 'Claudevizit', short_name: 'Claudevizit', lang: 'tr',
       start_url: '/claudevizit/', scope: '/claudevizit/', display: 'standalone',
       share_target:{action:'/claudevizit/share-target/',method:'POST',enctype:'multipart/form-data',params:{title:'title',text:'text',url:'url',files:[{name:'files',accept:['image/jpeg','image/png','image/webp','image/heic','image/heif','.heic','.heif','text/vcard','text/x-vcard','text/csv','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/json','text/plain','.vcf','.csv','.xlsx','.json','.cvault','.txt']}]}},
-      theme_color: '#142b24', background_color: '#f5f2e9',
+      theme_color: '#f5f6f9', background_color: '#f5f6f9',
       icons: [
         {src:'icons/192.png', sizes:'192x192', type:'image/png'},
         {src:'icons/512.png', sizes:'512x512', type:'image/png'},

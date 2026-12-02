@@ -52,9 +52,7 @@ const pages=[
  ["fotograf-boyutlandirma", "en/image-resizer", "Fotoğraf çözünürlüğü değiştirme", "Image resizer", "Görsel boyutunu yüzde, uzun kenar veya piksel değerleriyle değiştirin.", "Resize images by percentage, long edge or pixel dimensions.", "resize", "En-boy oranını koruyarak 50%, 75% veya hazır uzun kenar ayarlarını deneyin. Büyütme gerçek ayrıntı eklemez.", "Try 50%, 75% or long-edge presets while preserving aspect ratio. Upscaling does not add real detail."]
 ]
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
-await mkdir('public/seo',{recursive:true})
 
-await writeFile('public/seo/site.css','*{box-sizing:border-box}body{margin:0;background:#f5f2e9;color:#142b24;font:18px/1.65 system-ui,sans-serif}main,header,footer{max-width:850px;margin:auto;padding:24px}h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.1}a{color:inherit}nav{display:flex;gap:16px;flex-wrap:wrap}.cta{display:inline-block;padding:12px 20px;background:#142b24;color:white;border-radius:12px;text-decoration:none}section{padding:20px 0;border-top:1px solid #82998c}img{max-width:100%}@media(prefers-color-scheme:dark){body{background:#142b24;color:#f5f2e9}.cta{background:#f5f2e9;color:#142b24}}')
 const urls=[]
 for(const p of pages)for(const en of [false,true]){
  const [tr,eng,tt,et,td,ed,tool,ts,es]=p, path=en?eng:tr, title=en?et:tt,desc=en?ed:td,lang=en?'en':'tr',url=root+path+'/'
