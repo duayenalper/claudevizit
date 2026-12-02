@@ -39,3 +39,5 @@ P16 external checklist: P16-DEVICE-ACCEPTANCE.md. Actual mobile device acceptanc
 P17: see [batch device acceptance](P17-DEVICE-ACCEPTANCE.md). External verification pending.
 
 P18: see P18-DEVICE-ACCEPTANCE.md; physical and real host validation pending.
+
+P19: see P19-DEVICE-ACCEPTANCE.md; actual isolated browser receiver acceptance is separate from physical cross-device sharing.

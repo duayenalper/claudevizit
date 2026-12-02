@@ -130,3 +130,6 @@ Araçlar → Toplu işlemler: sırayla görsel sıkıştırma, hedef boyut, boyu
 
 ### Profesyonel iş akışları (P18)
 Araçlar → İş Akışları: web görselleri, ürün fotoğrafları, metadata temizleme, evrak hedef boyutu ve belge metni. Sıralı adımlardan kişisel şablon kaydedin, ayrı JSON aktarın ve tekrar kullanın. Dosyalar geçici, cihazda işlenir. [İş akışı rehberi](docs/WORKFLOW-USER-GUIDE.md).
+
+### Eğitim materyali hazırlama (P19)
+Araçlar → Eğitim materyali hazırlama: PDF/görsel seçimi, manuel soru kırpma, PNG optimizasyonu, cevap anahtarı ve Duayen PDF’in mevcut soru bankası ZIP v1 aktarımı. [Rehber](docs/EDUCATIONAL-MATERIALS.md).

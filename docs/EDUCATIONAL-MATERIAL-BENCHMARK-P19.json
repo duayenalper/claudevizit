@@ -1,0 +1,34 @@
+[
+  {
+    "count": 5,
+    "inputBytes": 1722,
+    "outputBytes": 98975,
+    "openMs": 440.7428850000001,
+    "renderMs": 841.936649,
+    "packageMs": 90.712943
+  },
+  {
+    "count": 10,
+    "inputBytes": 2777,
+    "outputBytes": 199323,
+    "openMs": 262.5362930000001,
+    "renderMs": 1331.642722,
+    "packageMs": 98.87803600000007
+  },
+  {
+    "count": 25,
+    "inputBytes": 5915,
+    "outputBytes": 502497,
+    "openMs": 244.15586299999995,
+    "renderMs": 2840.5491679999996,
+    "packageMs": 138.03705400000035
+  },
+  {
+    "count": 50,
+    "inputBytes": 11403,
+    "outputBytes": 1016201,
+    "openMs": 248.25642699999935,
+    "renderMs": 5864.864608,
+    "packageMs": 341.33254599999964
+  }
+]

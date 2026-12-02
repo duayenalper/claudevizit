@@ -1,0 +1,21 @@
+{
+  "demoImportMs": 47.20888599999989,
+  "offlineSolve": true,
+  "order": [
+    2,
+    1,
+    3,
+    4,
+    5
+  ],
+  "multiImportMs": 82.89228099999991,
+  "multiImageMatch": true,
+  "repeat": "opens same bank preview; no claim of permanent import deduplication",
+  "invalid": [
+    "version",
+    "missing-image",
+    "duplicate-id",
+    "missing-title"
+  ],
+  "originalDemo": true
+}

@@ -1,0 +1,5 @@
+# P19 native bank schema
+
+Local Material/Question state is separate from existing archive. The producer validates nonempty title, unique safe IDs and question numbers, optional answer A–E, nonempty section, bounded strings, HTTP(S) solution URL without credentials, actual PNG signature and bounded bytes. Output paths are derived only from validated question UUIDs; no input filename is used as a ZIP path. Read back ZIP and compare manifest and every image byte before delivery.
+
+Output exactly matches Duayen PDF pack.ts: {version:1,id,title,questions:[{id,section,number,labels:["A","B","C","D","E"],images:["images/<id>-0.png"],answer?,objective?,solution?}]}. No extra source data or local OCR text, no .duayenplan and no backup fields. UI stable question IDs keep answers attached to identity even when order changes. Bulk key uses explicit number-letter pairs and rejects duplicate/unknown/invalid numbers before applying. Source page is not sourceNumber (printed question number), so that receiver field is intentionally omitted.

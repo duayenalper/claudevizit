@@ -1,0 +1,713 @@
+[
+  {
+    "mode": "web",
+    "count": 10,
+    "width": 1200,
+    "height": 900,
+    "elapsedMs": 1447.454412,
+    "zipMs": 67.37185500000032,
+    "summary": {
+      "selected": 10,
+      "processed": 10,
+      "done": 10,
+      "failed": 0,
+      "cancelled": 0,
+      "input": 385090,
+      "successfulInput": 385090,
+      "output": 76080,
+      "ms": 1359.7999999998137
+    },
+    "steps": [
+      {
+        "index": 0,
+        "kind": "clean",
+        "status": "done",
+        "ms": 61.5
+      },
+      {
+        "index": 1,
+        "kind": "image",
+        "status": "done",
+        "ms": 95.59999999962747
+      },
+      {
+        "index": 2,
+        "kind": "verify-clean",
+        "status": "done",
+        "ms": 8.5
+      },
+      {
+        "index": 0,
+        "kind": "clean",
+        "status": "done",
+        "ms": 44
+      },
+      {
+        "index": 1,
+        "kind": "image",
+        "status": "done",
+        "ms": 176
+      },
+      {
+        "index": 2,
+        "kind": "verify-clean",
+        "status": "done",
+        "ms": 9.699999999254942
+      },
+      {
+        "index": 0,
+        "kind": "clean",
+        "status": "done",
+        "ms": 42.200000000186265
+      },
+      {
+        "index": 1,
+        "kind": "image",
+        "status": "done",
+        "ms": 84.59999999962747
+      },
+      {
+        "index": 2,
+        "kind": "verify-clean",
+        "status": "done",
+        "ms": 7.6000000005587935
+      },
+      {
+        "index": 0,
+        "kind": "clean",
+        "status": "done",
+        "ms": 31.5
+      },
+      {
+        "index": 1,
+        "kind": "image",
+        "status": "done",
+        "ms": 74.59999999962747
+      },
+      {
+        "index": 2,
+        "kind": "verify-clean",
+        "status": "done",
+        "ms": 8.200000000186265
+      },
+      {
+        "index": 0,
+        "kind": "clean",
+        "status": "done",
+        "ms": 29.300000000745058
+      },
+      {
+        "index": 1,
+        "kind": "image",
+        "status": "done",
+        "ms": 73.3999999994412
+      },
+      {
+        "index": 2,
+        "kind": "verify-clean",
+        "status": "done",
+        "ms": 8.299999999813735
+      },
+      {
+        "index": 0,
+        "kind": "clean",
+        "status": "done",
+        "ms": 29.899999999441206
+      },
+      {
+        "index": 1,
+        "kind": "image",
+        "status": "done",
+        "ms": 72.30000000074506
+      },
+      {
+        "index": 2,
+        "kind": "verify-clean",
+        "status": "done",
+        "ms": 8.299999999813735
+      },
+      {
+        "index": 0,
+        "kind": "clean",
+        "status": "done",
+        "ms": 36.5
+      },
+      {
+        "index": 1,
+        "kind": "image",
+        "status": "done",
+        "ms": 77.3999999994412
+      },
+      {
+        "index": 2,
+        "kind": "verify-clean",
+        "status": "done",
+        "ms": 9
+      },
+      {
+        "index": 0,
+        "kind": "clean",
+        "status": "done",
+        "ms": 31.600000000558794
+      },
+      {
+        "index": 1,
+        "kind": "image",
+        "status": "done",
+        "ms": 73.29999999981374
+      },
+      {
+        "index": 2,
+        "kind": "verify-clean",
+        "status": "done",
+        "ms": 8.200000000186265
+      },
+      {
+        "index": 0,
+        "kind": "clean",
+        "status": "done",
+        "ms": 38.10000000055879
+      },
+      {
+        "index": 1,
+        "kind": "image",
+        "status": "done",
+        "ms": 72.20000000018626
+      },
+      {
+        "index": 2,
+        "kind": "verify-clean",
+        "status": "done",
+        "ms": 15.200000000186265
+      },
+      {
+        "index": 0,
+        "kind": "clean",
+        "status": "done",
+        "ms": 42
+      },
+      {
+        "index": 1,
+        "kind": "image",
+        "status": "done",
+        "ms": 77.40000000037253
+      },
+      {
+        "index": 2,
+        "kind": "verify-clean",
+        "status": "done",
+        "ms": 8.200000000186265
+      }
+    ]
+  },
+  {
+    "mode": "commerce",
+    "count": 25,
+    "width": 1200,
+    "height": 900,
+    "elapsedMs": 1923.7310270000003,
+    "zipMs": 73.86854700000004,
+    "summary": {
+      "selected": 25,
+      "processed": 25,
+      "done": 25,
+      "failed": 0,
+      "cancelled": 0,
+      "input": 962725,
+      "successfulInput": 962725,
+      "output": 497775,
+      "ms": 1853.0999999977648
+    },
+    "steps": [
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 98.90000000037253
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 89.5
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 72.09999999962747
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 68.5
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 74.29999999981374
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 70.3999999994412
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 68
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 108.6000000005588
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 73
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 95.19999999925494
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 88
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 73.70000000018626
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 69.29999999981374
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 66.79999999981374
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 65.1000000005588
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 64.20000000018626
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 63.299999999813735
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 73.90000000037253
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 67.40000000037253
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 67.5
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 66.1000000005588
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 69.20000000018626
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 65.1000000005588
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 65.6000000005588
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 61.200000000186265
+      }
+    ]
+  },
+  {
+    "mode": "commerce",
+    "count": 50,
+    "width": 1600,
+    "height": 1200,
+    "elapsedMs": 4564.037380000001,
+    "zipMs": 69.71766000000025,
+    "summary": {
+      "selected": 50,
+      "processed": 50,
+      "done": 50,
+      "failed": 0,
+      "cancelled": 0,
+      "input": 3021050,
+      "successfulInput": 3021050,
+      "output": 957150,
+      "ms": 4249.999999999069
+    },
+    "steps": [
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 113
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 96.5
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 99
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 86.70000000018626
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 79.20000000018626
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 79.90000000037253
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 83.79999999981374
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 87.69999999925494
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 85.70000000018626
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 85
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 75.90000000037253
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 80.70000000018626
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 77.5
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 148.79999999981374
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 78.29999999981374
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 84.40000000037253
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 79.09999999962747
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 74.79999999981374
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 74.5
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 86.5
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 84.59999999962747
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 102.20000000018626
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 82.1000000005588
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 77.29999999981374
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 78.29999999981374
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 125.09999999962747
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 114.40000000037253
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 88.6000000005588
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 82.40000000037253
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 73.90000000037253
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 77.59999999962747
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 74
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 76.80000000074506
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 89.40000000037253
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 74.20000000018626
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 76.29999999981374
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 88.09999999962747
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 81.59999999962747
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 78.09999999962747
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 88.1000000005588
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 75.29999999981374
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 79
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 72.1000000005588
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 74.40000000037253
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 74.6000000005588
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 74.5
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 88.90000000037253
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 75.90000000037253
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 73.70000000018626
+      },
+      {
+        "index": 0,
+        "kind": "image",
+        "status": "done",
+        "ms": 72.90000000037253
+      }
+    ]
+  },
+  {
+    "mode": "p17-pad-baseline",
+    "count": 25,
+    "width": 1200,
+    "height": 900,
+    "elapsedMs": 1934.0490819999995,
+    "summary": {
+      "selected": 25,
+      "processed": 25,
+      "done": 25,
+      "failed": 0,
+      "cancelled": 0,
+      "input": 962725,
+      "successfulInput": 962725,
+      "output": 497775,
+      "ms": 1862.5000000009313
+    }
+  }
+]

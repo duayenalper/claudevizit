@@ -41,3 +41,5 @@ P16 privacy tools process user-selected files, masks, and signature drawings in 
 P17 batch files and outputs remain temporary in memory; no automatic upload or archive. JSON reports contain file names and settings, not contents, OCR text or GPS coordinates. Metadata cleanup is scoped, not anonymity; clear session releases references, not forensic deletion.
 
 P18 persists only validated template settings in IndexedDB; source files, intermediate outputs and OCR content are temporary. Template JSON is a separate explicit export; names, description and watermark settings may contain user-entered information. No automatic runs, upload, or external execution.
+
+P19 educational sources/questions and OCR text remain temporary; native bank ZIP contains only supported question metadata and PNGs, not original PDF, file names, student or contact data. User explicitly initiates downloads/sharing; use authorized materials only.

@@ -1,0 +1,15 @@
+[
+  {
+    "operation": "metadata-clean-12MP",
+    "inputBytes": 125827,
+    "outputBytes": 693628,
+    "inspectMs": 235,
+    "elapsedMs": 1495
+  },
+  {
+    "operation": "raster-redact-5-pages",
+    "inputBytes": 1671,
+    "outputBytes": 22076,
+    "elapsedMs": 945
+  }
+]

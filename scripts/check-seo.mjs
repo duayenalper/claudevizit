@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 const base='https://duayenalper.github.io/claudevizit/'
 const sitemap=await readFile('dist/sitemap.xml','utf8')
 const urls=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1])
-assert.equal(urls.length,87);assert.equal(new Set(urls).size,87)
+assert.equal(urls.length,89);assert.equal(new Set(urls).size,89)
 const descriptions=new Set()
 for(const url of urls){
  assert.ok(url.startsWith(base))
@@ -21,4 +21,4 @@ for(const url of urls){
  const image=html.match(/property="og:image" content="([^"]+)"/)?.[1];assert.ok(image?.startsWith(base));assert.ok((await stat('dist/'+image.slice(base.length))).isFile())
 }
 assert.ok((await readFile('dist/robots.txt','utf8')).includes(base+'sitemap.xml'))
-console.log('SEO: 87 canonical URLs, 86 unique descriptions, reciprocal languages and internal links verified')
+console.log('SEO: 89 canonical URLs, 88 unique descriptions, reciprocal languages and internal links verified')

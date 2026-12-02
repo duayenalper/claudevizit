@@ -14,7 +14,7 @@ Status describes code and automated acceptance, not physical device or real Clau
 | P16 — Privacy and Document Preparation Tools | Automated technical PASS; external validation pending; see docs/P16-ACCEPTANCE.md |
 | P17 — Batch File Processing | Automated core technical PASS; conditional and external limits in docs/P17-ACCEPTANCE.md |
 | P18 — Professional Workflows and Presets | Automated core technical PASS; conditional and external limits in docs/P18-ACCEPTANCE.md |
-| P19 — Optional Duayen PDF Integration | Conditional: validate user need, explicit portable contract and no compulsory coupling |
+| P19 — Educational Material Preparation and Duayen PDF Interoperability | Automated core and actual receiver browser PASS; external device and user demand pending; see docs/P19-ACCEPTANCE.md |
 | P20 — UX, SEO and Final Product Acceptance | Planned |
 
 Only implement the explicitly authorized package. Earlier acceptance reports remain historical evidence; do not retroactively change them. Physical and real host validation remains separate.

@@ -49,3 +49,5 @@ P16 adds independent privacy-engine.ts, normalized mask and overlay geometry, ve
 P17 adds a lazy batch tool and typed sequential runner, independent of DB. Reuses P13 image transform, P14 OCR queue, P15 reader and P16 verified metadata/mark transforms, existing fflate ZIP. See BATCH-ENGINE.md. No background persistence or P18 presets.
 
 P18 adds lazy workflow UI, strict v1 schema, P17 sequential runner adapter and Dexie v6 workflowTemplates only. Existing archives and backup contracts are unchanged; template transfer is separate. See WORKFLOW-ENGINE.md and WORKFLOW-SCHEMA.md.
+
+P19 adds lazy educational material editor and native Duayen PDF bank exporter using existing P13/P14/P15 image/OCR/PDF services, P17 bounds/naming/fflate and P18 tools navigation. No new database tables or automatic upload.
