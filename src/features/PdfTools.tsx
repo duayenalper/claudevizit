@@ -15,8 +15,8 @@ function Options({t,value,change}:{t:Translate;value:PdfOptions;change:(p:PdfOpt
  return <div className="form-grid">
   <label>{t('Sayfa boyutu','Page size')}<select value={value.size} onChange={e=>change({...value,size:e.target.value as PdfOptions['size']})}>{['A4','A5','Letter','auto'].map(v=><option key={v} value={v}>{v==='auto'?t('Görsele göre','Image size'):v}</option>)}</select></label>
   <label>{t('Yön','Orientation')}<select value={value.orientation} onChange={e=>change({...value,orientation:e.target.value as PdfOptions['orientation']})}><option value="auto">{t('Otomatik','Auto')}</option><option value="portrait">{t('Dikey','Portrait')}</option><option value="landscape">{t('Yatay','Landscape')}</option></select></label>
-  <label>{t('Kenar boşluğu (pt)','Margin (pt)')}<input type="number" min={0} max={100} value={value.margin} onChange={e=>change({...value,margin:Number(e.target.value)})}/></label>
-  <label>{t('JPEG kalitesi','JPEG quality')} {Math.round(value.quality*100)}%<input type="range" min={45} max={100} value={Math.round(value.quality*100)} onChange={e=>change({...value,quality:Number(e.target.value)/100})}/></label>
+  <details><summary>{t('Gelişmiş ayarlar','Advanced settings')}</summary>  <label>{t('Kenar boşluğu (pt)','Margin (pt)')}<input type="number" min={0} max={100} value={value.margin} onChange={e=>change({...value,margin:Number(e.target.value)})}/></label>
+  <label>{t('JPEG kalitesi','JPEG quality')} {Math.round(value.quality*100)}%<input type="range" min={45} max={100} value={Math.round(value.quality*100)} onChange={e=>change({...value,quality:Number(e.target.value)/100})}/></label></details>
  </div>
 }
 function ImagePreview({file,t,thumbnail=false}:{file:File;t:Translate;thumbnail?:boolean}){

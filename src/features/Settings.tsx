@@ -65,9 +65,9 @@ export function Settings({discover,showIntro,data,backupState,t,value,change,pre
       {importing&&!pending&&<p role="status">{t('Yedek okunuyor…','Reading backup…')}</p>}
       {restoreError&&!pending&&<p className="notice" role="alert">{restoreError}</p>}
     </div>
-    <ScanPerformance t={t}/>
+    <details className="panel"><summary>{t('Tarama performansı ve teknik bilgiler','Scan performance and technical information')}</summary><ScanPerformance t={t}/></details>
     <div className="panel screen-flow"><button onClick={showIntro}>{t('İlk kullanım rehberi','Getting started guide')}</button></div>
-    <ClaudeTransfer t={t} notify={notify} setup/>
+    <details className="panel"><summary>{t('Claude ile aktarım','Claude transfer')}</summary><ClaudeTransfer t={t} notify={notify} setup/></details>
     <div className="panel screen-flow">
       <h2><Smartphone/>{t('Ana ekrana ekle','Add to Home Screen')}</h2>
       <p><strong>iPhone Safari</strong> · {t('Paylaş menüsünü açın, Ana Ekrana Ekle seçeneğine ve Ekle’ye dokunun.','Open Share, choose Add to Home Screen, then tap Add.')}</p>
