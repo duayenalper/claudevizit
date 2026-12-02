@@ -13,7 +13,7 @@ const fixture=async(page:Page,lines:string[])=>Buffer.from(await page.evaluate(l
 },lines),'base64')
 async function reveal(page:Page,label:string){
  const summary=page.locator('summary').filter({hasText:label}).first()
- if(await summary.isVisible()&&await summary.evaluate(el=>!(el.parentElement as HTMLDetailsElement).open))await summary.click()
+ if(await summary.waitFor({state:'visible',timeout:3000}).then(()=>true).catch(()=>false)&&await summary.evaluate(el=>!(el.parentElement as HTMLDetailsElement).open)){await summary.press('Enter');await expect(summary.locator('..')).toHaveJSProperty('open',true)}
 }
 const nav=(page:Page,name:string)=>({click:async()=>{
   if(name==='Ayarlar'||name==='Settings'){await page.getByRole('button',{name,exact:true}).filter({visible:true}).first().click();return}
@@ -780,7 +780,7 @@ test('P4 event OCR batch links existing contact without duplication and exports 
   await expect(page.getByRole('dialog').getByLabel('Mesaj önizlemesi')).toHaveValue(/Renamed Fair/)
   await page.getByRole('dialog').getByRole('button',{name:'İptal',exact:true}).click()
   await nav(page,'Kartvizitler').click()
-  await page.getByLabel('Etkinliğe göre filtrele').selectOption({label:'Renamed Fair'})
+  await reveal(page,'Arşiv yönetimi');await page.getByLabel('Etkinliğe göre filtrele').selectOption({label:'Renamed Fair'})
   await expect(page.getByRole('button',{name:/Sample Contact/}).first()).toBeVisible()
 })
 
@@ -881,10 +881,11 @@ test('P5 health, saved filters, trash restore and full backup',async({page})=>{
   await page.getByRole('button',{name:/Synthetic Health Örnek/}).click()
   await page.getByRole('button',{name:'Sil',exact:true}).first().click()
   await page.getByRole('button',{name:'Çöp kutusuna taşı',exact:true}).click()
-  await expect(page.getByRole('button',{name:'Çöp Kutusu (1)',exact:true})).toBeVisible()
+  await reveal(page,'Arşiv yönetimi');await expect(page.getByRole('button',{name:'Çöp Kutusu (1)',exact:true})).toBeVisible()
   await reveal(page,'Arşiv yönetimi');await page.getByRole('button',{name:'İstatistikler',exact:true}).click()
   await expect(page.locator('.insight-metrics .panel').first()).toContainText('1')
   await page.reload()
+  await expect(page.getByRole('heading',{name:'İstatistikler',exact:true})).toBeVisible();await nav(page,'Kartvizitler').click()
   await reveal(page,'Arşiv yönetimi');await page.getByRole('button',{name:'Çöp Kutusu (1)',exact:true}).click()
   await expect(page.getByText(/Synthetic Health · Örnek/)).toBeVisible()
   await page.getByRole('button',{name:'Geri yükle',exact:true}).click()
@@ -958,7 +959,7 @@ test('P6 static pages and allowed direct tool entry',async({page,context})=>{
  await page.getByRole('link',{name:'Aracı aç'}).click()
  await expect(page.getByRole('heading',{name:'Rehber Köprüsü'})).toBeVisible()
  await page.goto('/claudevizit/?tool=__proto__')
- await expect(page.getByRole('heading',{name:'Kartvizitler',exact:true})).toBeVisible()
+ await expect(page.getByRole('heading',{name:'Bugün ne yapmak istiyorsunuz?',exact:true})).toBeVisible()
  const nojs=await context.browser()!.newContext({javaScriptEnabled:false})
  try{const p=await nojs.newPage();await p.goto('http://127.0.0.1:4173/claudevizit/en/vcf-converter/');await expect(p.getByRole('heading',{name:'VCF, CSV and Excel converter'})).toBeVisible()}finally{await nojs.close()}
 })
@@ -969,7 +970,7 @@ test('R1-FINAL stale editor does not overwrite newer contact',async({page,contex
  await page.getByRole('button',{name:'Düzenle',exact:true}).click()
  await reveal(page,'Notlar ve etiketler');await page.getByLabel('Notlar',{exact:true}).fill('Older draft')
  const other=await context.newPage()
- try{await other.goto('http://127.0.0.1:4173/claudevizit/')
+ try{await other.goto('http://127.0.0.1:4173/claudevizit/?tool=archive')
  await other.getByRole('button',{name:/Synthetic Concurrent Örnek/}).click()
  await other.getByRole('button',{name:'Düzenle',exact:true}).click()
  await reveal(other,'Notlar ve etiketler');await other.getByLabel('Notlar',{exact:true}).fill('Newer committed note')
@@ -1191,7 +1192,7 @@ test('P8 event text candidates retain existing contact and handle multiple draft
  await page.getByRole('button',{name:'Düzenle ve kaydet',exact:true}).click()
  await page.getByRole('button',{name:'Kaydet',exact:true}).click()
  await nav(page,'Kartvizitler').click()
- await page.getByLabel('Etkinliğe göre filtrele').selectOption({label:'P8 Fair'})
+ await reveal(page,'Arşiv yönetimi');await page.getByLabel('Etkinliğe göre filtrele').selectOption({label:'P8 Fair'})
  await expect(page.getByRole('button',{name:/^Example Contact Örnek/})).toBeVisible()
  await expect(page.getByRole('button',{name:/^Second Person second@example.test/})).toBeVisible()
 })
@@ -1299,7 +1300,7 @@ test('P10 suggested quadrilateral, manual corner and original restore',async({pa
  await home(page);await nav(page,'Tara').click();await reveal(page,'Diğer ekleme yöntemleri');await page.getByRole('button',{name:/^Cihazda Tara/}).click()
  const image=Buffer.from(await page.evaluate(()=>{const c=document.createElement('canvas');c.width=900;c.height=600;const x=c.getContext('2d')!;x.fillStyle='#282828';x.fillRect(0,0,900,600);x.fillStyle='#fff';x.beginPath();x.moveTo(140,120);x.lineTo(780,90);x.lineTo(740,480);x.lineTo(175,500);x.closePath();x.fill();x.fillStyle='#111';x.font='34px Arial';x.fillText('SYNTHETIC CONTACT',220,230);return c.toDataURL('image/png').split(',')[1]}),'base64')
  await page.getByLabel('Kartvizit görselleri').setInputFiles({name:'perspective.png',mimeType:'image/png',buffer:image})
- await expect(page.getByRole('button',{name:'Öneriyi uygula',exact:true})).toBeVisible()
+ await reveal(page,'Görüntüyü düzelt');await expect(page.getByRole('button',{name:'Öneriyi uygula',exact:true})).toBeVisible()
  await expect(page.locator('.corner-preview polygon')).toBeVisible()
  await page.getByRole('button',{name:'Öneriyi uygula',exact:true}).click()
  await expect(page.getByRole('button',{name:'Orijinale dön',exact:true})).toBeVisible()
@@ -1342,7 +1343,7 @@ test('P11 offline Claude manual output review, edit, exclusion and local fallbac
   expect(result.cards).toHaveLength(1)
   expect(result.cards[0]).toMatchObject({fullName:'P11 Örnek',company:'Reviewed',scanEngine:'claude',ocrConfidence:null})
   await page.getByRole('button',{name:'Yerel OCR’a dön'}).click()
-  await expect(page.getByRole('button',{name:'Cihazda Tara',exact:true})).toHaveAttribute('aria-pressed','true')
+  await expect(page.getByRole('button',{name:'Galeriden seç'})).toBeVisible()
 })
 
 test('P12 switching scan methods cancels old worker without opening stale editor',async({page})=>{
