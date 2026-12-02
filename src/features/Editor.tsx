@@ -89,8 +89,8 @@ export function Editor({existingCard=false,eventId,metricId,initial,previews,t,c
     <section className="panel screen-flow">
       <h2>{t('Kimlik ve şirket','Identity and company')}</h2>
       <div className="form-grid">
-      {keys.map((key,i)=><label key={key}>{names[i]} <span id={key+'-review'}>{mark(key)}</span><input aria-label={names[i]} aria-describedby={draft.fieldConfidence[key]<80?key+'-review':undefined} maxLength={1500} value={draft[key]} autoComplete={autocomplete[i]} onChange={e=>update(key,e.target.value)}/></label>)}
-      </div>
+      {keys.map((key,i)=>({key,i})).filter(({key})=>key==='fullName'||key==='company'||(key!=='firstName'&&key!=='lastName'&&!!initial[key])).map(({key,i})=><label key={key}>{names[i]} <span id={key+'-review'}>{mark(key)}</span><input aria-label={names[i]} aria-describedby={draft.fieldConfidence[key]<80?key+'-review':undefined} maxLength={1500} value={draft[key]} autoComplete={autocomplete[i]} onChange={e=>update(key,e.target.value)}/></label>)}
+      </div><details><summary>{t('Diğer kimlik bilgileri','Other identity details')}</summary><div className="form-grid">{keys.map((key,i)=>({key,i})).filter(({key})=>key==='firstName'||key==='lastName'||((key==='department'||key==='jobTitle')&&!initial[key])).map(({key,i})=><label key={key}>{names[i]} <span id={key+'-review'}>{mark(key)}</span><input aria-label={names[i]} maxLength={1500} value={draft[key]} autoComplete={autocomplete[i]} onChange={e=>update(key,e.target.value)}/></label>)}</div></details>
     </section>
     <section className="panel screen-flow">
       <h2>{t('İletişim','Contact')}</h2>
@@ -116,15 +116,15 @@ export function Editor({existingCard=false,eventId,metricId,initial,previews,t,c
         </div>)}
       </div>
     </section>
-    <section className="panel screen-flow">
-      <h2>{t('Notlar ve etiketler','Notes and tags')}</h2>
+    <details className="panel"><summary>{t('Notlar ve etiketler','Notes and tags')}</summary>
       <div className="form-grid">
       <label>{t('Etiketler, virgülle ayırın','Tags, separated by commas')}<input value={draft.tags.join(',')} onChange={e=>update('tags',e.target.value.split(','))}/></label>
       <label>{t('Notlar','Notes')}<textarea rows={3} value={draft.notes} onChange={e=>update('notes',e.target.value)}/></label>
-      <label className="check"><input type="checkbox" checked={draft.needsReview} onChange={e=>update('needsReview',e.target.checked)}/>{t('Daha sonra kontrol et','Review later')}</label>
+
       </div>
       {draft.rawOcrText&&<details><summary><FileText size={16}/>{t('Ham OCR metni','Raw OCR text')}</summary><pre>{draft.rawOcrText}</pre></details>}
-    </section>
+    </details>
+      <label className="check"><input type="checkbox" checked={draft.needsReview} onChange={e=>update('needsReview',e.target.checked)}/>{t('Daha sonra kontrol et','Review later')}</label>
     {!!candidate.length&&<section className="panel duplicate screen-flow">
       <div role="alert"><h2><TriangleAlert/>{t('Benzer kayıt bulundu','Similar record found')}</h2></div>
       <label>{t('Mevcut kayıt','Existing record')}<select value={target} onChange={e=>setTarget(e.target.value)}>{candidate.map(c=><option key={c.id} value={c.id}>{labelOf(c)} {c.company&&' · '+c.company} {(c.emailAddresses[0]||c.phoneNumbers[0]?.number)&&' · '+(c.emailAddresses[0]||c.phoneNumbers[0].number)}</option>)}</select></label>

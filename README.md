@@ -2,7 +2,7 @@
 
 Claudevizit, fotoğraf, PDF, belge, kartvizit ve profesyonel iş akışlarını cihazınızda hazırlamanıza yardımcı olan gizlilik odaklı, çevrimdışı çalışabilen, mobil öncelikli bir PWA’dır. Hesap gerekmez.
 
-**Ana sayfa** için marka düğmesini, tüm kategoriler ve ihtiyaç odaklı arama için **Araçlar** bölümünü kullanın. Yerel kartvizit arşivi mevcut başlangıç adresinde korunur. Favori ve son kullanılan araçlar yalnız araç kimliklerini saklar. OCR/PDF kaynakları ayrı hazırlanabilir; harici Claude işlemleri internet ve açık kullanıcı seçimi gerektirir.
+**Ana sayfa** dört günlük işlemle açılır. **Kartvizitler** yerel arşivi, **Araçlar** Standart ve Gelişmiş kataloğu açar. Tüm araçlarda arama iki görünümde de kullanılabilir. Eski kayıtlar ve doğrudan araç adresleri korunur; arşiv için `?tool=archive` kullanılabilir. Favori ve son kullanılan araçlar yalnız araç kimliklerini saklar. OCR/PDF kaynakları ayrı hazırlanabilir; harici Claude işlemleri internet ve açık kullanıcı seçimi gerektirir.
 
 - [Kaynak deposu](https://github.com/duayenalper/claudevizit)
 - [GitHub Pages yayın hedefi](https://duayenalper.github.io/claudevizit/)

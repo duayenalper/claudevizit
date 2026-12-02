@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises'
 const root='/claudevizit/'
 async function open(page:Page,tool='compress'){
  await page.goto(root+'?tool='+tool)
- await expect(page.getByRole('heading',{name:'Görsel araçları'})).toBeVisible()
+ await expect(page.getByRole('heading',{name:/Fotoğrafı küçült|Fotoğraf sıkıştır|Fotoğraf boyutlandır|Format değiştir/})).toBeVisible()
 }
 async function fixture(page:Page,format='image/png',width=640,height=480,noise=false){
  return Buffer.from(await page.evaluate(({format,width,height,noise})=>{
@@ -48,8 +48,8 @@ test('P13 compression, target and real JPEG bytes with offline processing',async
  await page.getByLabel('Hedef boyut (KB)').fill('0.001')
  await process(page);await expect(page.getByText(/Hedefe ulaşılamadı/)).toBeVisible()
  await context.setOffline(false)
- page.once('dialog',d=>d.accept());await page.getByRole('navigation').getByRole('button',{name:'Tara',exact:true}).filter({visible:true}).click()
- await expect(page.getByRole('button',{name:'Cihazda Tara',exact:true})).toBeVisible()
+ page.once('dialog',d=>d.accept());await page.getByRole('navigation').getByRole('button',{name:'Ana sayfa',exact:true}).filter({visible:true}).click();await page.getByRole('button',{name:/^Kartvizit tara Kamerayla/}).click()
+ await expect(page.getByRole('button',{name:'Galeriden seç'})).toBeVisible()
 })
 test('P13 PNG JPEG conversion, background, resize and real dimensions',async({page})=>{
  await open(page,'convert');const source=await fixture(page);await input(page,source)
@@ -75,7 +75,7 @@ test('P13 bad file, cancellation, mobile layout and direct SEO entry',async({pag
  await page.goto(root+'fotograf-1-mb/')
  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://duayenalper.github.io/claudevizit/fotograf-1-mb/')
  await page.getByRole('link',{name:'Aracı aç'}).click()
- await expect(page.getByRole('button',{name:'Hedef boyuta küçült'})).toHaveAttribute('aria-pressed','true')
+ await expect(page.getByRole('heading',{name:'Fotoğrafı küçült'})).toBeVisible()
  await page.getByLabel('Görsel dosyası').setInputFiles({name:'bad.png',mimeType:'image/png',buffer:Buffer.from('bad')})
  await expect(page.getByRole('alert')).toBeVisible()
  await input(page,await fixture(page,'image/png',1800,1600,true))
@@ -109,7 +109,7 @@ test('P13 offline tool entry, preview URL cleanup and no archive writes',async({
  })
  await page.goto(root);await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller))
  await context.setOffline(true);await page.goto(root+'?tool=resize')
- await expect(page.getByRole('heading',{name:'Görsel araçları'})).toBeVisible()
+ await expect(page.getByRole('heading',{name:/Fotoğrafı küçült|Fotoğraf sıkıştır|Fotoğraf boyutlandır|Format değiştir/})).toBeVisible()
  const source=await fixture(page,'image/png',240,180)
  await input(page,source);await process(page)
  const output=page.getByTestId('image-result');expect(await output.getAttribute('data-width')).toBe('120');expect(await output.getAttribute('data-height')).toBe('90')

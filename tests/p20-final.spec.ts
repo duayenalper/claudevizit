@@ -8,7 +8,7 @@ async function download(page:Page,name='Download'){
  const pending=page.waitForEvent('download');await page.getByRole('button',{name,exact:true}).click();return readFile((await (await pending).path())!)
 }
 test('P20-FINAL protect dirty demo, decline navigation and browser back, confirm clear',async({page})=>{
- await open(page,'home');await page.getByRole('button',{name:/Reduce to target size/}).first().click()
+ await open(page,'home');await page.getByRole('button',{name:/Reduce photo size/}).first().click()
  await page.getByRole('button',{name:'Use sample image'}).click()
  await expect(page.getByTestId('image-source')).toContainText('claudevizit-demo-photo.png')
  page.once('dialog',d=>d.dismiss());await page.getByRole('button',{name:'Back to tools'}).click()
@@ -100,8 +100,7 @@ test('S07 template settings, sample execution, save/reload, rerun and JSON impor
 
 test('S09 one prepared offline context for PDF, image, OCR, workflow, card and Claude boundary',async({page,context})=>{
  await page.goto(root)
- await page.getByRole('navigation').getByRole('button',{name:'Tara',exact:true}).filter({visible:true}).click()
- await page.getByRole('button',{name:'Cihazda Tara',exact:true}).click()
+ await page.getByRole('button',{name:/^Kartvizit tara Kamerayla/}).click()
  await page.getByRole('button',{name:'OCR kaynaklarını indir'}).click()
  await expect(page.getByText('Çevrimdışı tarama hazır',{exact:true})).toBeVisible({timeout:60000})
  await open(page,'pdf-create');await page.getByRole('button',{name:'Prepare PDF resources'}).click();await expect(page.getByText('PDF resources prepared.',{exact:true})).toBeVisible({timeout:90000})
@@ -120,7 +119,7 @@ test('S09 one prepared offline context for PDF, image, OCR, workflow, card and C
   expect(Object.keys(unzipSync(await download(page,'Download successful ZIP')))).toHaveLength(1)
   await open(page,'scan');await page.getByRole('button',{name:'Use sample card'}).click();await page.getByRole('button',{name:'Start scan'}).click()
   await expect(page.getByLabel('Full name',{exact:true})).not.toHaveValue('',{timeout:90000})
-  await page.getByRole('navigation').getByRole('button',{name:'Scan',exact:true}).filter({visible:true}).click()
+  await page.getByRole('navigation').getByRole('button',{name:'Home',exact:true}).filter({visible:true}).click();await page.getByRole('button',{name:/^Scan business card Take or choose/}).click();await page.getByText('Other ways to add',{exact:true}).click()
   await page.getByRole('button',{name:/^JSON transfer/}).click();await expect(page.getByText(/No internet connection/)).toBeVisible()
  }finally{await context.setOffline(false)}
 })
@@ -153,8 +152,8 @@ test('P20-FINAL image download does not discharge edited document text',async({p
  await expect(page.getByTestId('document-dimensions')).toBeVisible()
  await page.getByLabel('Editable text').fill('Unsaved reviewed OCR text')
  await download(page,'Download image')
- page.once('dialog',d=>d.dismiss());await page.getByRole('button',{name:'Image tools',exact:true}).click()
+ page.once('dialog',d=>d.dismiss());await page.getByRole('button',{name:'Tools',exact:true}).click()
  await expect(page.getByLabel('Editable text')).toHaveValue('Unsaved reviewed OCR text')
  expect((await download(page,'Download combined TXT')).toString()).toBe('Unsaved reviewed OCR text')
- await page.getByRole('button',{name:'Image tools',exact:true}).click();await expect(page.getByRole('searchbox')).toBeVisible()
+ await page.getByRole('button',{name:'Tools',exact:true}).click();await expect(page.getByRole('searchbox')).toBeVisible()
 })

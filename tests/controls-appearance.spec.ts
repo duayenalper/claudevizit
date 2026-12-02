@@ -4,7 +4,7 @@ const app = '/claudevizit/'
 
 async function navigate(page: Page, name: string) {
   await page.goto(app + '?tool=home&lang=en')
-  await page.getByRole('navigation').getByRole('button', { name, exact: true }).filter({ visible: true }).click()
+  await (name==='Settings'?page.getByRole('button',{name,exact:true}).filter({visible:true}).first():page.getByRole('navigation').getByRole('button',{name,exact:true}).filter({visible:true})).click()
 }
 
 function colors(page: Page) {
@@ -105,5 +105,5 @@ test('reduced motion preserves activation and disabled actions stay inert', asyn
     }
   })).toEqual({ transform: 'none', scale: 'none', animating: false })
   await page.mouse.up()
-  await expect(page.getByRole('button', { name: /^Scan on device/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Choose photos' })).toBeVisible()
 })

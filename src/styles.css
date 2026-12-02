@@ -457,3 +457,16 @@ main input[type="checkbox"] { width: 24px; height: 24px; }
   button[aria-pressed="true"], button[aria-current="page"] { border: 2px solid Highlight; }
   .tool-hero-art { display: none; }
 }
+
+.header-actions { display:flex; align-items:center; gap:10px; }
+.daily-actions { display:grid; gap:12px; max-width:720px; }
+.daily-actions button { justify-content:flex-start; text-align:left; min-height:58px; padding:16px; }
+.daily-actions .daily-primary { min-height:104px; gap:16px; }
+.daily-actions span { display:grid; gap:4px; }
+.daily-actions small { font-weight:400; opacity:.9; }
+.daily-actions .daily-primary svg { width:28px; height:28px; }
+.tool-category-panel summary { font-weight:700; }
+.tool-category-panel .tool-grid { margin-top:14px; }
+.advanced-image-options > :not(summary) { margin-top:12px; }
+.archive-secondary { margin-top:16px; }
+@media(max-width:767px) { .bottom-nav { grid-template-columns:repeat(3,minmax(0,1fr)); } }
