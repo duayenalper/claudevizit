@@ -135,3 +135,7 @@ Araçlar → İş Akışları: web görselleri, ürün fotoğrafları, metadata 
 
 ### Eğitim materyali hazırlama (P19)
 Araçlar → Eğitim materyali hazırlama: PDF/görsel seçimi, manuel soru kırpma, PNG optimizasyonu, cevap anahtarı ve Duayen PDF’in mevcut soru bankası ZIP v1 aktarımı. [Rehber](docs/EDUCATIONAL-MATERIALS.md).
+
+## P20-FINAL
+
+The shared temporary-work guard prompts before discarding unsaved tool work; output download/transfer is explicit. Do not rely on autosave or recovery after browser/OS termination. Synthetic samples are generated locally on demand and never auto-saved. See [Roadmap 3 software acceptance](docs/ROADMAP-3-FINAL.md), [P20 evidence](docs/P20-ACCEPTANCE.md) and [external device checklist](docs/DEVICE-ACCEPTANCE-TESTS.md).

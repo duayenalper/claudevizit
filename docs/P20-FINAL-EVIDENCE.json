@@ -1,0 +1,299 @@
+{
+  "date": "2026-12-02",
+  "sourceTestCommit": "2924fc218fac138ff6f361b8982d6ca02b281c2f",
+  "remoteEquivalent": "da93a335357bd4907861c621b5366071f5b7777b",
+  "tree": "12f1d89b4d6e08172dd587d45c216a90b3c89b93",
+  "receiverCommit": "d5774567eba8c8d23ae00c4e16c98838791b09ab",
+  "browser": "Chromium desktop and Pixel 7 emulation, isolated contexts",
+  "unit": {
+    "passed": 210,
+    "total": 210
+  },
+  "e2e": {
+    "passed": 214,
+    "total": 214,
+    "workers": 3,
+    "duration": "3.6m"
+  },
+  "benchmark": {
+    "standardOcr": "48/49",
+    "challengeOcr": "40/48",
+    "documentCERPercent": 0.7272727272727273,
+    "documentWERPercent": 3.246753246753247,
+    "allP12toP19": "PASS",
+    "batch": [
+      {
+        "count": 1,
+        "elapsedMs": 88.09087599999998,
+        "done": 1
+      },
+      {
+        "count": 10,
+        "elapsedMs": 315.03753499999993,
+        "done": 10
+      },
+      {
+        "count": 25,
+        "elapsedMs": 1239.969881,
+        "done": 25
+      },
+      {
+        "count": 50,
+        "elapsedMs": 4993.477136,
+        "done": 50
+      },
+      {
+        "count": 100,
+        "elapsedMs": 2816.1596610000015,
+        "done": 100
+      }
+    ],
+    "workflow": [
+      {
+        "count": 10,
+        "elapsedMs": 2051.159925,
+        "summary": {
+          "selected": 10,
+          "processed": 10,
+          "done": 10,
+          "failed": 0,
+          "cancelled": 0,
+          "input": 385090,
+          "successfulInput": 385090,
+          "output": 76080,
+          "ms": 1796.5999999996275
+        }
+      },
+      {
+        "count": 25,
+        "elapsedMs": 2501.769363,
+        "summary": {
+          "selected": 25,
+          "processed": 25,
+          "done": 25,
+          "failed": 0,
+          "cancelled": 0,
+          "input": 962725,
+          "successfulInput": 962725,
+          "output": 497775,
+          "ms": 2271.5999999996275
+        }
+      },
+      {
+        "count": 50,
+        "elapsedMs": 5071.5931740000005,
+        "summary": {
+          "selected": 50,
+          "processed": 50,
+          "done": 50,
+          "failed": 0,
+          "cancelled": 0,
+          "input": 3021050,
+          "successfulInput": 3021050,
+          "output": 957150,
+          "ms": 4845.5999999996275
+        }
+      },
+      {
+        "count": 25,
+        "elapsedMs": 2541.0712029999995,
+        "summary": {
+          "selected": 25,
+          "processed": 25,
+          "done": 25,
+          "failed": 0,
+          "cancelled": 0,
+          "input": 962725,
+          "successfulInput": 962725,
+          "output": 497775,
+          "ms": 2209.0000000018626
+        }
+      }
+    ],
+    "education": [
+      {
+        "count": 5,
+        "packageMs": 117.68048100000033
+      },
+      {
+        "count": 10,
+        "packageMs": 131.29046900000048
+      },
+      {
+        "count": 25,
+        "packageMs": 110.09460800000033
+      },
+      {
+        "count": 50,
+        "packageMs": 297.3572179999992
+      }
+    ]
+  },
+  "build": {
+    "mainKB": 489.28,
+    "gzipKB": 158.06,
+    "cssKB": 35.25,
+    "precacheKiB": 2419.65,
+    "precacheEntries": 135,
+    "artifactKB": 464.8,
+    "seoCanonical": 89,
+    "uniqueDescriptions": 88
+  },
+  "audit": {
+    "primaryPerProfile": 476,
+    "additionalSubroute": 84,
+    "modalFocus": 4,
+    "overflow": 0
+  },
+  "scenarios": [
+    {
+      "id": "S01",
+      "testFile": "tests/p20-product.spec.ts",
+      "test": "historic root quick actions",
+      "input": "synthetic PNG",
+      "expected": "actual JPEG \u2264500000 bytes and download",
+      "actual": "actual JPEG \u2264500000 bytes and download",
+      "status": "PASS"
+    },
+    {
+      "id": "S02",
+      "testFile": "tests/p20-final.spec.ts",
+      "test": "S02 demo photos to PDF",
+      "input": "two synthetic PNGs and another PDF",
+      "expected": "create, merge actual output, split ordered pages, independently reopen",
+      "actual": "create, merge actual output, split ordered pages, independently reopen",
+      "status": "PASS"
+    },
+    {
+      "id": "S03",
+      "testFile": "tests/p20-final.spec.ts",
+      "test": "S03 sample document OCR",
+      "input": "synthetic text canvas",
+      "expected": "perspective/filter OCR, edited text TXT and actual PDF",
+      "actual": "perspective/filter OCR, edited text TXT and actual PDF",
+      "status": "PASS"
+    },
+    {
+      "id": "S04",
+      "testFile": "tests/p20-final.spec.ts",
+      "test": "S04 verified metadata cleanup",
+      "input": "privacy-synthetic.json JPEG",
+      "expected": "metadata absence and opaque pixel replacement",
+      "actual": "metadata absence and opaque pixel replacement",
+      "status": "PASS"
+    },
+    {
+      "id": "S05",
+      "testFile": "tests/app.spec.ts",
+      "test": "S05 demo card scan",
+      "input": "synthetic card canvas",
+      "expected": "edited OCR, duplicate merge, tag/follow-up, VCF/CSV and backup",
+      "actual": "edited OCR, duplicate merge, tag/follow-up, VCF/CSV and backup",
+      "status": "PASS"
+    },
+    {
+      "id": "S06",
+      "testFile": "tests/p20-final.spec.ts",
+      "test": "S06 web workflow demo",
+      "input": "synthetic image and invalid file",
+      "expected": "partial failure retry, decoded WebP dimensions and ZIP",
+      "actual": "partial failure retry, decoded WebP dimensions and ZIP",
+      "status": "PASS"
+    },
+    {
+      "id": "S07",
+      "testFile": "tests/p20-final.spec.ts",
+      "test": "S07 template settings",
+      "input": "synthetic image and template",
+      "expected": "sample, save/reload, rerun PNG, JSON export/import",
+      "actual": "sample, save/reload, rerun PNG, JSON export/import",
+      "status": "PASS"
+    },
+    {
+      "id": "S08",
+      "testFile": "tests/education-tools.spec.ts + scripts/p19-duayen-integration.mjs",
+      "test": "S08 PDF crop five questions",
+      "input": "synthetic PDF cropped five questions",
+      "expected": "order 2,1,3,4,5 and answers C,A,B,D,E; real receiver offline correct/wrong feedback",
+      "actual": "order 2,1,3,4,5 and answers C,A,B,D,E; real receiver offline correct/wrong feedback",
+      "status": "PASS"
+    },
+    {
+      "id": "S09",
+      "testFile": "tests/p20-final.spec.ts",
+      "test": "S09 one prepared offline context",
+      "input": "synthetic PDF, image, OCR and card",
+      "expected": "offline outputs, card OCR and external boundary",
+      "actual": "offline outputs, card OCR and external boundary",
+      "status": "PASS"
+    },
+    {
+      "id": "S10",
+      "testFile": "tests/p12-update.ts",
+      "test": "P20_FINAL_UPDATE=1 (P19 baseline dist \u2192 P20)",
+      "input": "isolated synthetic contact/follow-up/template",
+      "expected": "retained data, backup/restore, offline reopen",
+      "actual": "retained data, backup/restore, offline reopen",
+      "status": "PASS"
+    }
+  ],
+  "cold": [
+    {
+      "width": 390,
+      "time": 149,
+      "workerRequests": [],
+      "resources": 7
+    },
+    {
+      "width": 390,
+      "time": 247,
+      "workerRequests": [],
+      "resources": 7
+    },
+    {
+      "width": 390,
+      "time": 121,
+      "workerRequests": [],
+      "resources": 7
+    },
+    {
+      "width": 1440,
+      "time": 171,
+      "workerRequests": [],
+      "resources": 7
+    },
+    {
+      "width": 1440,
+      "time": 172,
+      "workerRequests": [],
+      "resources": 7
+    },
+    {
+      "width": 1440,
+      "time": 165,
+      "workerRequests": [],
+      "resources": 7
+    }
+  ],
+  "receiver": {
+    "offlineSolve": true,
+    "orderedNumbers": [
+      2,
+      1,
+      3,
+      4,
+      5
+    ],
+    "answers": [
+      "C",
+      "A",
+      "B",
+      "D",
+      "E"
+    ],
+    "demoImportMs": 62.367468,
+    "multiImportMs": 87.012674,
+    "multiImageMatch": true,
+    "invalidRejected": 4
+  }
+}

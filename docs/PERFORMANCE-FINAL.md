@@ -16,3 +16,17 @@ Three cold browser contexts for each profile/build, local preview, concurrent te
 Final discovery screenshots measured at 1440 and 390 px: home height 922/1415 px; tool center 2471/4885 px, no horizontal overflow. Seven-width automated check passed. Existing large resource restrictions unchanged.
 
 Follow-up route fix final build above; load timings are the immediately preceding snapshot with main 488.00 kB, not a second measured route-fix timing.
+
+## P20-FINAL final production build
+
+| Metric | P20 reference | Final | Delta |
+|---|---:|---:|---:|
+| Main JS kB | 488.25 | 489.28 | +1.03 |
+| Main gzip kB | 157.60 | 158.06 | +0.46 |
+| CSS kB | 35.06 | 35.25 | +0.19 |
+| Precache KiB | 2414.96 | 2419.65 | +4.69 |
+| Precache entries | 134 | 135 | +1 |
+| Artifact JS kB | 464.80 | 464.80 | 0 |
+| Lazy demo module kB | — | 1.22 (0.77 gzip) | lazy |
+
+Six cold Chromium browser contexts, local preview, concurrent test load: median initial archive heading 149 ms at 390 px and 171 ms at 1440 px, seven requests each; no PDF/OCR worker resource requests before archive heading. Not a physical device timing or statistically strong comparison. OCR benchmark no accuracy regression; source/outputs and resource limits remain unchanged.

@@ -17,3 +17,5 @@
 - P19 uses Duayen PDF native bank ZIP v1 only; never invent receiver fields, confuse bank with program/backup or modify receiver repo. Preserve question identity and explicit answer key, verified PNG paths, bounded temporary sources and output. See DUAYEN-PDF-INTEGRATION.md.
 
 - P20 product discovery uses ToolCenter and the existing route allowlist; do not create duplicate engines or persist selected files in favorites/recent history. Keep legacy URL/archive entry and explicit temporary-session warning. Report automated, deployment, physical and real-user acceptance independently; see docs/P20-ACCEPTANCE.md.
+
+- P20-FINAL: preserve the in-memory temporary-work registry, explicit discard confirmation, separate document image/text delivery snapshots, and lazy original demo generation. Stop/restart tests before source changes; record the exact tested tree, actual receiver and two-build update evidence. Never infer deployment or external acceptance from a local PASS.

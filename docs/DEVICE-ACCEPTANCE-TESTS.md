@@ -54,3 +54,5 @@ P19: see P19-DEVICE-ACCEPTANCE.md; actual isolated browser receiver acceptance i
 | P20-D7 | Later | all | larger allowed synthetic batches, zoom, screen reader | timings, limits, screenshots of failures |
 
 Use isolated browser profiles, keep originals, avoid real sensitive data. Record device/OS/browser, commit and exact failed step; do not count unperformed tests.
+
+P20-FINAL external priorities refined: first iPhone 13 Safari then installed PWA; Android Chrome then installed PWA. On each record actual camera capture, file chooser/download and system share, VCF OS import, multi-tool offline reopen and SW update preserving records/templates; then large PDF within existing limits and memory pressure. Test native share cancellation separately. Real Claude Artifact must verify actual host/manual JSON transfer and explicit archive consent. Record OS/browser/build/screenshots without sensitive data; emulation remains separate. All physical tests pending.

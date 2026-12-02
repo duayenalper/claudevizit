@@ -14,3 +14,5 @@ Historical automated acceptance evidence is not fresh physical acceptance.
 | P18 | workflows and presets | P18-ACCEPTANCE.md; conditional operations limited |
 | P19 | material preparation and bank ZIP | P19-ACCEPTANCE.md; receiver browser verified at d577456, physical pending |
 | P20 | catalog, discovery, offline help | P20-ACCEPTANCE.md; current gates separate |
+
+P20-FINAL: shared temporary guard, six synthetic demo routes, 320 px native input/fieldset fix, all ten chained journeys, same-tree 214/214 desktop/mobile E2E, unchanged OCR metrics, real Duayen PDF receiver and P19→P20 update PASS. Software acceptance is separate from final CI, main/Pages and external validation.
