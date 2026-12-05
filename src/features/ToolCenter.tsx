@@ -66,7 +66,7 @@ const groups=[
 ] as const
 const entries=groups.flatMap(([tr,en,Icon,items])=>items.map(([id,title,english,keywords])=>({id,title,english,keywords,tr,en,Icon,accent:Icon===FileText?'coral':Icon===ScanLine?'jade':undefined})))
 const popular=['scan','target','pdf-create','text-ocr']
-const standard=new Set(['scan','target','pdf-create','text-ocr','document','pdf-merge','pdf-split','pdf-compress','convert','resize','compress','pdf-text','pdf-render','multi-document','pdf-edit','archive','my-card','bridge','settings','education'])
+const standard=new Set(['scan','target','pdf-create','text-ocr','document','pdf-merge','pdf-split','pdf-compress','convert','resize','compress','pdf-text','pdf-render','multi-document','pdf-edit','archive','my-card','bridge','settings','education','prepare-document'])
 const normalize=(s:string)=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu,'').replace(/ı/g,'i')
 function load(key:string):string[]{try{const value:unknown=JSON.parse(localStorage.getItem(key)??'[]');return Array.isArray(value)?value.filter((id):id is string=>typeof id==='string'&&entries.some(e=>e.id===id)).slice(0,entries.length):[]}catch{return []}}
 function save(key:string,value:string[]){try{localStorage.setItem(key,JSON.stringify(value))}catch{/* optional preferences */}}

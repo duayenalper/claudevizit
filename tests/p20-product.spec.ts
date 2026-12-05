@@ -60,8 +60,9 @@ test('standard home, direct scanning and advanced global search',async({page})=>
  test('category order and advanced tools match their file type',async({page})=>{
  await page.goto('/claudevizit/?tool=tools&lang=tr')
  await expect(page.locator('.tool-category-panel > summary')).toHaveText(['Kartvizit ve kişiler','Görsel araçları','PDF araçları','Belge tarama ve metin','Eğitim materyalleri'])
+ await expect(page.getByRole('button',{name:'Evrak hazırla Belge tarama ve metin'})).toBeVisible()
  await page.getByRole('button',{name:'Gelişmiş',exact:true}).click()
- await expect(page.locator('.tool-category-panel > summary')).toHaveText(['Görsel araçları','PDF araçları','Belge tarama ve metin','Toplu işlemler','Hazır iş akışları'])
+ await expect(page.locator('.tool-category-panel > summary')).toHaveText(['Görsel araçları','PDF araçları','Toplu işlemler','Hazır iş akışları'])
  await page.locator('.tool-category select').selectOption('PDF araçları')
  await expect(page.getByRole('button',{name:'PDF belge bilgilerini temizle PDF araçları'})).toBeVisible()
  })
