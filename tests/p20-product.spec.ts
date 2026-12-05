@@ -54,5 +54,14 @@ test('standard home, direct scanning and advanced global search',async({page})=>
  await page.getByRole('button',{name:'Gelişmiş',exact:true}).click()
  await expect(page.locator('summary').filter({hasText:'Toplu işlemler'})).toBeVisible()
  await page.getByRole('searchbox').fill('filigran')
- await expect(page.getByRole('button',{name:'Filigran ekle Belge ve gizlilik'})).toBeVisible()
+ await expect(page.getByRole('button',{name:'Filigran ekle Görsel araçları'})).toBeVisible()
 })
+
+ test('category order and advanced tools match their file type',async({page})=>{
+ await page.goto('/claudevizit/?tool=tools&lang=tr')
+ await expect(page.locator('.tool-category-panel > summary')).toHaveText(['Kartvizit ve kişiler','Görsel araçları','PDF araçları','Belge tarama ve metin','Eğitim materyalleri'])
+ await page.getByRole('button',{name:'Gelişmiş',exact:true}).click()
+ await expect(page.locator('.tool-category-panel > summary')).toHaveText(['Görsel araçları','PDF araçları','Belge tarama ve metin','Toplu işlemler','Hazır iş akışları'])
+ await page.locator('.tool-category select').selectOption('PDF araçları')
+ await expect(page.getByRole('button',{name:'PDF belge bilgilerini temizle PDF araçları'})).toBeVisible()
+ })
