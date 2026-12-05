@@ -1,7 +1,7 @@
 import {useState} from 'react'
 import type {Translate} from '../i18n'
 import {urlQrCanvas} from '../services/my-card-render'
-export const productUrl='https://duayenalper.github.io/claudevizit/'
+export const productUrl=import.meta.env.VITE_PUBLIC_URL||'https://duayenalper.github.io/claudevizit/'
 export function Discovery({t,discover}:{t:Translate;discover:(page:'archive'|'bridge'|'personal'|'networking'|'insights')=>void}){
  const [qr,setQr]=useState(''),[message,setMessage]=useState('')
  async function copy(){try{await navigator.clipboard.writeText(productUrl);setMessage(t('Kopyalandı.','Copied.'))}catch{setMessage(t('Bağlantıyı seçip kopyalayın.','Select and copy the link.'))}}

@@ -1,6 +1,7 @@
 import {readFile,stat} from 'node:fs/promises'
 import assert from 'node:assert/strict'
-const base='https://duayenalper.github.io/claudevizit/'
+const base=process.env.VITE_PUBLIC_URL||'https://duayenalper.github.io/claudevizit/'
+const pathBase=new URL(base).pathname
 const sitemap=await readFile('dist/sitemap.xml','utf8')
 const urls=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1])
 assert.equal(urls.length,89);assert.equal(new Set(urls).size,89)
@@ -17,7 +18,7 @@ for(const url of urls){
  for(const [,lang,other] of alternates){assert.ok(urls.includes(other));const page=await readFile('dist/'+other.slice(base.length)+'index.html','utf8');assert.ok(page.includes('lang="'+lang+'"'));assert.ok(page.includes('href="'+url+'"'))}
  const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)?.[1]??'null')
  assert.equal(schema['@type'],'WebApplication');assert.equal(schema.url,base)
- for(const [,path] of html.matchAll(/(?:href|src)="\/claudevizit\/([^"?#]*)(?:\?[^"]*)?"/g)){const local='dist/'+path;assert.ok((await stat(path.endsWith('/')||!path?local+'index.html':local)).isFile())}
+ for(const [,href] of html.matchAll(/(?:href|src)="(\/[^"?#]*)(?:\?[^"]*)?"/g)){if(!href.startsWith(pathBase))continue;const path=href.slice(pathBase.length);const local='dist/'+path;assert.ok((await stat(path.endsWith('/')||!path?local+'index.html':local)).isFile())}
  const image=html.match(/property="og:image" content="([^"]+)"/)?.[1];assert.ok(image?.startsWith(base));assert.ok((await stat('dist/'+image.slice(base.length))).isFile())
 }
 assert.ok((await readFile('dist/robots.txt','utf8')).includes(base+'sitemap.xml'))

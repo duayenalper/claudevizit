@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  pages: read
 concurrency:
   group: claudevizit-pages-${{ github.ref }}
   cancel-in-progress: true
@@ -26,6 +27,15 @@ jobs:
       - run: npm run build:artifact
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
+      - uses: actions/configure-pages@v5
+        id: pages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+      - name: Build custom-domain root
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && steps.pages.outputs.base_path == ''
+        env:
+          VITE_DEPLOY_ROOT: '1'
+          VITE_PUBLIC_URL: ${{ steps.pages.outputs.origin }}/
+        run: npm run build
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

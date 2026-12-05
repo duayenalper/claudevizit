@@ -2,8 +2,10 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwind from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
+process.env.VITE_PUBLIC_URL ||= 'https://duayenalper.github.io/claudevizit/'
+const base=process.env.VITE_DEPLOY_ROOT==='1'?'/':'/claudevizit/'
 export default defineConfig({
-  base: '/claudevizit/',
+  base,
   worker: {format:'es'},
   build: {rollupOptions:{output:{manualChunks(id){if(id.includes('/node_modules/pdf-lib/')||id.includes('/node_modules/@pdf-lib/'))return 'pdf-writer';if(id.includes('/node_modules/pdfjs-dist/'))return 'pdf-reader';if(id.includes('/node_modules/dexie/'))return 'storage';if(id.includes('/node_modules/zod/'))return 'validation';if(id.includes('/node_modules/libphonenumber-js/'))return 'phone'}}}},
   plugins: [react(), tailwind(), VitePWA({
@@ -12,9 +14,9 @@ export default defineConfig({
     includeAssets: ['icons/apple.png'],
     manifest: {
       // Keep the installed app identity when the project URL changes on the same origin.
-      id: '/kartvizit/', name: 'Claudevizit', short_name: 'Claudevizit', lang: 'tr',
-      start_url: '/claudevizit/', scope: '/claudevizit/', display: 'standalone',
-      share_target:{action:'/claudevizit/share-target/',method:'POST',enctype:'multipart/form-data',params:{title:'title',text:'text',url:'url',files:[{name:'files',accept:['image/jpeg','image/png','image/webp','image/heic','image/heif','.heic','.heif','text/vcard','text/x-vcard','text/csv','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/json','text/plain','.vcf','.csv','.xlsx','.json','.cvault','.txt']}]}},
+      id: base==='/'?'/':'/kartvizit/', name: 'Claudevizit', short_name: 'Claudevizit', lang: 'tr',
+      start_url: base, scope: base, display: 'standalone',
+      share_target:{action:base+'share-target/',method:'POST',enctype:'multipart/form-data',params:{title:'title',text:'text',url:'url',files:[{name:'files',accept:['image/jpeg','image/png','image/webp','image/heic','image/heif','.heic','.heif','text/vcard','text/x-vcard','text/csv','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/json','text/plain','.vcf','.csv','.xlsx','.json','.cvault','.txt']}]}},
       theme_color: '#f5f6f9', background_color: '#f5f6f9',
       icons: [
         {src:'icons/192.png', sizes:'192x192', type:'image/png'},

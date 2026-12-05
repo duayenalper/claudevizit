@@ -1,5 +1,5 @@
 import {mkdir,writeFile,readFile} from 'node:fs/promises'
-const root='https://duayenalper.github.io/claudevizit/'
+const root=process.env.VITE_PUBLIC_URL||'https://duayenalper.github.io/claudevizit/'
 const base=new URL(root).pathname
 const pages=[
  ["egitim-materyali-hazirla", "en/educational-material-preparation", "Eğitim materyali hazırlama", "Educational material preparation", "PDF sayfasından soru kırpın, sıralayın ve cevap anahtarı hazırlayın.", "Crop PDF questions, reorder and prepare an answer key locally.", "education", "Kaynakları seçin; PNG soru görselleri, isteğe bağlı cevaplar ve ZIP oluşturun. Yalnız kullanım izniniz olan kaynakları kullanın. PDF kaynaklarını çevrimdışı kullanım öncesinde hazırlayın.", "Select sources, prepare PNG questions and optional answers, export ZIP. Use only authorized materials. Prepare PDF resources before offline use."],
