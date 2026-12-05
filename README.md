@@ -124,8 +124,8 @@ Araçlar → Belge tara / Görselden metin çıkar / Çok sayfalı belge tara. K
 ### PDF araçları (P15)
 Araçlar → Fotoğraflardan PDF oluştur / PDF birleştir / PDF ayır / PDF sayfalarını düzenle / PDF’i görsele dönüştür / PDF’den metin çıkar / PDF boyutunu küçült. P14 belge sayfaları PDF olarak dışa aktarılabilir. PDF kaynaklarını çevrimdışı kullanımdan önce hazırlayın. Sıkıştırma açık onaylı görüntü tabanlı, kayıplı dönüşümdür; kaynak korunur, hedef garanti edilmez. [PDF araçları](docs/PDF-TOOLS.md).
 
-### Gizlilik ve evrak hazırlama (P16)
-Araçlar → Gizlilik ve belge hazırlama: fotoğraf metadata inceleme/temizleme, manuel görsel/PDF karartma, PDF belge bilgileri, iki yüzlü A4 kopya, görsel imza, filigran ve evrak hazırlama. PDF karartma açık onayla yeni raster PDF üretir; görünür diğer hassas bilgileri kontrol edin. Görsel imza elektronik imza değildir. [Gizlilik araçları](docs/PRIVACY-TOOLS.md).
+### Belge ve gizlilik (P16)
+Araçlar → Belge ve gizlilik: fotoğraf metadata inceleme/temizleme, manuel görsel/PDF karartma, PDF belge bilgileri, iki yüzlü A4 kopya, görsel imza, filigran ve evrak hazırlama. PDF karartma açık onayla yeni raster PDF üretir; görünür diğer hassas bilgileri kontrol edin. Görsel imza elektronik imza değildir. [Gizlilik araçları](docs/PRIVACY-TOOLS.md).
 
 ### Toplu dosya işlemleri (P17)
 Araçlar → Toplu işlemler: sırayla görsel sıkıştırma, hedef boyut, boyutlandırma, format, doğrulanmış PNG metadata temizleme, filigran, OCR, PDF metin/metadata ve isimlendirme; tekil/ZIP/TXT/JSON çıktıları. Oturum geçicidir ve kaynaklar değiştirilmez. [Toplu işlem araçları](docs/BATCH-PROCESSING.md).

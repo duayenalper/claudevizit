@@ -54,5 +54,5 @@ test('standard home, direct scanning and advanced global search',async({page})=>
  await page.getByRole('button',{name:'Gelişmiş',exact:true}).click()
  await expect(page.locator('summary').filter({hasText:'Toplu işlemler'})).toBeVisible()
  await page.getByRole('searchbox').fill('filigran')
- await expect(page.getByRole('button',{name:'Filigran ekle Gizlilik ve belge hazırlama'})).toBeVisible()
+ await expect(page.getByRole('button',{name:'Filigran ekle Belge ve gizlilik'})).toBeVisible()
 })

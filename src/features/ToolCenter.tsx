@@ -22,17 +22,6 @@ const groups=[
  ['text-ocr','Görselden metin çıkar','Extract text from image','ocr metin yazı'],
  ['multi-document','Çok sayfalı belge tara','Scan multiple pages','scan']
  ]],
- ['Gizlilik ve belge hazırlama','Privacy and document preparation',ShieldCheck,[
- ['photo-metadata','Fotoğraf bilgilerini incele','Inspect photo metadata','exif gps'],
- ['clean-photo','Fotoğraf metadata temizle','Clean photo metadata','exif gps'],
- ['image-redact','Görselde hassas bilgileri gizle','Redact image','karart'],
- ['pdf-redact','PDF’de hassas bilgileri gizle','Redact PDF','karart'],
- ['pdf-metadata','PDF belge bilgilerini temizle','Clean PDF metadata','metadata'],
- ['two-sided','Ön ve arka yüz PDF oluştur','Two-sided document PDF','kimlik'],
- ['signature','Görsel imza ekle','Add visual signature','imza'],
- ['watermark','Filigran ekle','Add watermark','logo'],
- ['prepare-document','Evrak hazırla','Prepare document','başvuru']
- ]],
  ['Toplu işlemler','Batch operations',Layers,[
  ['batch-compress','Toplu fotoğraf sıkıştır','Batch image compressor',''],
  ['batch-target','Toplu hedef boyut','Batch target size','500 kb'],
@@ -64,6 +53,17 @@ const groups=[
  ]],
  ['Eğitim materyalleri','Educational materials',GraduationCap,[
  ['education','Eğitim materyali hazırlama','Educational material preparation','soru duayen pdf cevap']
+ ]],
+ ['Belge ve gizlilik','Documents & privacy',ShieldCheck,[
+ ['photo-metadata','Fotoğraf bilgilerini incele','Inspect photo metadata','exif gps'],
+ ['clean-photo','Fotoğraf metadata temizle','Clean photo metadata','exif gps'],
+ ['image-redact','Görselde hassas bilgileri gizle','Redact image','karart'],
+ ['pdf-redact','PDF’de hassas bilgileri gizle','Redact PDF','karart'],
+ ['pdf-metadata','PDF belge bilgilerini temizle','Clean PDF metadata','metadata'],
+ ['two-sided','Ön ve arka yüz PDF oluştur','Two-sided document PDF','kimlik'],
+ ['signature','Görsel imza ekle','Add visual signature','imza'],
+ ['watermark','Filigran ekle','Add watermark','logo'],
+ ['prepare-document','Evrak hazırla','Prepare document','başvuru']
  ]]
 ] as const
 const entries=groups.flatMap(([tr,en,Icon,items])=>items.map(([id,title,english,keywords])=>({id,title,english,keywords,tr,en,Icon,accent:Icon===FileText?'coral':Icon===ScanLine?'jade':undefined})))
