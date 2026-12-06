@@ -3,6 +3,7 @@ import {describe,expect,it} from 'vitest'
 import jsQR from 'jsqr'
 import {newPersonal,personalSchema,publicContact,publicText,publicVcf,personalFilename,templates} from '../src/services/my-card-contract'
 import {draftFromQuick} from '../src/features/QuickCardWidget'
+import {offlinePillLabel} from '../src/features/OfflineStatusPill'
 import {qrMatrix} from '../src/services/my-card-render'
 import {personalCards,savePersonal,removePersonal,duplicatePersonal} from '../src/services/my-card-store'
 import {backupFile,fingerprint,backupChanges} from '../src/services/backup'
@@ -25,6 +26,14 @@ describe('P21 S5 quick card draft handoff',()=>{
     expect(draft.contact.company).toBe('Example Studio')
     expect(draft.contact.emailAddresses).toEqual(['deniz@example.test'])
     expect(draft.accent).toBe('#4340b4')
+  })
+})
+describe('P21 S6 offline status pill',()=>{
+  const t=(tr:string,en:string)=>tr||en
+  it('uses ready language that does not read as a network error',()=>{
+    expect(offlinePillLabel(true,t)).toBe('Çevrimdışı Hazır • Cihazda')
+    expect(offlinePillLabel(false,t)).toBe('Cihazda hazır değil')
+    expect(offlinePillLabel('12%',t)).toBe('Kaynaklar indiriliyor')
   })
 })
 describe('P3 public projection and QR',()=>{

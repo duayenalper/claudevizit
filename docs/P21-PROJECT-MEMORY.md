@@ -8,21 +8,31 @@
 |---|---|
 | Paket | P21 — M3 UI/UX Yeniden Tasarım |
 | Durum | `AWAITING_ADVANCE` |
-| Aktif adım | **S5** — Bento hero + canlı widget (tamamlandı) |
-| Sıradaki adım | **S6** — Üst bar durum hapı + altbilgi |
+| Aktif adım | **S6** — Üst bar durum hapı + altbilgi (tamamlandı) |
+| Sıradaki adım | **S7** — Araçlar vitrini yeniden kurgusu |
 | İlerleme kapısı | `sonraki adıma geç` / `devam et` |
-| Son güncelleme | 2026-12-06 20:50 Europe/Istanbul |
-| Dal | `cursor/p21-s5-bento-hero-2fee` |
+| Son güncelleme | 2026-12-06 20:55 Europe/Istanbul |
+| Dal | `cursor/p21-s6-status-footer-2fee` |
 
 ## Adım kaydı
 
 | ID | Durum |
 |---|---|
-| S0–S5 | DONE |
-| S6 | PENDING — Üst bar durum hapı + altbilgi |
-| S7–S12 | PENDING |
+| S0–S6 | DONE |
+| S7 | PENDING — Araçlar filter chips + tek katalog |
+| S8–S12 | PENDING |
 
 ## Adım günlüğü
+
+### S6 — 2026-12-06 20:55 Europe/Istanbul
+
+- Sarı çevrimiçi/çevrimdışı ağ hapı kaldırıldı; turkuaz **Çevrimdışı Hazır • Cihazda** durum hapı + ~17 MB OCR popover.
+- Üst bara Cmd/Ctrl+K tetikleyici (S8’de tam palet) ve Yedekle (mevcut export/full backup diyaloğu).
+- Kalıcı M3 footer: Kılavuz · Gizlilik · Kaynak Kodu · v1.0.0; Settings gizlilik/rehber linkleri korunur.
+- Ana sayfadaki geçici offline hapı kaldırıldı (S5).
+- e2e: çevrimdışı kabuk metni yeni hap etiketine güncellendi.
+- Dosyalar: `OfflineStatusPill.tsx`, `main.tsx`, `styles.css`, `ToolCenter.tsx`, `tests/app.spec.ts`, `tests/personal.test.ts`, bu hafıza.
+- Kabul: lint PASS · typecheck PASS · 212 test PASS · build PASS · build:artifact PASS.
 
 ### S5 — 2026-12-06 20:50 Europe/Istanbul
 
@@ -48,4 +58,4 @@
 sonraki adıma geç
 ```
 
-S6: Üst bar durum hapı + altbilgi.
+S7: Araçlar vitrini yeniden kurgusu (filter chips, tek katalog).
