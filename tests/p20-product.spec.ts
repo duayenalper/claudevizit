@@ -57,7 +57,7 @@ test('standard home, direct scanning and advanced global search',async({page})=>
  await expect(page.locator('summary').filter({hasText:'Toplu işlemler'})).toBeVisible()
  await page.getByRole('tab',{name:'Tümü',exact:true}).click()
  await page.getByRole('searchbox').fill('filigran')
- await expect(page.getByRole('button',{name:'Filigran ekle Görsel araçları'})).toBeVisible()
+ await expect(page.getByRole('button',{name:'Filigran ekle Pro Görsel araçları'})).toBeVisible()
 })
 
 test('category order and advanced tools match their file type',async({page})=>{
@@ -67,6 +67,6 @@ test('category order and advanced tools match their file type',async({page})=>{
  await expect(page.getByRole('button',{name:'Eğitim materyali hazırlama Belge ve üretkenlik'})).toBeVisible()
  await page.getByRole('tab',{name:'PDF',exact:true}).click()
  await expect(page.locator('.tool-category-panel > summary')).toHaveText(['PDF araçları'])
- await expect(page.getByRole('button',{name:'PDF belge bilgilerini temizle PDF araçları'})).toBeVisible()
+ await expect(page.getByRole('button',{name:'PDF belge bilgilerini temizle Pro PDF araçları'})).toBeVisible()
  await expect(page.getByText('Pro',{exact:true}).first()).toBeVisible()
 })

@@ -11,7 +11,7 @@
 | Aktif adım | **S9** — Kartvizitim split-screen stüdyo (tamamlandı) |
 | Sıradaki adım | **S10** — Hızlı Araç Çekmecesi |
 | İlerleme kapısı | `sonraki adıma geç` / `devam et` |
-| Son güncelleme | 2026-12-06 21:15 Europe/Istanbul |
+| Son güncelleme | 2026-12-06 21:25 Europe/Istanbul |
 | Dal | `cursor/p21-s9-studio-split-2fee` |
 
 ## Adım kaydı
@@ -19,10 +19,17 @@
 | ID | Durum |
 |---|---|
 | S0–S9 | DONE |
-| S10 | PENDING — Hızlı Araç Çekmecesi |
+| S10 | IN FLIGHT — PR #27 (S9 üstüne stack) |
 | S11–S12 | PENDING |
 
 ## Adım günlüğü
+
+### S9 CI düzeltme — 2026-12-06 21:25 Europe/Istanbul
+
+- 320px üst çubuk taşması (status pill) giderildi.
+- Düzenleme sırasında mobil bottom-nav + Tara FAB gizlenir (Kaydet tıklamasını engelliyordu).
+- e2e: Favoriler `role=tab`, arşiv bölgesi `Kişi arşivi`, Pro rozetli araç adları, Shrink photo.
+- Kabul: ilgili desktop/mobile e2e seti 24/24 PASS.
 
 ### S9 — 2026-12-06 21:15 Europe/Istanbul
 
@@ -39,4 +46,4 @@
 sonraki adıma geç
 ```
 
-S10: Hızlı Araç Çekmecesi.
+S10 PR #27 CI / merge sonrası S11.
