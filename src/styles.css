@@ -344,8 +344,8 @@ dialog > :not(:first-child) { margin-top: 12px; }
     background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow); font: var(--font-label-lg);
   }
   .scan-fab.active { outline: 3px solid var(--focus); outline-offset: 2px; }
-  .layout[data-editing="true"]:has(.editor-fields :is(input, textarea, select):focus) .bottom-nav,
-  .layout[data-editing="true"]:has(.editor-fields :is(input, textarea, select):focus) .scan-fab { display: none; }
+  .layout[data-editing="true"] .scan-fab { display: none; }
+  .layout[data-editing="true"] .form-actions { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
   .toast { bottom: calc(88px + env(safe-area-inset-bottom)); }
   .archive-flow, .screen-flow { gap: 13px; }
   .page-heading { min-height: 0; }

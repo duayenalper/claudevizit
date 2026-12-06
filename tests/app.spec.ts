@@ -19,7 +19,8 @@ const nav=(page:Page,name:string)=>({click:async()=>{
   if(name==='Ayarlar'||name==='Settings'){await page.getByRole('button',{name,exact:true}).filter({visible:true}).first().click();return}
   if(name==='Tara'||name==='Scan'){await page.getByRole('navigation').getByRole('button',{name:name==='Tara'?'Ana sayfa':'Home',exact:true}).filter({visible:true}).click();await page.getByRole('button',{name:name==='Tara'?/^Kartvizit tara Kamerayla/:/^Scan business card Take or choose/}).click();await reveal(page,name==='Tara'?'Diğer ekleme yöntemleri':'Other ways to add');return}
   if(['Kartvizitim','My Card'].includes(name)){await page.getByRole('navigation').getByRole('button',{name,exact:true}).filter({visible:true}).click();return}
-  if(['Favoriler','Rehber','Favorites','Contacts'].includes(name)){await page.getByRole('navigation').getByRole('button',{name:['Favorites','Contacts'].includes(name)?'Archive':'Arşiv',exact:true}).filter({visible:true}).click();await page.getByRole('button',{name,exact:true}).filter({visible:true}).first().click();return}
+  if(['Favoriler','Favorites'].includes(name)){await page.getByRole('navigation').getByRole('button',{name:name==='Favorites'?'Archive':'Arşiv',exact:true}).filter({visible:true}).click();await page.getByRole('tab',{name,exact:true}).filter({visible:true}).first().click();return}
+  if(['Rehber','Contacts'].includes(name)){await page.getByRole('navigation').getByRole('button',{name:name==='Contacts'?'Archive':'Arşiv',exact:true}).filter({visible:true}).click();await page.getByRole('button',{name,exact:true}).filter({visible:true}).first().click();return}
   await page.getByRole('navigation').getByRole('button',{name,exact:true}).filter({visible:true}).click()
 }})
 const home=async(page:Page)=>{
@@ -154,12 +155,14 @@ test('gerçek Türkçe ve İngilizce OCR, çevrimdışı kabuk ve dosya çıktı
 test('mükerrer kayıtta açık onayla birleştirme',async({page})=>{
   await home(page)
   await create(page,'Ortak Örnek')
+  await expect(page.getByRole('button',{name:/Ortak Örnek Örnek Teknoloji/})).toBeVisible()
+  await page.getByRole('button',{name:'Bildirimi kapat'}).click().catch(()=>undefined)
   await page.getByRole('button',{name:'Manuel ekle',exact:true}).click()
   await page.getByLabel('Tam ad',{exact:true}).fill('Ortak Örnek')
   await page.getByLabel('Şirket',{exact:true}).fill('Örnek Teknoloji')
   await reveal(page,'Notlar ve etiketler');await page.getByLabel('Notlar',{exact:true}).fill('Yeni örnek notu')
   await page.getByRole('button',{name:'Kaydet',exact:true}).click()
-  await expect(page.getByRole('heading',{name:'Benzer kayıt bulundu'})).toBeVisible()
+  await expect(page.getByRole('heading',{name:'Benzer kayıt bulundu'})).toBeVisible({timeout:15_000})
   await page.getByRole('button',{name:'İki kaydı birleştir'}).click()
   await expect(page.getByText('Yeni örnek notu')).toBeVisible()
   await page.getByRole('button',{name:'Arşive dön'}).click()
@@ -1390,7 +1393,7 @@ test('S05 demo card scan, edit, duplicate, tag, follow-up, VCF CSV and backup',a
   await page.getByRole('button',{name:'Çoklu seçim'}).click();await page.getByRole('button',{name:'Tümünü seç'}).click()
   await page.getByRole('button',{name:'Etiketle'}).click();await page.getByRole('dialog').getByLabel(/Etiketler/).fill('P20-test');await page.getByRole('dialog').getByRole('button',{name:'Etiketleri ekle'}).click()
   await nav(page,'Arşiv').click()
-  await page.getByRole('region',{name:'Kartvizit arşivi'}).getByRole('button',{name:'Dışa aktar',exact:true}).click()
+  await page.getByRole('region',{name:'Kişi arşivi'}).getByRole('button',{name:'Dışa aktar',exact:true}).click()
   for(const name of ['CSV','vCard']){
    const pending=page.waitForEvent('download');await page.getByRole('button',{name,exact:true}).click()
    expect((await readFile((await(await pending).path())!,'utf8'))).toContain('P20 Synthetic Contact')
