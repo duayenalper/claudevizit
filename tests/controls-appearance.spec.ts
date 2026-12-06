@@ -83,7 +83,7 @@ test('image size presets reflect the actual target, including manual edits', asy
 
 test('reduced motion preserves activation and disabled actions stay inert', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await navigate(page, 'Cards')
+  await navigate(page, 'Archive')
   const archive = page.locator('.archive-actions')
   const disabledExport = archive.getByRole('button', { name: 'Export' })
   await expect(disabledExport).toBeDisabled()

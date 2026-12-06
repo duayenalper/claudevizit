@@ -115,7 +115,7 @@ test('P13 offline tool entry, preview URL cleanup and no archive writes',async({
  const output=page.getByTestId('image-result');expect(await output.getAttribute('data-width')).toBe('120');expect(await output.getAttribute('data-height')).toBe('90')
  const original=await page.getByRole('img',{name:'Kaynak görsel'}).getAttribute('src'),result=await page.getByRole('img',{name:'Çıktı görseli'}).getAttribute('src')
  expect(original).toBeTruthy();expect(result).toBeTruthy()
- const archiveButton=page.getByRole('navigation').getByRole('button',{name:'Kartvizitler',exact:true}).filter({visible:true})
+ const archiveButton=page.getByRole('navigation').getByRole('button',{name:'Arşiv',exact:true}).filter({visible:true})
  page.once('dialog',d=>d.dismiss());await archiveButton.click()
  await expect(page.getByTestId('image-result')).toBeVisible()
  page.once('dialog',d=>d.accept());await archiveButton.click()

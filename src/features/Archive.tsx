@@ -9,7 +9,7 @@ import { Archive as ArchiveIcon, ArrowDownWideNarrow, ArrowLeftRight, Building2,
 import { labelOf,matches,type Card } from '../services/cards'
 import type { Translate } from '../i18n'
 
-export function Archive({data,favorites,t,scan,claude,manual,detail,favorite,exportCards,deleteCards,tagCards,openArchive,network=[]}:{data:Card[];favorites:boolean;t:Translate;scan:()=>void;claude:()=>void;manual:()=>void;detail:(id:string)=>void;favorite:(card:Card)=>void;exportCards:(cards:Card[])=>void;deleteCards:(cards:Card[])=>void;tagCards:(cards:Card[])=>void;openArchive:()=>void;network?:NetworkRecord[]}) {
+export function Archive({data,favorites,t,scan,claude,manual,detail,favorite,exportCards,deleteCards,tagCards,openArchive,openFavorites,seedSamples,network=[]}:{data:Card[];favorites:boolean;t:Translate;scan:()=>void;claude:()=>void;manual:()=>void;detail:(id:string)=>void;favorite:(card:Card)=>void;exportCards:(cards:Card[])=>void;deleteCards:(cards:Card[])=>void;tagCards:(cards:Card[])=>void;openArchive:()=>void;openFavorites?:()=>void;seedSamples?:()=>Promise<void>|void;network?:NetworkRecord[]}) {
   const [extra,setExtra]=useState<Filters>({})
   const [clock,setClock]=useState(Date.now)
   useEffect(()=>{const timer=setInterval(()=>setClock(Date.now()),60000);return()=>clearInterval(timer)},[])
@@ -54,6 +54,9 @@ export function Archive({data,favorites,t,scan,claude,manual,detail,favorite,exp
   const emptyArchive = !data.length && !favorites
   const emptyFavorites = favorites && !starred
   const filtersActive = !!(query || company || tag || review || Object.values(extra).some(Boolean))
+  const [seeding,setSeeding]=useState(false)
+  const [listMode,setListMode]=useState<'all'|'recent'|'tags'>('all')
+  const smartList = favorites ? 'favorites' : listMode
   function clearFilters() {
     setQuery('')
     setDebounced('')
@@ -65,17 +68,34 @@ export function Archive({data,favorites,t,scan,claude,manual,detail,favorite,exp
     setGroupChoice('')
     setLimit(60)
   }
+  function showAll(){clearFilters();setListMode('all');setSort('new');openArchive()}
+  function showRecent(){clearFilters();setListMode('recent');setSort('new');openArchive()}
+  function showTags(){clearFilters();setListMode('tags');setSort('new');openArchive();if(tags[0])setTag(tags[0])}
   function toggle(id:string){setSelected(old=>{const next=new Set(old);if(next.has(id))next.delete(id);else next.add(id);return next})}
+  async function trySamples(){
+    if(!seedSamples||seeding)return
+    setSeeding(true)
+    try{await seedSamples();setNotice(t('Örnek kartvizitler eklendi. İstediğiniz zaman silebilirsiniz.','Sample cards added. You can delete them anytime.'))}
+    catch{setNotice(t('Örnekler eklenemedi.','Could not add samples.'))}
+    finally{setSeeding(false)}
+  }
   return <section className="archive-flow">
     <div className="page-heading archive-heading">
-      <div><h1>{favorites?t('Favoriler','Favorites'):t('Kartvizitler','Business cards')}</h1></div>
+      <div><h1>{favorites?t('Favoriler','Favorites'):t('Arşiv','Archive')}</h1><p>{favorites?t('Yıldızladığınız kişiler.','People you starred.'):t('Taranan ve kaydedilen kişiler — yalnızca bu cihazda.','Scanned and saved people — on this device only.')}</p></div>
       <div className="actions archive-actions">
         <button className="primary" onClick={scan}><ScanLine/>{t('Kartvizit Tara','Scan a Card')}</button>
         <button onClick={manual}><Plus/>{t('Manuel ekle','Add manually')}</button>
         <button onClick={()=>exportCards(filtersActive||favorites||group?shown:data)} disabled={!shown.length}><Download/>{t('Dışa aktar','Export')}</button>
       </div>
     </div>
-    <section className="archive-section" aria-label={favorites?t('Favori arşivi','Favorites archive'):t('Kartvizit arşivi','Card archive')}>
+    <section className="archive-section" aria-label={favorites?t('Favori arşivi','Favorites archive'):t('Kişi arşivi','People archive')}>
+      <div className="archive-smart-lists" role="tablist" aria-label={t('Akıllı listeler','Smart lists')}>
+        <button type="button" role="tab" aria-selected={smartList==='all'} className={smartList==='all'?'active':''} onClick={showAll}>{t('Tümü','All')}</button>
+        <button type="button" role="tab" aria-selected={smartList==='favorites'} className={smartList==='favorites'?'active':''} onClick={()=>openFavorites?.()}>{t('Favoriler','Favorites')}</button>
+        <button type="button" role="tab" aria-selected={smartList==='recent'} className={smartList==='recent'?'active':''} onClick={showRecent}>{t('Son tarananlar','Recently scanned')}</button>
+        <button type="button" role="tab" aria-selected={smartList==='tags'} className={smartList==='tags'?'active':''} onClick={showTags} disabled={!favorites && !tags.length && !data.length}>{t('Etiketler','Tags')}</button>
+      </div>
+      {smartList==='tags'&&!!tags.length&&<div className="actions archive-tag-chips">{tags.slice(0,12).map(name=><button key={name} aria-pressed={tag===name} onClick={()=>setTag(tag===name?'':name)}>{name}</button>)}</div>}
       <div className="toolbar">
         <label className="search"><Search/><input type="search" aria-label={t('Kartvizit ara','Search cards')} placeholder={t('İsim, şirket veya e-posta ara...','Search names, companies or emails...')} value={query} onChange={e=>{setQuery(e.target.value);setLimit(60)}}/></label>
       </div>
@@ -119,7 +139,7 @@ export function Archive({data,favorites,t,scan,claude,manual,detail,favorite,exp
         <div className="empty-art" aria-hidden="true"><i/><i/><span>{emptyFavorites?<Star/>:emptyArchive?<ArchiveIcon/>:<Search/>}</span></div>
         <h3>{emptyFavorites?t('Henüz favori yok','No favorites yet'):emptyArchive?t('Henüz kartvizit yok','No cards yet'):t('Eşleşen kartvizit bulunamadı','No matching cards')}</h3>
         <p>{emptyFavorites?t('Arşivde bir kartvizitin yanındaki yıldıza dokunarak favorilere ekleyin.','Star a card in the archive to add it here.'):emptyArchive?t('Bir kartvizitin fotoğrafını çekin, dosya seçin veya mevcut arşivinizi aktarın.','Take a photo, choose a file or import your existing archive.'):t('Arama teriminizi veya filtrelerinizi değiştirin.','Try a different search or clear your filters.')}</p>
-        {emptyArchive&&<div className="actions"><button className="soft" onClick={scan}><Plus/>{t('İlk kartviziti ekle','Add your first card')}</button><button onClick={claude}><ArrowLeftRight/>{t('JSON aktarımı','JSON transfer')}</button></div>}
+        {emptyArchive&&<div className="actions"><button className="primary" disabled={seeding||!seedSamples} onClick={()=>void trySamples()}>{t('Örnek Kartvizitlerle Dene','Try with sample cards')}</button><button className="soft" onClick={scan}><Plus/>{t('İlk kartviziti ekle','Add your first card')}</button><button onClick={claude}><ArrowLeftRight/>{t('JSON aktarımı','JSON transfer')}</button></div>}
         {emptyFavorites&&<button className="soft" onClick={openArchive}><ArchiveIcon/>{t('Arşivi aç','Open archive')}</button>}
         {!emptyArchive&&!emptyFavorites&&filtersActive&&<button className="soft" onClick={clearFilters}><X/>{t('Aramayı ve filtreleri temizle','Clear search and filters')}</button>}
       </div>}

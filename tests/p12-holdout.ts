@@ -14,7 +14,7 @@ test('P12 independent contact OCR and browser timing',async({page})=>{
  for(const sample of cases){
   const start=Date.now()
   await page.goto('/claudevizit/')
-  await expect(page.getByRole('heading',{name:'Kartvizitler',exact:true})).toBeVisible()
+  await expect(page.getByRole('heading',{name:'Arşiv',exact:true})).toBeVisible()
   const openingMs=Date.now()-start,routeStart=Date.now()
   await page.getByRole('navigation').getByRole('button',{name:'Tara',exact:true}).filter({visible:true}).click()
   await page.getByRole('button',{name:'Cihazda Tara',exact:true}).click()

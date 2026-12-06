@@ -511,3 +511,18 @@ main input[type="checkbox"] { width: 24px; height: 24px; }
 .tool-category-panel .tool-grid { margin-top:14px; }
 .advanced-image-options > :not(summary) { margin-top:12px; }
 .archive-secondary { margin-top:16px; }
+.archive-smart-lists {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
+}
+.archive-smart-lists button {
+  min-height: 40px; padding: 6px 14px; border-radius: var(--radius-pill);
+  border: 1px solid var(--outline-variant); background: var(--surface-container-low); color: var(--text);
+  font: var(--font-label-lg);
+}
+.archive-smart-lists button.active,
+.archive-smart-lists button[aria-selected="true"] {
+  background: var(--primary-container); color: var(--on-primary-container); border-color: transparent;
+}
+.archive-tag-chips button[aria-pressed="true"] {
+  background: var(--primary-container); color: var(--on-primary-container);
+}
