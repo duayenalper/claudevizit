@@ -101,7 +101,7 @@ test('S07 template settings, sample execution, save/reload, rerun and JSON impor
 })
 
 test('S09 one prepared offline context for PDF, image, OCR, workflow, card and Claude boundary',async({page,context})=>{
- await page.goto(root)
+ await page.goto(root+'?tool=home&lang=tr')
  await page.getByRole('button',{name:/^Kartvizit tara Kamerayla/}).click()
  await page.getByRole('button',{name:'OCR kaynaklarını indir'}).click()
  await expect(page.getByText('Çevrimdışı tarama hazır',{exact:true})).toBeVisible({timeout:60000})

@@ -965,6 +965,7 @@ test('P6 static pages and allowed direct tool entry',async({page,context})=>{
  await page.getByRole('link',{name:'Aracı aç'}).click()
  await expect(page.getByRole('heading',{name:'Rehber Köprüsü'})).toBeVisible()
  await page.goto('/claudevizit/?tool=__proto__')
+ // Unknown tools fall back to the legacy home catalog (not the Identity shell).
  await expect(page.getByRole('heading',{name:'Bugün ne yapmak istiyorsunuz?',exact:true})).toBeVisible()
  const nojs=await context.browser()!.newContext({javaScriptEnabled:false})
  try{const p=await nojs.newPage();await p.goto('http://127.0.0.1:4173/claudevizit/en/vcf-converter/');await expect(p.getByRole('heading',{name:'VCF, CSV and Excel converter'})).toBeVisible()}finally{await nojs.close()}
@@ -1025,8 +1026,8 @@ test('P7 encrypted application vault offline, preview, wrong password and restor
  await expect(page.getByText(/1 eşleşen kimlik korunacak/)).toBeVisible()
  await page.getByRole('button',{name:'Önizlemeyi kapat'}).click()
  const newContext=await context.browser()!.newContext()
- try{const next=await newContext.newPage();await next.goto('http://127.0.0.1:4173/claudevizit/')
- await nav(next,'Ayarlar').click();await next.getByText('Yedekleme Kasası',{exact:true}).click()
+ try{const next=await newContext.newPage();await next.goto('http://127.0.0.1:4173/claudevizit/?tool=settings')
+ await next.getByText('Yedekleme Kasası',{exact:true}).click()
  await next.getByLabel('Kasa dosyası',{exact:true}).setInputFiles({name:'test.cvault',mimeType:'application/octet-stream',buffer:vault})
  await next.getByLabel('Kasa parolası',{exact:true}).fill(pass);await next.getByRole('button',{name:'Kasayı aç ve doğrula'}).click()
  await expect(next.getByText(/1 eklenecek/)).toBeVisible()
@@ -1095,8 +1096,8 @@ test('P7 browser worker verifies oversized legacy JSON equivalent and full versu
  await expect(page.getByText(/55 eşleşen kimlik korunacak/)).toBeVisible()
  const fresh=await context.browser()!.newContext()
  try {
-  const next=await fresh.newPage();await next.goto('http://127.0.0.1:4173/claudevizit/')
-  await nav(next,'Ayarlar').click();await next.getByText('Yedekleme Kasası',{exact:true}).click()
+  const next=await fresh.newPage();await next.goto('http://127.0.0.1:4173/claudevizit/?tool=settings')
+  await next.getByText('Yedekleme Kasası',{exact:true}).click()
   await next.getByLabel('Kasa dosyası',{exact:true}).setInputFiles({name:'large.cvault',mimeType:'application/octet-stream',buffer:vault})
   await next.getByLabel('Kasa parolası',{exact:true}).fill(pass);await next.getByRole('button',{name:'Kasayı aç ve doğrula'}).click()
   await expect(next.getByText(/55 eklenecek/)).toBeVisible({timeout:90000})
