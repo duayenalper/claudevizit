@@ -16,7 +16,7 @@ Status describes code and automated acceptance, not physical device or real Clau
 | P18 — Professional Workflows and Presets | Automated core technical PASS; conditional and external limits in docs/P18-ACCEPTANCE.md |
 | P19 — Educational Material Preparation and Duayen PDF Interoperability | Automated core and actual receiver browser PASS; external device and user demand pending; see docs/P19-ACCEPTANCE.md |
 | P20 — UX, SEO and Final Product Acceptance | Local software technical PASS; full exact-tree regression 214/214; external validation and deployment gates separate (docs/P20-ACCEPTANCE.md) |
-| P21 — M3 UI/UX Redesign (2027 vision) | Authorized; gated step execution via project memory. S0 done; awaiting advance to S1. See docs/P21-UI-REDESIGN-START.md, docs/P21-PROJECT-MEMORY.md, docs/P21-STEP-PLAYBOOK.md |
+| P21 — M3 UI/UX Redesign (2027 vision) | Authorized; gated steps. S0–S1 done (M3 tokens); awaiting advance to S2 typography. See docs/P21-PROJECT-MEMORY.md, docs/P21-DESIGN-TOKENS.md |
 
 Only implement the explicitly authorized package. Earlier acceptance reports remain historical evidence; do not retroactively change them. Physical and real host validation remains separate.
 
