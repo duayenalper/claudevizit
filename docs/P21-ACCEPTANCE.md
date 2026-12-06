@@ -41,6 +41,10 @@ Record date: **2026-12-06 21:56 Europe/Istanbul**.
 - Full historical P12–P19 OCR/benchmark numeric suites were not re-executed in S12; P20 FINAL remains the prior software baseline for those engine numbers.
 - CI on stacked PRs (#29 hotfix, #30 S11, this S12 PR) must be recorded independently when green.
 
+## Identity shell follow-up
+
+Default entry (`/` without `tool`) is the card-first Identity shell (`docs/P21-IDENTITY-SHELL.md`). Legacy home/catalog/studio remain on `?tool=home|tools|my-card`. Claude scan stays manual Artifact transfer (no API-key Vision upload). Re-verify e2e on the Identity PR tree before claiming live deployment.
+
 ## Closure
 
 P21 M3 UI redesign software acceptance for S0–S12 checklist items above is **COMPLETE** under Chromium desktop/mobile emulation on the tested tree. Roadmap packages after P21 are out of scope.

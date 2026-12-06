@@ -20,7 +20,7 @@ test('tool search, favorites, route and mobile layout',async({page})=>{
 })
 
 test('standard home quick actions and bilingual discovery preserve archive access',async({page})=>{
- await page.goto('/claudevizit/')
+ await page.goto('/claudevizit/?tool=home&lang=tr')
  await expect(page.getByRole('heading',{name:'Bugün ne yapmak istiyorsunuz?',exact:true})).toBeVisible()
  await page.getByRole('button',{name:'Fotoğraf Küçült Görsel araçları'}).click()
  await expect(page.getByRole('dialog')).toBeVisible()
@@ -49,7 +49,7 @@ test('standard home quick actions and bilingual discovery preserve archive acces
 })
 
 test('standard home, direct scanning and advanced global search',async({page})=>{
- await page.goto('/claudevizit/')
+ await page.goto('/claudevizit/?tool=home&lang=tr')
  await expect(page.getByRole('heading',{name:'Bugün ne yapmak istiyorsunuz?'})).toBeVisible()
  await expect(page.locator('.daily-actions button')).toHaveCount(2)
  await page.getByRole('button',{name:/^Kartvizit tara Kamerayla/}).click()
@@ -76,7 +76,7 @@ test('category order and advanced tools match their file type',async({page})=>{
 })
 
 test('unified share and local backup hub has no account UI',async({page})=>{
- await page.goto('/claudevizit/?lang=tr')
+ await page.goto('/claudevizit/?tool=home&lang=tr')
  await page.getByRole('button',{name:'Paylaş ve yedekle',exact:true}).click()
  const hub=page.getByRole('dialog')
  await expect(hub.getByRole('heading',{name:'Paylaş ve yedekle',exact:true})).toBeVisible()

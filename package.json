@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc",
-    "test": "vitest run tests/unit.test.ts tests/bridge.test.ts tests/personal.test.ts tests/networking.test.ts tests/archive.test.ts tests/insights.test.ts tests/final.test.ts tests/vault.test.ts tests/smart-capture.test.ts tests/mobile-integration.test.ts tests/image-processing.test.ts tests/claude-integration.test.ts tests/p12-stability.test.ts tests/image-tools.test.ts tests/document-session.test.ts tests/pdf-engine.test.ts tests/privacy-engine.test.ts tests/batch-engine.test.ts tests/workflow-engine.test.ts tests/education.test.ts tests/quick-drawer.test.ts tests/share-backup.test.ts",
+    "test": "vitest run tests/unit.test.ts tests/bridge.test.ts tests/personal.test.ts tests/networking.test.ts tests/archive.test.ts tests/insights.test.ts tests/final.test.ts tests/vault.test.ts tests/smart-capture.test.ts tests/mobile-integration.test.ts tests/image-processing.test.ts tests/claude-integration.test.ts tests/p12-stability.test.ts tests/image-tools.test.ts tests/document-session.test.ts tests/pdf-engine.test.ts tests/privacy-engine.test.ts tests/batch-engine.test.ts tests/workflow-engine.test.ts tests/education.test.ts tests/quick-drawer.test.ts tests/share-backup.test.ts tests/identity-shell.test.ts",
     "e2e": "playwright test",
     "build:artifact": "vite build --config vite.artifact.config.ts && node scripts/pack-artifact.mjs",
     "benchmark": "playwright test --config playwright.benchmark.config.ts",

@@ -2,6 +2,7 @@ import {confirmDiscard} from './services/temporary-work'
 import {batchModes,type BatchMode} from './services/batch-modes'
 import { useEffect, useRef, useState, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
+import {IdentityApp,isIdentityRoute} from './IdentityApp'
 import { liveQuery } from 'dexie'
 import { registerSW } from 'virtual:pwa-register'
 import { Home, Archive as ArchiveIcon, ArrowLeftRight, Check, ChevronsLeft, ChevronsRight, Cloud, ContactRound, Copy, Download, HardDrive, Keyboard, Plus, ScanLine, Settings as SettingsIcon, Share2, ShieldCheck, Star, Wrench, X } from 'lucide-react'
@@ -326,5 +327,5 @@ function App(){
     </Modal>}
   </div>
 }
-createRoot(document.getElementById('root')!).render(<App/>)
+createRoot(document.getElementById('root')!).render(isIdentityRoute(initialTool)?<IdentityApp/>:<App/>)
 

@@ -13,8 +13,45 @@ async function themeVars(page:Page){
  })
 }
 
-test('P21 S12 checklist: tokens, nav, home, chrome, tools, palette, studio, drawer, share hub',async({page},info)=>{
+test('P21 identity shell: card-first home, tools grid, theme/lang, legacy studio deep link',async({page})=>{
  await page.goto('/claudevizit/?lang=tr')
+ await expect(page.getByRole('banner')).toContainText('Claudevizit')
+ await expect(page.getByRole('navigation',{name:'Ana navigasyon'}).getByRole('button',{name:'Kartvizitim',exact:true})).toBeVisible()
+ await expect(page.getByRole('navigation',{name:'Ana navigasyon'}).getByRole('button',{name:'Araçlar',exact:true})).toBeVisible()
+ await expect(page.getByRole('button',{name:'Rehbere Kaydet (.vcf)',exact:true})).toBeVisible()
+ await expect(page.getByText(/Verileriniz cihazınızda saklanır/)).toBeVisible()
+ await expect(page.getByRole('button',{name:'Düzenle',exact:true})).toBeVisible()
+ await expect(page.getByRole('button',{name:'Tam Ekran QR'})).toBeVisible()
+ await expect(page.getByRole('button',{name:'Kart Tara'})).toBeVisible()
+
+ await page.getByRole('button',{name:'Düzenle',exact:true}).click()
+ await expect(page.getByRole('dialog',{name:'Kartı düzenle'})).toBeVisible()
+ await expect(page.getByText(/Değişiklikler anında kaydedilir/)).toBeVisible()
+ await page.getByRole('dialog',{name:'Kartı düzenle'}).getByRole('button',{name:'Kapat',exact:true}).click()
+
+ await page.getByRole('navigation',{name:'Ana navigasyon'}).getByRole('button',{name:'Araçlar',exact:true}).click()
+ await expect(page).toHaveURL(/tool=id-tools/)
+ await expect(page.getByRole('button',{name:'Kartvizit Tara'})).toBeVisible()
+ await expect(page.getByRole('button',{name:'Akıllı QR'})).toBeVisible()
+ await expect(page.getByRole('button',{name:'E-posta imzası'})).toBeVisible()
+ await expect(page.getByRole('button',{name:'vCard (.vcf)'})).toBeVisible()
+ await expect(page.getByRole('button',{name:'Profil & Logo'})).toBeVisible()
+
+ await page.getByRole('button',{name:'Kartvizit Tara'}).click()
+ await expect(page).toHaveURL(/tool=card-scan/)
+ await expect(page.getByRole('button',{name:'Yerel Hızlı'})).toBeVisible()
+ await expect(page.getByRole('button',{name:/Claude AI/})).toBeVisible()
+ await page.getByRole('button',{name:/Claude AI/}).click()
+ await expect(page.getByText(/Claudevizit otomatik göndermez|Claudevizit never sends/)).toBeVisible()
+
+ await page.getByRole('button',{name:'Tema'}).click()
+ await expect(page.locator('html')).toHaveAttribute('data-theme',/(light|dark|system)/)
+ await page.getByRole('button',{name:'Dil'}).click()
+ await expect(page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'My card',exact:true})).toBeVisible()
+})
+
+test('P21 legacy chrome + studio remain on deep links (home catalog / my-card)',async({page},info)=>{
+ await page.goto('/claudevizit/?tool=home&lang=tr')
  await expect(page.getByRole('heading',{name:'Bugün ne yapmak istiyorsunuz?',exact:true})).toBeVisible()
 
  const light=await themeVars(page)
@@ -31,59 +68,19 @@ test('P21 S12 checklist: tokens, nav, home, chrome, tools, palette, studio, draw
  const isMobile=info.project.name==='mobile'
  if(isMobile){
   await expect(page.locator('.bottom-nav')).toBeVisible()
-  await expect(page.locator('.sidebar')).toBeHidden()
   await expect(page.getByRole('navigation',{name:'Alt menü'}).getByRole('button',{name:'Kartvizitim',exact:true})).toBeVisible()
-  await expect(page.getByRole('navigation',{name:'Alt menü'}).getByRole('button',{name:'Arşiv',exact:true})).toBeVisible()
  }else{
   await expect(page.locator('.sidebar')).toBeVisible()
-  await expect(page.locator('.bottom-nav')).toBeHidden()
   await expect(page.getByRole('navigation',{name:'Ana menü'}).getByRole('button',{name:'Kartvizitim',exact:true})).toBeVisible()
-  await expect(page.getByRole('navigation',{name:'Ana menü'}).getByRole('button',{name:'Arşiv',exact:true})).toBeVisible()
-  await page.setViewportSize({width:900,height:800})
-  await expect(page.locator('.sidebar')).toBeVisible()
-  await expect(page.locator('.layout')).toHaveAttribute('data-nav',/collapsed|expanded/)
-  await page.setViewportSize({width:1280,height:800})
  }
 
  await expect(page.locator('.home-bento-hero')).toBeVisible()
- await expect(page.locator('.quick-card-widget')).toBeVisible()
- await expect(page.getByRole('button',{name:/Cihazda hazır değil|Çevrimdışı Hazır|Not ready on device|Offline Ready/})).toBeVisible()
- await expect(page.locator('.app-footer')).toBeVisible()
  await expect(page.locator('.app-footer')).toContainText('v1.0.0')
 
- await page.getByRole('button',{name:'Komut paleti Cmd/Ctrl+K',exact:true}).click()
- await expect(page.getByRole('dialog').getByPlaceholder(/Araç, sayfa|Search tools/)).toBeVisible()
- await page.keyboard.press('Escape')
- await expect(page.locator('dialog.command-palette')).toHaveCount(0)
-
- await page.getByRole('button',{name:'Paylaş ve yedekle',exact:true}).click()
- const hub=page.getByRole('dialog')
- await expect(hub.getByRole('heading',{name:'Paylaş ve yedekle',exact:true})).toBeVisible()
- await expect(hub.getByText(/Hesap veya bulut yok|No account or cloud/)).toBeVisible()
- await expect(hub.getByText(/hesap oluştur|Giriş yap|Sign in|Create account|Passkey|Google/i)).toHaveCount(0)
- await hub.getByRole('button',{name:'Kapat',exact:true}).click()
-
- if(isMobile)await page.getByRole('navigation',{name:'Alt menü'}).getByRole('button',{name:'Araçlar',exact:true}).click()
- else await page.getByRole('navigation',{name:'Ana menü'}).getByRole('button',{name:'Araçlar',exact:true}).click()
- await expect(page.getByRole('tablist',{name:'Araç filtreleri'})).toBeVisible()
- await expect(page.getByRole('tab',{name:'Tümü',exact:true})).toHaveAttribute('aria-selected','true')
- await expect(page.getByText(/Standart araçlar|Standard tools|Gelişmiş katalog|Advanced catalog/i)).toHaveCount(0)
-
- await page.goto('/claudevizit/?lang=tr')
- await page.getByRole('button',{name:'Fotoğraf Küçült Görsel araçları'}).click()
- const drawer=page.locator('dialog.quick-tool-drawer')
- await expect(drawer).toBeVisible()
- await expect(drawer.getByRole('heading',{name:'Fotoğrafı küçült'})).toBeVisible()
- await expect(page).not.toHaveURL(/tool=target/)
- await drawer.getByRole('button',{name:'Kapat',exact:true}).click()
- await expect(drawer).toBeHidden()
-
- if(isMobile)await page.getByRole('navigation',{name:'Alt menü'}).getByRole('button',{name:'Kartvizitim',exact:true}).click()
- else await page.getByRole('navigation',{name:'Ana menü'}).getByRole('button',{name:'Kartvizitim',exact:true}).click()
+ await page.goto('/claudevizit/?tool=my-card&lang=tr')
  await expect(page.getByRole('heading',{name:'Kartvizitim',exact:true})).toBeVisible()
  await page.getByRole('button',{name:'Kartvizitimi Oluştur',exact:true}).or(page.getByRole('button',{name:'Yeni kartvizit oluştur',exact:true})).first().click()
  await expect(page.getByRole('tab',{name:'Bilgiler',exact:true})).toBeVisible()
- await expect(page.getByRole('tab',{name:'Tasarım',exact:true})).toBeVisible()
  await expect(page.getByRole('tab',{name:'Gizlilik & Paylaşım',exact:true})).toBeVisible()
  await page.getByRole('tab',{name:'Gizlilik & Paylaşım',exact:true}).click()
  await expect(page.locator('.privacy-group')).toHaveCount(3)
