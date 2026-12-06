@@ -11,6 +11,10 @@
 | Workbox, Playwright | Apache-2.0 |
 | Vite, Vite React ve PWA eklentileri, Vitest, ESLint, typescript-eslint, fake-indexeddb | MIT |
 | TypeScript | Apache-2.0 |
+| Plus Jakarta Sans (self-hosted woff2 subsets) | OFL-1.1 |
+| Inter (self-hosted woff2 subsets) | OFL-1.1 |
+
+- P21 S2: Plus Jakarta Sans and Inter are vendored under `src/assets/fonts/` (latin + latin-ext) for offline PWA use; no Google Fonts CDN. OFL-1.1.
 
 OCR JS/WASM ve sıkıştırılmış dil dosyaları build sırasında npm kilidindeki sürümlerden kopyalanır. `ocr/` dizini motorun Apache-2.0 lisans metinlerini de içerir. Dil paketleri Tesseract OCR proje modellerinin tarayıcı uyumlu dağıtımlarıdır. [Tesseract modelleri](https://github.com/tesseract-ocr/tessdata_best) · [Dil paketi dağıtımı](https://github.com/naptha/tessdata)
 

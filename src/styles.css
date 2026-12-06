@@ -1,16 +1,19 @@
 @import "tailwindcss";
+@import "./fonts.css";
 @import "./design-tokens.css";
 
-body { margin: 0; min-width: 280px; background: var(--bg); color: var(--text); }
+body { margin: 0; min-width: 280px; background: var(--bg); color: var(--text); font-family: var(--body-font); }
 [hidden] { display: none !important; }
 svg { flex: none; }
-p { color: var(--muted); margin: 0; }
-h1, h2, h3, h4 { margin: 0; line-height: 1.2; overflow-wrap: anywhere; font-weight: 700; }
-h1 { font: 680 clamp(1.95rem, 3.5vw, 3rem) / 1.08 var(--display-font); letter-spacing: -.042em; text-wrap: balance; }
-h2 { font-size: 1.17rem; letter-spacing: -.018em; }
-h3 { font-size: 1rem; }
-h4 { font-size: .86rem; }
-button, a, input, select, textarea, summary { -webkit-tap-highlight-color: transparent; }
+p { color: var(--muted); margin: 0; font: var(--font-body-md); }
+h1, h2, h3, h4 { margin: 0; line-height: 1.2; overflow-wrap: anywhere; font-family: var(--display-font); font-weight: 700; }
+h1 { font: 700 clamp(1.95rem, 3.5vw, 2.25rem) / 1.08 var(--display-font); letter-spacing: var(--tracking-display); text-wrap: balance; }
+h2 { font: var(--font-headline-md); letter-spacing: var(--tracking-display); }
+h3 { font: var(--font-title-lg); }
+h4 { font: var(--font-title-md); }
+.typo-label { font: var(--font-label-lg); }
+.typo-label-sm { font: var(--font-label-sm); }
+button, a, input, select, textarea, summary { -webkit-tap-highlight-color: transparent; font-family: var(--body-font); }
 :is(button, a, input, select, textarea, summary):focus-visible, .file-button:has(input:focus-visible) {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
@@ -19,7 +22,7 @@ button, .button {
   display: inline-flex; justify-content: center; align-items: center; gap: 8px;
   min-height: 44px; padding: 8px 14px; border: 1px solid var(--button-line);
   border-radius: var(--radius-control); background: var(--surface); color: var(--text);
-  font-size: .9rem; font-weight: 600; line-height: 1.3; text-align: center; text-decoration: none;
+  font: var(--font-label-lg); text-align: center; text-decoration: none;
   cursor: pointer; overflow-wrap: anywhere; touch-action: manipulation;
   transition: background-color 140ms ease-out, border-color 140ms ease-out, scale 150ms cubic-bezier(.2,.8,.2,1);
 }
