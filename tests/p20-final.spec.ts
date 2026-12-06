@@ -121,6 +121,7 @@ test('S09 one prepared offline context for PDF, image, OCR, workflow, card and C
   expect(Object.keys(unzipSync(await download(page,'Download successful ZIP')))).toHaveLength(1)
   await open(page,'scan');await page.getByRole('button',{name:'Use sample card'}).click();await page.getByRole('button',{name:'Start scan'}).click()
   await expect(page.getByLabel('Full name',{exact:true})).not.toHaveValue('',{timeout:90000})
+  await page.getByRole('button',{name:'Close',exact:true}).click()
   await page.getByRole('navigation').getByRole('button',{name:'Home',exact:true}).filter({visible:true}).click();await page.getByRole('button',{name:/^Scan business card Take or choose/}).click();await page.getByText('Other ways to add',{exact:true}).click()
   await page.getByRole('button',{name:/^JSON transfer/}).click();await expect(page.getByText(/No internet connection/)).toBeVisible()
  }finally{await context.setOffline(false)}

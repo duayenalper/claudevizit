@@ -11,7 +11,7 @@
 | Aktif adım | **S10** — Hızlı Araç Çekmecesi (tamamlandı) |
 | Sıradaki adım | **S11** — Birleşik Paylaşım + yerel yedek popover |
 | İlerleme kapısı | `sonraki adıma geç` / `devam et` |
-| Son güncelleme | 2026-12-06 21:30 Europe/Istanbul |
+| Son güncelleme | 2026-12-06 21:35 Europe/Istanbul |
 | Dal | `cursor/p21-s9-ci-fix-2fee` |
 
 ## Adım kaydı
@@ -23,11 +23,11 @@
 
 ## Adım günlüğü
 
-### CI hotfix — 2026-12-06 21:30 Europe/Istanbul
+### CI hotfix — 2026-12-06 21:35 Europe/Istanbul
 
-- S9/S10 merge sonrası: düzenlemede mobil bottom-nav + Tara FAB gizlenir (Kaydet).
-- 320px status pill taşması; Favoriler `role=tab`; `Kişi arşivi`; Pro rozetli araç adları.
-- S10 çekmece e2e (Shrink photo → Gelişmiş tam ekran) korunur.
+- Düzenlemede Tara FAB gizlenir; form-actions alt boşluk (Kaydet tıklanabilir); bottom-nav açık kalır (Home).
+- Favoriler `role=tab`; `Kişi arşivi`; S09 offline e2e editörü kapatıp Home’a döner.
+- PR #29.
 
 ### S10 — 2026-12-06 21:11 Europe/Istanbul
 
