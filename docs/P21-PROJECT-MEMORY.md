@@ -8,20 +8,27 @@
 |---|---|
 | Paket | P21 — M3 UI/UX Yeniden Tasarım |
 | Durum | `AWAITING_ADVANCE` |
-| Aktif adım | **S10** — Hızlı Araç Çekmecesi (tamamlandı) |
-| Sıradaki adım | **S11** — Birleşik Paylaşım + yerel yedek popover |
+| Aktif adım | **S11** — Birleşik Paylaşım + yerel yedek popover (tamamlandı) |
+| Sıradaki adım | **S12** — Toplu kabul ve kapanış |
 | İlerleme kapısı | `sonraki adıma geç` / `devam et` |
-| Son güncelleme | 2026-12-06 21:35 Europe/Istanbul |
-| Dal | `cursor/p21-s9-ci-fix-2fee` |
+| Son güncelleme | 2026-12-06 21:46 Europe/Istanbul |
+| Dal | `cursor/p21-s11-share-backup-2fee` |
 
 ## Adım kaydı
 
 | ID | Durum |
 |---|---|
-| S0–S10 | DONE |
-| S11–S12 | PENDING |
+| S0–S11 | DONE |
+| S12 | PENDING |
 
 ## Adım günlüğü
+
+### S11 — 2026-12-06 21:46 Europe/Istanbul
+
+- Üst çubuk “Paylaş ve yedekle” tek merkezî diyaloğu açar: Anlık paylaşım (QR/VCF/PNG/metin + imza HTML + Meet arka planı) · Yerel yedek (JSON indir/paylaş + ürün QR aktarımı).
+- Hesap / bulut / Passkey UI yok; arşiv “Dışa aktar” ve Ayarlar export akışı korunur.
+- Dosyalar: `ShareBackupDialog.tsx`, `main.tsx`, `styles.css`, `tests/share-backup.test.ts`, `tests/p20-product.spec.ts`, `package.json`, bu hafıza.
+- Kabul: lint PASS · typecheck PASS · 217 unit PASS · p20-product share hub desktop/mobile PASS · build PASS · build:artifact PASS.
 
 ### CI hotfix — 2026-12-06 21:35 Europe/Istanbul
 
@@ -52,4 +59,4 @@
 sonraki adıma geç
 ```
 
-S11: Birleşik Paylaşım + yerel yedek popover.
+S12: Toplu kabul ve kapanış.
