@@ -52,6 +52,6 @@ test('P14 invalid file and explicit contact handoff without automatic save',asyn
  await page.getByRole('button',{name:'Create contact',exact:true}).click()
  await expect(page.getByRole('heading',{name:'Create Contact from Text'})).toBeVisible()
  await expect(page.locator('textarea')).toHaveValue('Synthetic Contact\nsynthetic@example.test')
- await page.getByRole('navigation').getByRole('button',{name:'Cards',exact:true}).filter({visible:true}).click()
+ await page.getByRole('navigation').getByRole('button',{name:'Archive',exact:true}).filter({visible:true}).click()
  await expect(page.getByRole('button',{name:'Synthetic Contact',exact:true})).toHaveCount(0)
 })

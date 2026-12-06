@@ -24,7 +24,7 @@ test('P12 actual local P11 to P12 service-worker upgrade retains IndexedDB and o
   const address=server.address();if(!address||typeof address==='string')throw new Error('server address')
   const url='http://127.0.0.1:'+address.port+'/claudevizit/'
   await page.goto(url)
-  await expect(page.getByRole('heading',{name:'Kartvizitler',exact:true})).toBeVisible()
+  await expect(page.getByRole('heading',{name:'Arşiv',exact:true})).toBeVisible()
   await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller))
   await page.getByRole('button',{name:'Manuel ekle',exact:true}).click()
   await page.getByLabel('Tam ad',{exact:true}).fill('P12 Synthetic Upgrade')
@@ -89,7 +89,7 @@ test('P12 actual local P11 to P12 service-worker upgrade retains IndexedDB and o
    const data=JSON.parse(backup.toString());expect(data.cards).toHaveLength(1);expect(data.networking.some((r:{kind:string})=>r.kind==='follow')).toBe(true)
    await page.getByLabel('Yedek dosyası').setInputFiles({name:'p20-update.json',mimeType:'application/json',buffer:backup})
    await page.getByRole('button',{name:'Geri yüklemeyi onayla',exact:true}).click()
-   await page.getByRole('navigation').getByRole('button',{name:'Kartvizitler',exact:true}).filter({visible:true}).click()
+   await page.getByRole('navigation').getByRole('button',{name:'Arşiv',exact:true}).filter({visible:true}).click()
    await expect(page.getByRole('button',{name:'P12 Synthetic Upgrade',exact:true})).toBeVisible()
   }
   await context.setOffline(true)

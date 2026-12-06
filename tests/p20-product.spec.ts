@@ -36,10 +36,10 @@ test('standard home quick actions and bilingual discovery preserve archive acces
  await expect(page.getByRole('heading',{name:'What would you like to do today?'})).toBeVisible()
  await page.getByRole('searchbox').fill('webp')
  await expect(page.getByRole('button',{name:'Convert image Image tools'})).toBeVisible()
- await page.getByRole('navigation').getByRole('button',{name:'Cards',exact:true}).filter({visible:true}).click()
+ await page.getByRole('navigation').getByRole('button',{name:'Archive',exact:true}).filter({visible:true}).click()
  await expect(page).not.toHaveURL(/tool=home/)
  await page.reload()
- await expect(page.getByRole('heading',{name:'Business cards',exact:true})).toBeVisible()
+ await expect(page.getByRole('heading',{name:'Archive',exact:true})).toBeVisible()
 })
 
 test('standard home, direct scanning and advanced global search',async({page})=>{

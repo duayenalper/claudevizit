@@ -1,20 +1,41 @@
+/* P21 S1 — Material Design 3 tonal color system.
+   Canonical M3 names are source of truth; legacy --bg/--soft/--nav aliases keep existing CSS working. */
+
 :root {
-  font: 100% / 1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font: 100% / 1.5 var(--body-font);
   font-optical-sizing: auto;
   color-scheme: light;
-  --bg: #f5f6f9;
-  --surface: #ffffff;
-  --subtle: #eef0f5;
-  --text: #20222c;
-  --muted: #586070;
-  --line: #dcdfe7;
-  --control-line: #808694;
-  --button-line: #d1d5df;
-  --primary: #4846ae;
-  --primary-hover: #37358e;
-  --primary-text: #fff;
-  --soft: #eaeafa;
-  --blue: #424294;
+
+  /* M3 brand + surfaces (light) */
+  --primary: #4340b4;
+  --on-primary: #ffffff;
+  --primary-container: #e0e0ff;
+  --on-primary-container: #10097a;
+  --surface: #fcfbfd;
+  --on-surface: #1c1b1f;
+  --surface-container-low: #f6f5fa;
+  --surface-container: #f1f0f5;
+  --surface-container-high: #ecebf4;
+  --outline-variant: #c7c5d0;
+  --outline: #78767f;
+  --tertiary: #006b5e;
+  --on-tertiary: #ffffff;
+  --tertiary-container: #9ef2e3;
+  --on-tertiary-container: #00201c;
+
+  /* Category pastel tonal boxes (light) */
+  --cat-image-bg: #ede7f6;
+  --cat-image-fg: #5e35b1;
+  --cat-pdf-bg: #fce4ec;
+  --cat-pdf-fg: #c2185b;
+  --cat-doc-bg: #e0f2f1;
+  --cat-doc-fg: #00796b;
+  --cat-workflow-bg: #fff3e0;
+  --cat-workflow-fg: #e65100;
+
+  /* Interaction + status */
+  --primary-hover: #3835a0;
+  --primary-text: var(--on-primary);
   --focus: #5050ca;
   --amber: #785011;
   --warning: #fff1d9;
@@ -22,77 +43,154 @@
   --red-soft: #fdebee;
   --green: #17664d;
   --success-soft: #e5f4ec;
-  --nav: #eceef4;
-  --nav-active: #dddfed;
+
+  /* Legacy aliases → M3 surfaces (do not remove; styles.css / artifact consume these) */
+  --bg: var(--surface);
+  --text: var(--on-surface);
+  --muted: #586070;
+  --subtle: var(--surface-container-high);
+  --line: var(--outline-variant);
+  --control-line: #808694;
+  --button-line: #d1d5df;
+  --soft: var(--primary-container);
+  --blue: var(--on-primary-container);
+  --nav: var(--surface-container-low);
+  --nav-active: var(--primary-container);
   --tint: #dedff7;
-  --chrome: rgb(245 246 249 / 90%);
+  --chrome: rgb(252 251 253 / 90%);
   --shadow: 0 1px 3px rgb(31 36 61 / 4%), 0 6px 20px -12px rgb(31 36 61 / 18%);
   --nav-text: var(--text);
   --nav-muted: var(--muted);
   --nav-line: var(--line);
+
+  /* Shape scale placeholders (wired in later steps; keep existing radii stable for S1) */
   --radius: 20px;
   --radius-control: 12px;
-  --display-font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 28px;
+  --radius-pill: 9999px;
+
+  /* P21 S2 typography — Plus Jakarta Sans (display) + Inter (body/UI) */
+  --display-font: "Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --body-font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-display-sm: 700 2.25rem / 2.75rem var(--display-font);
+  --font-headline-md: 600 1.75rem / 2.25rem var(--display-font);
+  --font-title-lg: 600 1.375rem / 1.75rem var(--display-font);
+  --font-title-md: 600 1rem / 1.5rem var(--body-font);
+  --font-body-md: 400 0.875rem / 1.25rem var(--body-font);
+  --font-label-lg: 500 0.875rem / 1.25rem var(--body-font);
+  --font-label-sm: 500 0.6875rem / 1rem var(--body-font);
+  --tracking-display: -0.02em;
+
   background: var(--bg);
   color: var(--text);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #111318;
-  --surface: #1c1e26;
-  --subtle: #252833;
-  --text: #f0f1f7;
-  --muted: #b1b5c4;
-  --line: #363944;
-  --control-line: #7d8497;
-  --button-line: #474b5b;
-  --primary: #b5b2ff;
-  --primary-hover: #cbc9ff;
-  --primary-text: #211f42;
-  --soft: #34334e;
-  --blue: #c1bfff;
-  --focus: #b5b2ff;
+  --primary: #bec2ff;
+  --on-primary: #10097a;
+  --primary-container: #2b279a;
+  --on-primary-container: #e0e0ff;
+  --surface: #121218;
+  --on-surface: #e5e1e6;
+  --surface-container-low: #1a1a22;
+  --surface-container: #1e1e26;
+  --surface-container-high: #282834;
+  --outline-variant: #464652;
+  --outline: #918f9a;
+  --tertiary: #6cd8c6;
+  --on-tertiary: #003731;
+  --tertiary-container: #005048;
+  --on-tertiary-container: #9ef2e3;
+
+  --cat-image-bg: #2a2438;
+  --cat-image-fg: #b39ddb;
+  --cat-pdf-bg: #3a242c;
+  --cat-pdf-fg: #f48fb1;
+  --cat-doc-bg: #1e2f2d;
+  --cat-doc-fg: #80cbc4;
+  --cat-workflow-bg: #3a2e1e;
+  --cat-workflow-fg: #ffb74d;
+
+  --primary-hover: #d0d4ff;
+  --primary-text: var(--on-primary);
+  --focus: #bec2ff;
   --amber: #f4cf87;
   --warning: #382f20;
   --red: #ffacb8;
   --red-soft: #432930;
   --green: #93d9b5;
   --success-soft: #20382f;
-  --nav: #171920;
-  --nav-active: #30323f;
+
+  --bg: var(--surface);
+  --text: var(--on-surface);
+  --muted: #b1b5c4;
+  --subtle: var(--surface-container-high);
+  --line: var(--outline-variant);
+  --control-line: #7d8497;
+  --button-line: #474b5b;
+  --soft: var(--primary-container);
+  --blue: var(--on-primary-container);
+  --nav: var(--surface-container-low);
+  --nav-active: var(--primary-container);
   --tint: #343553;
-  --chrome: rgb(17 19 24 / 90%);
+  --chrome: rgb(18 18 24 / 90%);
   --shadow: 0 1px 3px rgb(0 0 0 / 16%), 0 8px 24px -16px rgb(0 0 0 / 45%);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #111318;
-    --surface: #1c1e26;
-    --subtle: #252833;
-    --text: #f0f1f7;
-    --muted: #b1b5c4;
-    --line: #363944;
-    --control-line: #7d8497;
-    --button-line: #474b5b;
-    --primary: #b5b2ff;
-    --primary-hover: #cbc9ff;
-    --primary-text: #211f42;
-    --soft: #34334e;
-    --blue: #c1bfff;
-    --focus: #b5b2ff;
+    --primary: #bec2ff;
+    --on-primary: #10097a;
+    --primary-container: #2b279a;
+    --on-primary-container: #e0e0ff;
+    --surface: #121218;
+    --on-surface: #e5e1e6;
+    --surface-container-low: #1a1a22;
+    --surface-container: #1e1e26;
+    --surface-container-high: #282834;
+    --outline-variant: #464652;
+    --outline: #918f9a;
+    --tertiary: #6cd8c6;
+    --on-tertiary: #003731;
+    --tertiary-container: #005048;
+    --on-tertiary-container: #9ef2e3;
+
+    --cat-image-bg: #2a2438;
+    --cat-image-fg: #b39ddb;
+    --cat-pdf-bg: #3a242c;
+    --cat-pdf-fg: #f48fb1;
+    --cat-doc-bg: #1e2f2d;
+    --cat-doc-fg: #80cbc4;
+    --cat-workflow-bg: #3a2e1e;
+    --cat-workflow-fg: #ffb74d;
+
+    --primary-hover: #d0d4ff;
+    --primary-text: var(--on-primary);
+    --focus: #bec2ff;
     --amber: #f4cf87;
     --warning: #382f20;
     --red: #ffacb8;
     --red-soft: #432930;
     --green: #93d9b5;
     --success-soft: #20382f;
-    --nav: #171920;
-    --nav-active: #30323f;
+
+    --bg: var(--surface);
+    --text: var(--on-surface);
+    --muted: #b1b5c4;
+    --subtle: var(--surface-container-high);
+    --line: var(--outline-variant);
+    --control-line: #7d8497;
+    --button-line: #474b5b;
+    --soft: var(--primary-container);
+    --blue: var(--on-primary-container);
+    --nav: var(--surface-container-low);
+    --nav-active: var(--primary-container);
     --tint: #343553;
-    --chrome: rgb(17 19 24 / 90%);
+    --chrome: rgb(18 18 24 / 90%);
     --shadow: 0 1px 3px rgb(0 0 0 / 16%), 0 8px 24px -16px rgb(0 0 0 / 45%);
   }
 }

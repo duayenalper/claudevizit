@@ -17,13 +17,13 @@ export default defineConfig({
       id: base==='/'?'/':'/kartvizit/', name: 'Claudevizit', short_name: 'Claudevizit', lang: 'tr',
       start_url: base, scope: base, display: 'standalone',
       share_target:{action:base+'share-target/',method:'POST',enctype:'multipart/form-data',params:{title:'title',text:'text',url:'url',files:[{name:'files',accept:['image/jpeg','image/png','image/webp','image/heic','image/heif','.heic','.heif','text/vcard','text/x-vcard','text/csv','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/json','text/plain','.vcf','.csv','.xlsx','.json','.cvault','.txt']}]}},
-      theme_color: '#f5f6f9', background_color: '#f5f6f9',
+      theme_color: '#fcfbfd', background_color: '#fcfbfd',
       icons: [
         {src:'icons/192.png', sizes:'192x192', type:'image/png'},
         {src:'icons/512.png', sizes:'512x512', type:'image/png'},
         {src:'icons/maskable.png', sizes:'512x512', type:'image/png', purpose:'maskable'},
       ],
     },
-    injectManifest: { globPatterns: ['**/*.{js,css,html,png,webmanifest,txt}'], globIgnores: ['ocr/**','pdf-assets/**','**/pdf-writer-*.js','**/pdf-reader-*.js'] },
+    injectManifest: { globPatterns: ['**/*.{js,css,html,png,webmanifest,txt,woff2}'], globIgnores: ['ocr/**','pdf-assets/**','**/pdf-writer-*.js','**/pdf-reader-*.js'] },
   })],
 })
