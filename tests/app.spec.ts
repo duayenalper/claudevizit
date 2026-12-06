@@ -965,6 +965,7 @@ test('P6 static pages and allowed direct tool entry',async({page,context})=>{
  await page.getByRole('link',{name:'Aracı aç'}).click()
  await expect(page.getByRole('heading',{name:'Rehber Köprüsü'})).toBeVisible()
  await page.goto('/claudevizit/?tool=__proto__')
+ // Unknown tools fall back to the legacy home catalog (not the Identity shell).
  await expect(page.getByRole('heading',{name:'Bugün ne yapmak istiyorsunuz?',exact:true})).toBeVisible()
  const nojs=await context.browser()!.newContext({javaScriptEnabled:false})
  try{const p=await nojs.newPage();await p.goto('http://127.0.0.1:4173/claudevizit/en/vcf-converter/');await expect(p.getByRole('heading',{name:'VCF, CSV and Excel converter'})).toBeVisible()}finally{await nojs.close()}
