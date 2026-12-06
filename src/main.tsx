@@ -4,10 +4,11 @@ import { useEffect, useRef, useState, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import { liveQuery } from 'dexie'
 import { registerSW } from 'virtual:pwa-register'
-import { Home, Archive as ArchiveIcon, ArrowLeftRight, Check, ChevronsLeft, ChevronsRight, Cloud, ContactRound, Copy, Download, HardDrive, Keyboard, Plus, ScanLine, Settings as SettingsIcon, ShieldCheck, Star, Wrench, X } from 'lucide-react'
+import { Home, Archive as ArchiveIcon, ArrowLeftRight, Check, ChevronsLeft, ChevronsRight, Cloud, ContactRound, Copy, Download, HardDrive, Keyboard, Plus, ScanLine, Settings as SettingsIcon, Share2, ShieldCheck, Star, Wrench, X } from 'lucide-react'
 import { OfflineStatusPill } from './features/OfflineStatusPill'
 import { CommandPalette } from './features/CommandPalette'
 import { QuickToolDrawer, isQuickDrawerTool, type QuickDrawerTool } from './features/QuickToolDrawer'
+import { ShareBackupDialog, type ShareHubTab } from './features/ShareBackupDialog'
 import {FollowSummary} from './features/FollowSummary'
 import {eventsOf} from './services/networking-store'
 import {IncomingContent,type Handoff} from './features/IncomingContent'
@@ -98,6 +99,7 @@ function App(){
   const [ocrStatus,setOcrStatus]=useState<string|boolean>(false)
   const [paletteOpen,setPaletteOpen]=useState(false)
   const [quickDrawer,setQuickDrawer]=useState<QuickDrawerTool>()
+  const [shareHub,setShareHub]=useState<ShareHubTab>()
   const [hasUpdate,setHasUpdate]=useState(false)
   const [updating,setUpdating]=useState(false)
   const [updateError,setUpdateError]=useState(false)
@@ -246,6 +248,11 @@ function App(){
     { id:'json', label:'JSON', hint:t('Tam cihaz yedeği','Full device backup') },
   ] as const
   const openExport=(items:Card[])=>{setShareExport(false);setDialog({kind:'export',items,fullBackup:archiveReady&&!storageError&&items===data})}
+  async function runShareBackup(share:boolean){
+    if(!backupState.ready||backupState.error)throw new Error('Backup not ready')
+    const result=await createFullBackup(share)
+    setToast(result==='cancelled'?t('Paylaşım iptal edildi.','Sharing cancelled.'):result==='shared'?t('Yedek oluşturuldu; paylaşım işlemi tamamlandı. Alıcıya ulaştığı doğrulanamaz.','Backup created; sharing completed. Receipt cannot be verified.'):t('Yedek oluşturuldu; cihaz dışında saklandığı doğrulanamaz.','Backup created; external storage cannot be verified.'))
+  }
   return <div className="layout" data-editing={!!editor} data-nav={navCollapsed?'collapsed':'expanded'}>
     <a className="skip-link" href="#content">{t('İçeriğe geç','Skip to content')}</a>
     <aside className="sidebar">
@@ -255,10 +262,10 @@ function App(){
       <div className="sidebar-foot"><span className="privacy-icon"><ShieldCheck/></span><strong>{t('Arşiviniz bu cihazda','Your archive is on this device')}</strong></div>
     </aside>
     <div className="workspace">
-      <header className="topbar"><div className="breadcrumb"><ArchiveIcon/><strong>{page==='home'?t('Ana sayfa','Home'):page==='tools'?t('Araçlar','Tools'):[...primaryNavigation,...secondaryNavigation].find(n=>n.id===page)?.name??t('Çalışma alanı','Workspace')}</strong></div><button className="mobile-brand plain" onClick={()=>openTool('home')} aria-label="Claudevizit"><span className="brand-icon"><ContactRound/></span>Claudevizit</button><div className="header-actions"><button type="button" className="icon-button" aria-label={t('Komut paleti Cmd/Ctrl+K','Command palette Cmd/Ctrl+K')} onClick={()=>setPaletteOpen(true)}><Keyboard/></button><button type="button" className="icon-button" aria-label={t('Yedekle','Back up')} disabled={!archiveReady||!!storageError||busy} onClick={()=>openExport(data)}><Download/></button><button className="icon-button" aria-label={t('Ayarlar','Settings')} onClick={()=>go('settings')}><SettingsIcon/></button><OfflineStatusPill t={t} ocrStatus={ocrStatus} ocrState={ocrState} prepare={()=>void prepare()}/></div></header>
+      <header className="topbar"><div className="breadcrumb"><ArchiveIcon/><strong>{page==='home'?t('Ana sayfa','Home'):page==='tools'?t('Araçlar','Tools'):[...primaryNavigation,...secondaryNavigation].find(n=>n.id===page)?.name??t('Çalışma alanı','Workspace')}</strong></div><button className="mobile-brand plain" onClick={()=>openTool('home')} aria-label="Claudevizit"><span className="brand-icon"><ContactRound/></span>Claudevizit</button><div className="header-actions"><button type="button" className="icon-button" aria-label={t('Komut paleti Cmd/Ctrl+K','Command palette Cmd/Ctrl+K')} onClick={()=>setPaletteOpen(true)}><Keyboard/></button><button type="button" className="icon-button" aria-label={t('Paylaş ve yedekle','Share and back up')} disabled={busy||!!shareHub} onClick={()=>setShareHub('backup')}><Share2/></button><button className="icon-button" aria-label={t('Ayarlar','Settings')} onClick={()=>go('settings')}><SettingsIcon/></button><OfflineStatusPill t={t} ocrStatus={ocrStatus} ocrState={ocrState} prepare={()=>void prepare()}/></div></header>
       <main id="content" tabIndex={-1}>
-        <IncomingContent t={t} blocked={!!editor||!!dialog||busy} accept={acceptIncoming}/>
-        {hasUpdate&&<div className="notice">{t('Yeni sürüm hazır. Açık formları kaydettikten sonra güncelleyin.','An update is ready. Save open forms before updating.')} <button disabled={updating||!!editor||!!dialog||busy||(page==='scan'||page==='tools')} onClick={()=>void applyUpdate()}>{updating?t('Güncelleniyor…','Updating…'):t('Güncelle','Update')}</button>{updateError&&<p role="alert">{t('Güncelleme doğrulanamadı. Açık işlerinizi kaydedip sayfayı yeniden açın.','Update could not be confirmed. Save open work and reopen the page.')}</p>}</div>}
+        <IncomingContent t={t} blocked={!!editor||!!dialog||busy||!!shareHub||!!quickDrawer||paletteOpen} accept={acceptIncoming}/>
+        {hasUpdate&&<div className="notice">{t('Yeni sürüm hazır. Açık formları kaydettikten sonra güncelleyin.','An update is ready. Save open forms before updating.')} <button disabled={updating||!!editor||!!dialog||busy||!!shareHub||(page==='scan'||page==='tools')} onClick={()=>void applyUpdate()}>{updating?t('Güncelleniyor…','Updating…'):t('Güncelle','Update')}</button>{updateError&&<p role="alert">{t('Güncelleme doğrulanamadı. Açık işlerinizi kaydedip sayfayı yeniden açın.','Update could not be confirmed. Save open work and reopen the page.')}</p>}</div>}
         {page==='tools'&&(imageMode||documentMode||pdfMode||privacyMode||batchMode||workflowMode)&&<p className="workspace-temporary">{t('Geçici çalışma: başka bir araca geçmeden veya sayfayı yenilemeden önce çıktınızı indirin.','Temporary workspace: download results before switching tools or reloading.')}</p>}
         {storageError&&<p className="notice" role="alert">{t('Yerel arşiv açılamadı. Tarayıcının depolama izinlerini kontrol edin.','The local archive could not open. Check browser storage permissions.')}</p>}
         {page==='scan'&&<div hidden={!!editor} className="screen-flow">
@@ -300,6 +307,7 @@ function App(){
     <button type="button" className={'scan-fab'+(page==='scan'?' active':'')} aria-label={t('Kartvizit tara','Scan business card')} onClick={()=>{go('scan');setMethod('device')}}><ScanLine/><span>{t('Tara','Scan')}</span></button>
     <CommandPalette open={paletteOpen} t={t} allowed={tools} onClose={()=>setPaletteOpen(false)} onSelect={id=>{if(page==='home'&&isQuickDrawerTool(id))setQuickDrawer(id);else void openTool(id)}}/>
     {quickDrawer&&<QuickToolDrawer key={quickDrawer} tool={quickDrawer} t={t} onClose={()=>setQuickDrawer(undefined)} onAdvanced={openDrawerAdvanced} onContact={openDrawerContact}/>}
+    {shareHub&&<ShareBackupDialog key={shareHub} t={t} tab={shareHub} personal={backupState.personal??[]} backupReady={!!backupState.ready&&!backupState.error} busy={busy} onClose={()=>setShareHub(undefined)} onBackup={runShareBackup} onOpenCard={()=>go('personal')} onStatus={setToast}/>}
     {toast&&<div className="toast" role="status"><Check/>{toast}{mergeUndo&&<button onClick={()=>void operation(async()=>{await undoPlans();setMergeUndo(false);setDetail(undefined);setToast(t('Birleştirme geri alındı.','Merge undone.'))},false)}>{t('Geri Al','Undo')}</button>}{!!deleted.length&&<button onClick={()=>void operation(async()=>{await restoreTrash(deleted);setDeleted([]);setToast(t('Geri yüklendi.','Restored.'))},false)}>{t('Geri Al','Undo')}</button>}<button className="icon-button" aria-label={t('Bildirimi kapat','Dismiss notification')} onClick={()=>setToast('')}><X/></button></div>}
     {dialog&&<Modal title={dialog.kind==='export'?t('Dışa aktar','Export'):dialog.kind==='tags'?t('Etiket ekle','Add tags'):t('Silme işlemini onayla','Confirm deletion')} close={()=>{if(!busy)setDialog(undefined)}}>
       {dialog.kind==='export'?<><p>{dialog.items.length} {t('kartvizit','cards')}</p><div className="export-formats">
