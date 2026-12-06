@@ -8,21 +8,30 @@
 |---|---|
 | Paket | P21 — M3 UI/UX Yeniden Tasarım |
 | Durum | `AWAITING_ADVANCE` |
-| Aktif adım | **S6** — Üst bar durum hapı + altbilgi (tamamlandı) |
-| Sıradaki adım | **S7** — Araçlar vitrini yeniden kurgusu |
+| Aktif adım | **S7** — Araçlar vitrini (tamamlandı) |
+| Sıradaki adım | **S8** — Komut paleti (Cmd+K) |
 | İlerleme kapısı | `sonraki adıma geç` / `devam et` |
-| Son güncelleme | 2026-12-06 20:55 Europe/Istanbul |
-| Dal | `cursor/p21-s6-status-footer-2fee` |
+| Son güncelleme | 2026-12-06 21:00 Europe/Istanbul |
+| Dal | `cursor/p21-s7-tools-vitrine-2fee` |
 
 ## Adım kaydı
 
 | ID | Durum |
 |---|---|
-| S0–S6 | DONE |
-| S7 | PENDING — Araçlar filter chips + tek katalog |
-| S8–S12 | PENDING |
+| S0–S7 | DONE |
+| S8 | PENDING — Komut paleti Cmd+K |
+| S9–S12 | PENDING |
 
 ## Adım günlüğü
+
+### S7 — 2026-12-06 21:00 Europe/Istanbul
+
+- Standart/Gelişmiş sekmeleri kaldırıldı; tek katalog + yatay filter chips (Tümü, Favoriler, Kartvizit & Kişi, Görsel, PDF, Belge & OCR, Toplu İşlem, Hazır İş Akışları).
+- Eğitim materyalleri **Belge ve üretkenlik** grubuna alındı.
+- Gelişmiş araçlarda Toplu/Pro tonal rozet; üstte “En Popüler İş Akışları” carousel.
+- p20 e2e Standart/Gelişmiş ve kategori sırası chip/katalog sözleşmesine güncellendi.
+- Dosyalar: `ToolCenter.tsx`, `styles.css`, `tests/p20-product.spec.ts`, bu hafıza.
+- Kabul: lint PASS · typecheck PASS · 212 test PASS · build PASS · build:artifact PASS.
 
 ### S6 — 2026-12-06 20:55 Europe/Istanbul
 
@@ -43,19 +52,10 @@
 - Dosyalar: `QuickCardWidget.tsx`, `ToolCenter.tsx`, `MyBusinessCard.tsx`, `styles.css`, `tests/personal.test.ts`, bu hafıza.
 - Kabul: lint PASS · typecheck PASS · 211 test PASS · build PASS · build:artifact PASS.
 
-### S4 — 2026-12-06 20:35 Europe/Istanbul
-
-- Primary nav etiketi: **Arşiv** / Archive; Kartvizitim birincil menüde (S3).
-- Arşiv secondary’den Favoriler kaldırıldı; akıllı liste chip’leri: Tümü · Favoriler · Son tarananlar · Etiketler.
-- Empty state: **Örnek Kartvizitlerle Dene** → `sample-cards.ts` sentetik kayıtlar (açık kullanıcı eylemi).
-- Rehber (bridge) arşiv yardımcısı olarak kaldı; `?tool=my-card` / archive / favorites legacy route’lar çalışır.
-- e2e etiketleri Arşiv/Archive olacak şekilde güncellendi.
-- Kabul: lint, typecheck, 210 test, build, artifact PASS.
-
 ## Bekleyen kullanıcı komutu
 
 ```
 sonraki adıma geç
 ```
 
-S7: Araçlar vitrini yeniden kurgusu (filter chips, tek katalog).
+S8: Komut paleti (Cmd+K).

@@ -635,6 +635,44 @@ main input[type="checkbox"] { width: 24px; height: 24px; }
 
 .tool-category-panel summary { font-weight:700; }
 .tool-category-panel .tool-grid { margin-top:14px; }
+.tool-chips {
+  display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px;
+  scrollbar-width: thin; -webkit-overflow-scrolling: touch;
+}
+.tool-chips button {
+  flex: none; min-height: 40px; padding: 6px 14px; border-radius: var(--radius-pill);
+  border: 1px solid var(--outline-variant); background: var(--surface-container-low); color: var(--text);
+  font: var(--font-label-lg); white-space: nowrap;
+}
+.tool-chips button.active,
+.tool-chips button[aria-selected="true"] {
+  background: var(--primary-container); color: var(--on-primary-container); border-color: transparent;
+}
+.tool-popular { display: grid; gap: 10px; min-width: 0; }
+.tool-popular h2 { margin: 0; font: var(--font-title-md); }
+.tool-popular-track {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 240px);
+  gap: 10px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin;
+}
+.tool-popular-card {
+  display: flex; align-items: flex-start; gap: 10px; min-height: 84px; padding: 12px; text-align: start;
+  border: 1px solid var(--outline-variant); border-radius: var(--radius-md);
+  background: linear-gradient(145deg, var(--surface), var(--surface-container-low)); color: var(--text);
+}
+.tool-popular-card span { display: grid; gap: 4px; min-width: 0; }
+.tool-popular-card strong { overflow-wrap: anywhere; font: var(--font-title-md); }
+.tool-popular-card small { color: var(--muted); font: var(--font-label-sm); }
+.tool-popular-card > svg {
+  flex: none; width: 34px; height: 34px; padding: 7px; border-radius: 10px;
+  color: var(--cat-workflow-fg); background: var(--cat-workflow-bg); stroke-width: 1.8;
+}
+.tool-open strong { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tool-badge {
+  display: inline-flex; align-items: center; min-height: 20px; padding: 0 7px; border-radius: 999px;
+  font: var(--font-label-sm); font-style: normal; letter-spacing: .01em;
+}
+.tool-badge-batch { background: var(--cat-image-bg); color: var(--cat-image-fg); }
+.tool-badge-pro { background: var(--cat-pdf-bg); color: var(--cat-pdf-fg); }
 .advanced-image-options > :not(summary) { margin-top:12px; }
 .archive-secondary { margin-top:16px; }
 .archive-smart-lists {
