@@ -7,21 +7,27 @@
 | Alan | Değer |
 |---|---|
 | Paket | P21 — M3 UI/UX Yeniden Tasarım |
-| Durum | `AWAITING_ADVANCE` |
-| Aktif adım | **S11** — Birleşik Paylaşım + yerel yedek popover (tamamlandı) |
-| Sıradaki adım | **S12** — Toplu kabul ve kapanış |
-| İlerleme kapısı | `sonraki adıma geç` / `devam et` |
-| Son güncelleme | 2026-12-06 21:46 Europe/Istanbul |
-| Dal | `cursor/p21-s11-share-backup-2fee` |
+| Durum | `COMPLETE` |
+| Aktif adım | **S12** — Toplu kabul ve kapanış (tamamlandı) |
+| Sıradaki adım | — |
+| İlerleme kapısı | kapalı |
+| Son güncelleme | 2026-12-06 21:56 Europe/Istanbul |
+| Dal | `cursor/p21-s12-acceptance-2fee` |
 
 ## Adım kaydı
 
 | ID | Durum |
 |---|---|
-| S0–S11 | DONE |
-| S12 | PENDING |
+| S0–S12 | DONE |
 
 ## Adım günlüğü
+
+### S12 — 2026-12-06 21:56 Europe/Istanbul
+
+- 12 maddelik checklist PASS; `docs/P21-ACCEPTANCE.md` gerçek sonuçlarla yazıldı.
+- Kanıt ağacı: `acbc834` (+ S12 doc/test). lint/typecheck/217 unit/build/artifact/full e2e **230/230** PASS.
+- Dosyalar: `docs/P21-ACCEPTANCE.md`, `docs/P21-PROJECT-MEMORY.md`, `tests/p21-acceptance.spec.ts`.
+- Durum: `COMPLETE`. Deploy / fiziksel / gerçek kullanıcı ayrı kapılar.
 
 ### S11 — 2026-12-06 21:46 Europe/Istanbul
 
@@ -55,8 +61,4 @@
 
 ## Bekleyen kullanıcı komutu
 
-```
-sonraki adıma geç
-```
-
-S12: Toplu kabul ve kapanış.
+Yok — P21 yazılım kabulü `COMPLETE`.
