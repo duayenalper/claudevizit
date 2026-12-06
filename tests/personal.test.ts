@@ -1,7 +1,8 @@
 import 'fake-indexeddb/auto'
 import {describe,expect,it} from 'vitest'
 import jsQR from 'jsqr'
-import {newPersonal,publicContact,publicText,publicVcf,personalFilename,templates} from '../src/services/my-card-contract'
+import {newPersonal,personalSchema,publicContact,publicText,publicVcf,personalFilename,templates} from '../src/services/my-card-contract'
+import {draftFromQuick} from '../src/features/QuickCardWidget'
 import {qrMatrix} from '../src/services/my-card-render'
 import {personalCards,savePersonal,removePersonal,duplicatePersonal} from '../src/services/my-card-store'
 import {backupFile,fingerprint,backupChanges} from '../src/services/backup'
@@ -15,6 +16,17 @@ const sample=()=>{
   p.phones=[true,false];p.emails=[true,false]
   return p
 }
+describe('P21 S5 quick card draft handoff',()=>{
+  it('builds a schema-valid PersonalCard from the live widget fields',()=>{
+    const draft=draftFromQuick({name:'Deniz Örnek',role:'Tasarımcı · Example Studio',contact:'deniz@example.test',accent:'#4340b4'})
+    expect(personalSchema.safeParse(draft).success).toBe(true)
+    expect(draft.contact.fullName).toBe('Deniz Örnek')
+    expect(draft.contact.jobTitle).toBe('Tasarımcı')
+    expect(draft.contact.company).toBe('Example Studio')
+    expect(draft.contact.emailAddresses).toEqual(['deniz@example.test'])
+    expect(draft.accent).toBe('#4340b4')
+  })
+})
 describe('P3 public projection and QR',()=>{
   it('uses one projection for all text and vCard, excludes hidden data and identifiers',()=>{
     const p=sample()

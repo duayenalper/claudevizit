@@ -2,10 +2,11 @@ import {useEffect,useState} from 'react'
 import type {Translate} from '../i18n'
 import type {Card} from '../services/cards'
 import {labelOf} from '../services/cards'
-import {accents,newPersonal,personalFields,personalFilename,publicContact,publicLines,publicName,publicText,publicVcf,templates,type PersonalCard,type PersonalField} from '../services/my-card-contract'
+import {accents,newPersonal,personalFields,personalFilename,personalSchema,publicContact,publicLines,publicName,publicText,publicVcf,templates,type PersonalCard,type PersonalField} from '../services/my-card-contract'
 import {duplicatePersonal,removePersonal,savePersonal} from '../services/my-card-store'
 import {cardCanvas,canvasFile,preparePersonalImage,qrCanvas} from '../services/my-card-render'
 import {deliver} from '../services/file-contract'
+import {QUICK_CARD_DRAFT_KEY} from './QuickCardWidget'
 import {Dialog} from './Dialog'
 
 const fields:Record<PersonalField,[string,string]>={firstName:['Ad','First name'],lastName:['Soyad','Last name'],fullName:['Görünen ad','Display name'],company:['Şirket','Company'],jobTitle:['İş unvanı','Job title'],department:['Departman','Department'],phoneNumbers:['Telefonlar','Phones'],emailAddresses:['E-postalar','Emails'],websites:['Web siteleri','Websites'],addresses:['İş adresleri','Business addresses'],socialLinks:['LinkedIn, Instagram ve diğer bağlantılar','LinkedIn, Instagram and other links'],notes:['Profesyonel açıklama','Professional description']}
@@ -55,6 +56,19 @@ export function MyBusinessCard({t,profiles,archive}:{t:Translate;profiles:Person
   const stored=profiles?.find(c=>c.id===id)??profiles?.find(c=>c.isDefault)??profiles?.[0]
   const p=fresh&&fresh.id===id?fresh:stored
   useEffect(()=>{if(fresh&&profiles?.some(c=>c.id===fresh.id&&c.updatedAt===fresh.updatedAt))setFresh(undefined)},[fresh,profiles])
+  useEffect(()=>{
+    try{
+      const raw=sessionStorage.getItem(QUICK_CARD_DRAFT_KEY)
+      if(!raw)return
+      sessionStorage.removeItem(QUICK_CARD_DRAFT_KEY)
+      const parsed=personalSchema.safeParse(JSON.parse(raw) as unknown)
+      if(!parsed.success)return
+      setError('');setMessage('')
+      setDraftExisting(false)
+      setDraft(parsed.data)
+      setId(parsed.data.id)
+    }catch{/* private mode or invalid draft */}
+  },[])
   const preview=draft??p
   const rendered=useRendered(preview)
   const update=(patch:Partial<PersonalCard>)=>setDraft(old=>old?{...old,...patch}:old)
