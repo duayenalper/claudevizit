@@ -25,7 +25,7 @@
 ### S12 — 2026-12-06 21:56 Europe/Istanbul
 
 - 12 maddelik checklist PASS; `docs/P21-ACCEPTANCE.md` gerçek sonuçlarla yazıldı.
-- Kanıt ağacı: `acbc834` (+ S12 doc/test). lint/typecheck/217 unit/build/artifact/full e2e **230/230** PASS.
+- Kanıt ağacı: `acbc834` + S12 `bf8b186`. lint/typecheck/217 unit/build/artifact/full e2e **230/230** PASS.
 - Dosyalar: `docs/P21-ACCEPTANCE.md`, `docs/P21-PROJECT-MEMORY.md`, `tests/p21-acceptance.spec.ts`.
 - Durum: `COMPLETE`. Deploy / fiziksel / gerçek kullanıcı ayrı kapılar.
 

@@ -1,6 +1,6 @@
 # P21 acceptance — COMPLETE (software gate)
 
-Tested tree tip at start of S12 evidence: `acbc834614984cf1ef10bd5976a079bc7d546e23` (includes S0–S11 + CI hotfix). Node `v22.23.5` / npm `10.9.9`. Local-first static PWA; no accounts, backend, or automatic upload added in P21.
+Evidence base (S0–S11 + CI hotfix): `acbc834614984cf1ef10bd5976a079bc7d546e23`. S12 acceptance commit: `bf8b186d1de321f154eba8d038c0ca9eee64e753` (docs + checklist e2e only). Node `v22.23.5` / npm `10.9.9`. Local-first static PWA; no accounts, backend, or automatic upload added in P21.
 
 Record date: **2026-12-06 21:56 Europe/Istanbul**.
 
