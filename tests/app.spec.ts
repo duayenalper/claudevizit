@@ -18,7 +18,8 @@ async function reveal(page:Page,label:string){
 const nav=(page:Page,name:string)=>({click:async()=>{
   if(name==='Ayarlar'||name==='Settings'){await page.getByRole('button',{name,exact:true}).filter({visible:true}).first().click();return}
   if(name==='Tara'||name==='Scan'){await page.getByRole('navigation').getByRole('button',{name:name==='Tara'?'Ana sayfa':'Home',exact:true}).filter({visible:true}).click();await page.getByRole('button',{name:name==='Tara'?/^Kartvizit tara Kamerayla/:/^Scan business card Take or choose/}).click();await reveal(page,name==='Tara'?'Diğer ekleme yöntemleri':'Other ways to add');return}
-  if(['Favoriler','Rehber','Kartvizitim','Favorites','Contacts','My Card'].includes(name)){await page.getByRole('navigation').getByRole('button',{name:['Favorites','Contacts','My Card'].includes(name)?'Cards':'Kartvizitler',exact:true}).filter({visible:true}).click();await page.getByRole('button',{name,exact:true}).filter({visible:true}).first().click();return}
+  if(['Kartvizitim','My Card'].includes(name)){await page.getByRole('navigation').getByRole('button',{name,exact:true}).filter({visible:true}).click();return}
+  if(['Favoriler','Rehber','Favorites','Contacts'].includes(name)){await page.getByRole('navigation').getByRole('button',{name:['Favorites','Contacts'].includes(name)?'Cards':'Kartvizitler',exact:true}).filter({visible:true}).click();await page.getByRole('button',{name,exact:true}).filter({visible:true}).first().click();return}
   await page.getByRole('navigation').getByRole('button',{name,exact:true}).filter({visible:true}).click()
 }})
 const home=async(page:Page)=>{

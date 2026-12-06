@@ -8,72 +8,51 @@
 |---|---|
 | Paket | P21 — M3 UI/UX Yeniden Tasarım |
 | Durum | `AWAITING_ADVANCE` |
-| Aktif adım | **S2** — Plus Jakarta Sans + Inter tipografi (tamamlandı) |
-| Sıradaki adım | **S3** — Adaptif navigasyon (Bottom Nav / Rail / Drawer) |
-| İlerleme kapısı | Yalnızca kullanıcı komutu: `sonraki adıma geç` / `devam et` |
-| Son güncelleme | 2026-12-06 20:26 Europe/Istanbul |
+| Aktif adım | **S3** — Adaptif navigasyon (tamamlandı) |
+| Sıradaki adım | **S4** — Kartvizitim IA / Arşiv odaklı rehber |
+| İlerleme kapısı | `sonraki adıma geç` / `devam et` |
+| Son güncelleme | 2026-12-06 20:31 Europe/Istanbul |
 | Dal | `cursor/p21-m3-ui-memory-2fee` |
 
 ### Kapı kuralları
 
 1. `IN_PROGRESS` olan adım bitmeden sonraki adım başlamaz.
-2. Adım `DONE` olduktan sonra durum `AWAITING_ADVANCE` olur; ajan bekler.
-3. Kullanıcı `sonraki adıma geç` / `sıradaki adıma geç` / `devam et` / `next step` dediğinde sıradaki adım uygulanır.
-4. Kabul kriterleri karşılanmadan adım `DONE` işaretlenmez.
-5. S12 (kapanış) tüm S0–S11 `DONE` olmadan tamamlanamaz.
-
-## Özümsenen teşhis (özet)
-
-- Güçlü temel: local-first, ~17 MB OCR/PDF önbelleği, kartvizit + araç stüdyosu.
-- Darboğazlar: Kartvizitim yan menüde birincil değil; ana sayfa dikey buton listesi; araçlar Standart/Gelişmiş + akordeon sürtünmesi; form–önizleme kopukluğu.
-- Hedef IA: Ana Sayfa · Kartvizitim · Arşiv & Rehber · Araçlar & İş Akışları · küresel modallar · kalıcı altbilgi.
-
-## Mevcut kod eşlemesi
-
-| Rapor hedefi | Bugünkü kod | Not |
-|---|---|---|
-| Ana navigasyon | `src/main.tsx` → home / archive / tools | Kartvizitim secondary (S3–S4) |
-| Token’lar | `design-tokens.css` | S1 DONE |
-| Tipografi | Jakarta + Inter self-host | **S2 DONE** |
-| Mobil nav | sidebar + mevcut layout | M3 Bottom Navigation yok (S3) |
-| Ana sayfa | `ToolCenter` home | Bento + canlı widget yok (S5) |
+2. Adım `DONE` sonrası `AWAITING_ADVANCE`.
+3. Kullanıcı `sonraki adıma geç` / `devam et` / `next step` deyince sıradaki adım uygulanır.
+4. Kabul olmadan `DONE` yok.
+5. S12 tüm S0–S11 olmadan kapanmaz.
 
 ## Adım kaydı
 
 | ID | Faz | Başlık | Durum | Kanıt |
 |---|---|---|---|---|
-| S0 | 0 | Proje hafızası + kapılı ilerleme sistemi | DONE | Hafıza + playbook |
-| S1 | 1 | M3 renk token’ları (light/dark) | DONE | `design-tokens.css`, `P21-DESIGN-TOKENS.md` |
-| S2 | 1 | Plus Jakarta Sans + Inter tipografi | DONE | `fonts.css`, `src/assets/fonts/*`, `P21-TYPOGRAPHY.md`; build precache +10 woff2 |
-| S3 | 1 | Adaptif navigasyon (Bottom Nav / Rail / Drawer) | PENDING | — |
-| S4 | 2 | Kartvizitim ana menüye; Arşiv odaklı rehber | PENDING | — |
-| S5 | 2 | Ana sayfa Bento hero + canlı kartvizit/QR widget | PENDING | — |
-| S6 | 2 | Üst bar “Çevrimdışı Hazır” hapı + M3 altbilgi | PENDING | — |
-| S7 | 3 | Araçlar chips + Standart/Gelişmiş kaldırma | PENDING | — |
-| S8 | 3 | Komut paleti (Cmd+K) | PENDING | — |
-| S9 | 3 | Kartvizitim split-screen stüdyo | PENDING | — |
-| S10 | 3 | Hızlı Araç Çekmecesi | PENDING | — |
-| S11 | 3 | Birleşik Paylaşım + yerel yedek | PENDING | — |
-| S12 | 4 | Toplu kabul ve kapanış | PENDING | — |
+| S0 | 0 | Proje hafızası | DONE | playbook + memory |
+| S1 | 1 | M3 renk token’ları | DONE | design-tokens + P21-DESIGN-TOKENS |
+| S2 | 1 | Tipografi Jakarta+Inter | DONE | fonts + P21-TYPOGRAPHY |
+| S3 | 1 | Adaptif navigasyon | DONE | primary nav 4’lü + FAB; drawer/rail/bottom; lint/test/build PASS |
+| S4 | 2 | Kartvizitim IA / Arşiv odaklı | PENDING | — |
+| S5 | 2 | Bento hero + canlı widget | PENDING | — |
+| S6 | 2 | Üst bar hapı + altbilgi | PENDING | — |
+| S7 | 3 | Araçlar chips | PENDING | — |
+| S8 | 3 | Cmd+K | PENDING | — |
+| S9 | 3 | Stüdyo split-screen | PENDING | — |
+| S10 | 3 | Hızlı araç çekmecesi | PENDING | — |
+| S11 | 3 | Paylaşım + yedek | PENDING | — |
+| S12 | 4 | Toplu kabul | PENDING | — |
 
 ## Adım günlüğü
 
-### S0 — 2026-12-06 20:17 Europe/Istanbul
-- Kapılı ilerleme protokolü kuruldu.
+### S3 — 2026-12-06 20:31 Europe/Istanbul
 
-### S1 — 2026-12-06 20:23 Europe/Istanbul
-- M3 light/dark token’lar + legacy alias; lint/typecheck/210 test/build PASS.
-
-### S2 — 2026-12-06 20:26 Europe/Istanbul
-- Self-hosted Plus Jakarta Sans (600/700) + Inter (400/500/600), latin + latin-ext woff2; CDN yok.
-- Tipografi scale CSS değişkenleri; h1–h4 / body / button bağlandı; PWA `woff2` precache.
-- Kabul: lint, typecheck, 210 test, build (145 precache entries), artifact PASS.
-- Sıradaki: S3 (AWAITING_ADVANCE).
+- Primary nav: Ana Sayfa · Kartvizitim · Kartvizitler · Araçlar (Kartvizitim S3’te birincil slota alındı; S4 Arşiv secondary temizliği + empty state).
+- `<600px`: 4’lü bottom nav + Tara FAB; `600–839`: 80px rail; `≥840`: 240px drawer, daraltılabilir (`localStorage`).
+- `activeNav`: personal kendi rozetini alır; scan/favorites/bridge/insights → archive.
+- e2e `nav('Kartvizitim')` doğrudan primary nav.
+- Kabul: lint, typecheck, 210 test, build, artifact PASS.
+- Sıradaki: S4 (AWAITING_ADVANCE).
 
 ## Bekleyen kullanıcı komutu
 
 ```
 sonraki adıma geç
 ```
-
-Bu komut S3’ü başlatır (adaptif navigasyon).
