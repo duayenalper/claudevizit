@@ -4,6 +4,7 @@ import jsQR from 'jsqr'
 import {newPersonal,personalSchema,publicContact,publicText,publicVcf,personalFilename,templates} from '../src/services/my-card-contract'
 import {draftFromQuick} from '../src/features/QuickCardWidget'
 import {offlinePillLabel} from '../src/features/OfflineStatusPill'
+import {buildCommandItems,filterCommands} from '../src/services/command-catalog'
 import {qrMatrix} from '../src/services/my-card-render'
 import {personalCards,savePersonal,removePersonal,duplicatePersonal} from '../src/services/my-card-store'
 import {backupFile,fingerprint,backupChanges} from '../src/services/backup'
@@ -34,6 +35,15 @@ describe('P21 S6 offline status pill',()=>{
     expect(offlinePillLabel(true,t)).toBe('Çevrimdışı Hazır • Cihazda')
     expect(offlinePillLabel(false,t)).toBe('Cihazda hazır değil')
     expect(offlinePillLabel('12%',t)).toBe('Kaynaklar indiriliyor')
+  })
+})
+describe('P21 S8 command palette catalog',()=>{
+  it('filters allowlisted tools without storing file content',()=>{
+    const items=buildCommandItems()
+    expect(items.some(i=>i.id==='target')).toBe(true)
+    expect(filterCommands(items,'500 kb').map(i=>i.id)).toContain('target')
+    expect(filterCommands(items,'filigran').map(i=>i.id)).toContain('watermark')
+    expect(filterCommands(items,'xyz-not-a-tool')).toEqual([])
   })
 })
 describe('P3 public projection and QR',()=>{
