@@ -8,7 +8,9 @@ async function download(page:Page,name='Download'){
  const pending=page.waitForEvent('download');await page.getByRole('button',{name,exact:true}).click();return readFile((await (await pending).path())!)
 }
 test('P20-FINAL protect dirty demo, decline navigation and browser back, confirm clear',async({page})=>{
- await open(page,'home');await page.getByRole('button',{name:/Reduce photo size/}).first().click()
+ await open(page,'home');await page.getByRole('button',{name:/Shrink photo/}).click()
+ await page.getByRole('button',{name:'Open advanced settings full screen'}).click()
+ await expect(page).toHaveURL(/tool=target/)
  await page.getByRole('button',{name:'Use sample image'}).click()
  await expect(page.getByTestId('image-source')).toContainText('claudevizit-demo-photo.png')
  page.once('dialog',d=>d.dismiss());await page.getByRole('button',{name:'Back to tools'}).click()

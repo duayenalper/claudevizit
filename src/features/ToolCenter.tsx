@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react'
-import {FileText,Image,ScanLine,Layers,Workflow,ContactRound,Search,Star,Keyboard} from 'lucide-react'
+import {FileText,Image,ScanLine,Layers,Workflow,ContactRound,Search,Star,Keyboard,QrCode} from 'lucide-react'
 import {QuickCardWidget,QUICK_CARD_DRAFT_KEY} from './QuickCardWidget'
 import type {PersonalCard} from '../services/my-card-contract'
 type T=(tr:string,en:string)=>string
@@ -132,6 +132,7 @@ export function ToolCenter({t,open,home=false,ocrStatus,prepareOcr,ocrLoading,on
   </div>
   <div className="home-bento-grid" aria-label={t('Sık kullanılan araçlar','Popular tools')}>
    {subset(bentoIds).map(e=><button key={e.id} type="button" className={'home-bento-card'+(e.id==='workflow'?' home-bento-spotlight':'')} onClick={()=>select(e.id)}><e.Icon/><span><strong>{e.id==='target'?t('Fotoğraf Küçült','Shrink photo'):e.id==='pdf-create'?t('Görselden PDF','Images to PDF'):e.id==='text-ocr'?t('OCR Metin Çıkar','Extract OCR text'):e.id==='batch-compress'?t('Toplu İşlem','Batch processing'):t('Hazır İş Akışları','Ready-made workflows')}</strong><small>{t(e.tr,e.en)}</small></span></button>)}
+   <button type="button" className="home-bento-card" onClick={()=>open('quick-qr')}><QrCode/><span><strong>{t('Hızlı QR','Quick QR')}</strong><small>{t('Metinden yerel QR','Local QR from text')}</small></span></button>
    <button type="button" className="home-bento-card" onClick={()=>open('tools')}><Layers/><span><strong>{t('Tüm araçları keşfet','Explore all tools')}</strong><small>{t('47 araçlık katalog','Full tool catalog')}</small></span></button>
   </div>
  </>}

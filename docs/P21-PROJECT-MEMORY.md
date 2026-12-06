@@ -8,21 +8,29 @@
 |---|---|
 | Paket | P21 — M3 UI/UX Yeniden Tasarım |
 | Durum | `AWAITING_ADVANCE` |
-| Aktif adım | **S9** — Kartvizitim split-screen stüdyo (tamamlandı) |
-| Sıradaki adım | **S10** — Hızlı Araç Çekmecesi |
+| Aktif adım | **S10** — Hızlı Araç Çekmecesi (tamamlandı) |
+| Sıradaki adım | **S11** — Birleşik Paylaşım + yerel yedek popover |
 | İlerleme kapısı | `sonraki adıma geç` / `devam et` |
-| Son güncelleme | 2026-12-06 21:15 Europe/Istanbul |
-| Dal | `cursor/p21-s9-studio-split-2fee` |
+| Son güncelleme | 2026-12-06 21:11 Europe/Istanbul |
+| Dal | `cursor/p21-s10-quick-drawer-2fee` |
 
 ## Adım kaydı
 
 | ID | Durum |
 |---|---|
-| S0–S9 | DONE |
-| S10 | PENDING — Hızlı Araç Çekmecesi |
+| S0–S10 | DONE |
 | S11–S12 | PENDING |
 
 ## Adım günlüğü
+
+### S10 — 2026-12-06 21:11 Europe/Istanbul
+
+- Ana sayfada `compress` / `convert` / `target` / `text-ocr` / `quick-qr` yan çekmece (~800px) açılır; URL/route değişmez.
+- Esc + geçici çalışma onayı; ilerleme ImageTools/DocumentTools status ile; “Gelişmiş ayarları tam ekranda aç”.
+- Hızlı QR: metinden yerel PNG, arşive yazılmaz.
+- Dar üst çubuk taşması giderildi (pill max-width + aria-label).
+- Dosyalar: `QuickToolDrawer.tsx`, `main.tsx`, `ToolCenter.tsx`, `OfflineStatusPill.tsx`, `styles.css`, `tests/p20-product.spec.ts`, `tests/p20-final.spec.ts`, `tests/quick-drawer.test.ts`, `package.json`, bu hafıza.
+- Kabul: lint PASS · typecheck PASS · 215 unit PASS · p20-product desktop/mobile PASS · build PASS · build:artifact PASS.
 
 ### S9 — 2026-12-06 21:15 Europe/Istanbul
 
@@ -39,4 +47,4 @@
 sonraki adıma geç
 ```
 
-S10: Hızlı Araç Çekmecesi.
+S11: Birleşik Paylaşım + yerel yedek popover.

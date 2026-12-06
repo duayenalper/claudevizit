@@ -321,8 +321,11 @@ dialog > :not(:first-child) { margin-top: 12px; }
   main { padding: 16px max(12px, env(safe-area-inset-right)) 16px max(12px, env(safe-area-inset-left)); }
   .app-footer { padding: 12px max(12px, env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
   .workspace { min-height: auto; }
-  .header-actions { gap: 4px; }
-  .status-pill { max-width: min(42vw, 11.5rem); padding-inline: 7px; font-size: .72rem; }
+  .topbar { gap: 8px; min-width: 0; }
+  .mobile-brand { min-width: 0; overflow: hidden; }
+  .header-actions { gap: 4px; flex: 1; min-width: 0; justify-content: flex-end; }
+  .status-pill { max-width: min(30vw, 7.25rem); padding-inline: 7px; font-size: .72rem; }
+  .status-pill-wrap { min-width: 0; flex: none; }
   .bottom-nav {
     position: fixed; z-index: 3; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px;
     padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
@@ -359,6 +362,12 @@ dialog > :not(:first-child) { margin-top: 12px; }
   .editor-fields :is(input:not([type="checkbox"]), select, textarea), .claude-transfer :is(input, select, textarea) { font-size: 1rem; }
   .scan-reference .preview-image { max-height: 180px; }
   .scan-side .preview-image { min-height: 86px; padding: 6px; }
+}
+@media (max-width: 380px) {
+  .topbar { padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right)); gap: 4px; }
+  .mobile-brand { font-size: 0; gap: 0; }
+  .header-actions { gap: 2px; }
+  .header-actions .icon-button { width: 40px; min-width: 40px; padding: 0; }
 }
 @media (max-width: 400px) {
   .scan-methods { grid-template-columns: 1fr; }
@@ -664,7 +673,7 @@ main input[type="checkbox"] { width: 24px; height: 24px; }
 .tool-category-panel .tool-grid { margin-top:14px; }
 .tool-chips {
   display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px;
-  scrollbar-width: thin; -webkit-overflow-scrolling: touch;
+  max-width: 100%; scrollbar-width: thin; -webkit-overflow-scrolling: touch;
 }
 .tool-chips button {
   flex: none; min-height: 40px; padding: 6px 14px; border-radius: var(--radius-pill);
@@ -679,7 +688,7 @@ main input[type="checkbox"] { width: 24px; height: 24px; }
 .tool-popular h2 { margin: 0; font: var(--font-title-md); }
 .tool-popular-track {
   display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 240px);
-  gap: 10px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin;
+  gap: 10px; overflow-x: auto; max-width: 100%; padding-bottom: 4px; scrollbar-width: thin;
 }
 .tool-popular-card {
   display: flex; align-items: flex-start; gap: 10px; min-height: 84px; padding: 12px; text-align: start;
@@ -750,4 +759,25 @@ main input[type="checkbox"] { width: 24px; height: 24px; }
 }
 .archive-tag-chips button[aria-pressed="true"] {
   background: var(--primary-container); color: var(--on-primary-container);
+}
+
+dialog.quick-tool-drawer {
+  inset: 0 0 0 auto; margin: 0; width: min(100%, 800px); height: 100dvh; max-height: 100dvh;
+  padding: 0; border: 0; border-left: 1px solid var(--line); border-radius: var(--radius) 0 0 var(--radius);
+  box-shadow: -18px 0 48px #0003;
+}
+dialog.quick-tool-drawer > :not(:first-child) { margin-top: 0; }
+.quick-tool-drawer-panel {
+  display: flex; flex-direction: column; gap: 12px; min-height: 100%;
+  padding: clamp(15px, 4vw, 25px); box-sizing: border-box;
+}
+.quick-tool-drawer-body { flex: 1; min-height: 0; overflow: auto; }
+.quick-tool-drawer-foot { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); }
+.quick-tool-drawer-body .page-heading h1 {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0;
+}
+.quick-tool-drawer-body .page-heading > button { display: none; }
+.quick-tool-drawer .image-progress { position: sticky; top: 0; }
+@media (max-width: 640px) {
+  dialog.quick-tool-drawer { width: 100%; border-radius: 0; border-left: 0; }
 }

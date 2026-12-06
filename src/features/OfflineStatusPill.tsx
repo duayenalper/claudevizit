@@ -37,12 +37,13 @@ export function OfflineStatusPill({t,ocrStatus,ocrState,prepare}:Props){
       className="network status-pill"
       data-online={ocrStatus===true}
       data-state={state}
+      aria-label={label}
       aria-expanded={open}
       aria-controls={panelId}
       onClick={()=>setOpen(v=>!v)}
     >
       <HardDrive/>
-      <span>{label}</span>
+      <span aria-hidden="true">{label}</span>
     </button>
     {open&&<div className="status-pill-popover" id={panelId} role="dialog" aria-label={t('Çevrimdışı kaynaklar','Offline resources')}>
       <p><strong>{t('Çevrimdışı Hazır • Cihazda','Offline Ready • On device')}</strong></p>
