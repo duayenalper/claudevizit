@@ -1,4 +1,4 @@
-import {publicContact,publicLines,publicName,publicVcf,type PersonalCard} from './my-card-contract'
+import {personalFilename,publicContact,publicLines,publicName,publicVcf,type PersonalCard} from './my-card-contract'
 export async function qrMatrix(p:PersonalCard){
   const content=publicVcf(p)
   if(!publicLines(p).length)throw new Error('empty')
@@ -55,6 +55,24 @@ export async function cardCanvas(p:PersonalCard){
   return canvas
 }
 export async function canvasFile(canvas:HTMLCanvasElement,name:string){const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('png')),'image/png'));return new File([blob],name,{type:'image/png'})}
+function escapeHtml(value:string){return value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+export function emailSignatureHtml(p:PersonalCard){
+  const c=publicContact(p),name=publicName(c),lines=publicLines(p).filter(line=>line!==name)
+  const rows=lines.map(line=>`<div style="margin:0 0 4px;font:14px/1.4 system-ui,sans-serif;color:#334155">${escapeHtml(line)}</div>`).join('')
+  return `<!doctype html><html><body style="margin:0;padding:12px;background:#fff"><table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;max-width:420px;font-family:system-ui,sans-serif"><tr><td style="padding:0 0 8px;border-bottom:3px solid ${escapeHtml(p.accent)}"><strong style="font-size:18px;color:#0f172a">${escapeHtml(name||'Claudevizit')}</strong></td></tr><tr><td style="padding:10px 0 0">${rows||'<div style="color:#64748b;font:14px system-ui,sans-serif">Claudevizit</div>'}</td></tr><tr><td style="padding:12px 0 0;font:12px/1.4 system-ui,sans-serif;color:#94a3b8">Local signature · no account</td></tr></table></body></html>`
+}
+export async function meetingBackgroundFile(p:PersonalCard){
+  const card=await cardCanvas(p)
+  const canvas=document.createElement('canvas');canvas.width=1920;canvas.height=1080
+  const ctx=canvas.getContext('2d')!
+  ctx.fillStyle=p.template==='dark'?'#0f172a':p.accent
+  ctx.fillRect(0,0,canvas.width,canvas.height)
+  if(p.template!=='dark'){ctx.fillStyle='#0f172a22';ctx.fillRect(0,0,canvas.width,canvas.height)}
+  const scale=Math.min((canvas.width*0.72)/card.width,(canvas.height*0.62)/card.height)
+  const width=card.width*scale,height=card.height*scale
+  ctx.drawImage(card,(canvas.width-width)/2,(canvas.height-height)/2,width,height)
+  return canvasFile(canvas,personalFilename(p,'-meet-background.png'))
+}
 export async function urlQrCanvas(url:string){
  const {default:QR}=await import('qrcode')
  const matrix=QR.create(url,{errorCorrectionLevel:'M'}).modules,scale=12

@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto'
 import {describe,expect,it} from 'vitest'
 import jsQR from 'jsqr'
 import {newPersonal,personalSchema,publicContact,publicText,publicVcf,personalFilename,templates} from '../src/services/my-card-contract'
+import {emailSignatureHtml} from '../src/services/my-card-render'
 import {draftFromQuick} from '../src/features/QuickCardWidget'
 import {offlinePillLabel} from '../src/features/OfflineStatusPill'
 import {buildCommandItems,filterCommands} from '../src/services/command-catalog'
@@ -44,6 +45,18 @@ describe('P21 S8 command palette catalog',()=>{
     expect(filterCommands(items,'500 kb').map(i=>i.id)).toContain('target')
     expect(filterCommands(items,'filigran').map(i=>i.id)).toContain('watermark')
     expect(filterCommands(items,'xyz-not-a-tool')).toEqual([])
+  })
+})
+describe('P21 S9 local signature export',()=>{
+  it('builds HTML signature from public projection only',()=>{
+    const p=newPersonal()
+    p.contact={...p.contact,fullName:'Public Name',emailAddresses:['public@example.test','hidden@example.test']}
+    p.emails=[true,false]
+    const html=emailSignatureHtml(p)
+    expect(html).toContain('Public Name')
+    expect(html).toContain('public@example.test')
+    expect(html).not.toContain('hidden@example.test')
+    expect(html).toContain('Local signature')
   })
 })
 describe('P3 public projection and QR',()=>{
