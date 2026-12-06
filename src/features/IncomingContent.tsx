@@ -15,7 +15,14 @@ export function PlatformHelp({t}:{t:Translate}){
 export function IncomingContent({t,blocked,accept}:{t:Translate;blocked:boolean;accept:(action:Handoff,items:IncomingItem[])=>Promise<void>}){
  const [items,setItems]=useState<IncomingItem[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState('')
  useEffect(()=>{let active=true;const refresh=()=>void listIncoming().then(rows=>{if(active)setItems(rows)}).catch(()=>{if(active)setError('storage')})
-  refresh();const query=new URL(location.href);if(query.searchParams.has('incoming')){if(query.searchParams.get('incoming')==='error')setError('invalid');query.searchParams.delete('incoming');history.replaceState(null,'',query.href)}
+  refresh();const query=new URL(location.href);if(query.searchParams.has('incoming')){
+    if(query.searchParams.get('incoming')==='error')setError('invalid')
+    query.searchParams.delete('incoming')
+    // Keep the legacy shell after share-target handoff so reload still owns IncomingContent
+    // (bare / is the Identity card shell).
+    if(!query.searchParams.has('tool'))query.searchParams.set('tool','home')
+    history.replaceState(null,'',query.href)
+  }
   const message=(event:MessageEvent)=>{if(event.data?.type==='INCOMING_READY')refresh()}
   navigator.serviceWorker?.addEventListener('message',message);window.addEventListener('focus',refresh);const timer=setInterval(refresh,60000)
   return()=>{active=false;navigator.serviceWorker?.removeEventListener('message',message);window.removeEventListener('focus',refresh);clearInterval(timer)}

@@ -18,9 +18,10 @@ Card-first digital identity UI for the default app entry (`/claudevizit/` with n
 | `?tool=home` | Previous ToolCenter home / bento |
 | `?tool=tools` | Full tools catalog |
 | `?tool=my-card` | Full studio (MyBusinessCard) |
+| `?incoming=ready\|error` | Legacy shell + IncomingContent (share-target) |
 | engines (`target`, `pdf-*`, …) | Unchanged lazy tools |
 
-Identity micro-routes: `id-tools`, `card-scan`, `qr-tool`, `email-sig`, `vcard-tool`, `avatar-opt`.
+After share-target handoff, IncomingContent rewrites the URL to `?tool=home` so reload stays on the legacy shell. Identity micro-routes: `id-tools`, `card-scan`, `qr-tool`, `email-sig`, `vcard-tool`, `avatar-opt`.
 
 ## Gates
 

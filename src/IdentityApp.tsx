@@ -27,6 +27,8 @@ function toolFromSearch():{tab:IdentityTab;tool?:ToolId}{
 }
 
 export function isIdentityRoute(tool=new URLSearchParams(location.search).get('tool')??''){
+  // Share-target handoffs (?incoming=ready|error) stay on the legacy shell that owns IncomingContent.
+  if(new URLSearchParams(location.search).has('incoming'))return false
   return identityTools.has(tool)
 }
 
