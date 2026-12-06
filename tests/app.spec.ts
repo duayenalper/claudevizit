@@ -100,7 +100,7 @@ test('gerçek Türkçe ve İngilizce OCR, çevrimdışı kabuk ve dosya çıktı
   const eng=await fixture(page,['SAMPLE CONTACT','FOUNDER','EXAMPLE STUDIO','sample@example.test'])
   await context.setOffline(true)
   await page.reload()
-  await expect(page.getByText('Çevrimdışı',{exact:true})).toBeVisible()
+  await expect(page.getByText('Çevrimdışı Hazır • Cihazda',{exact:true})).toBeVisible()
   await nav(page,'Tara').click()
   await reveal(page,'Diğer ekleme yöntemleri');await page.getByRole('button',{name:/^JSON aktarımı/}).click()
   await expect(page.getByText(/İnternet bağlantısı yok/)).toBeVisible()
