@@ -11,8 +11,8 @@
 | Aktif adım | **S10** — Hızlı Araç Çekmecesi (tamamlandı) |
 | Sıradaki adım | **S11** — Birleşik Paylaşım + yerel yedek popover |
 | İlerleme kapısı | `sonraki adıma geç` / `devam et` |
-| Son güncelleme | 2026-12-06 21:11 Europe/Istanbul |
-| Dal | `cursor/p21-s10-quick-drawer-2fee` |
+| Son güncelleme | 2026-12-06 21:30 Europe/Istanbul |
+| Dal | `cursor/p21-s9-ci-fix-2fee` |
 
 ## Adım kaydı
 
@@ -23,12 +23,17 @@
 
 ## Adım günlüğü
 
+### CI hotfix — 2026-12-06 21:30 Europe/Istanbul
+
+- S9/S10 merge sonrası: düzenlemede mobil bottom-nav + Tara FAB gizlenir (Kaydet).
+- 320px status pill taşması; Favoriler `role=tab`; `Kişi arşivi`; Pro rozetli araç adları.
+- S10 çekmece e2e (Shrink photo → Gelişmiş tam ekran) korunur.
+
 ### S10 — 2026-12-06 21:11 Europe/Istanbul
 
 - Ana sayfada `compress` / `convert` / `target` / `text-ocr` / `quick-qr` yan çekmece (~800px) açılır; URL/route değişmez.
 - Esc + geçici çalışma onayı; ilerleme ImageTools/DocumentTools status ile; “Gelişmiş ayarları tam ekranda aç”.
 - Hızlı QR: metinden yerel PNG, arşive yazılmaz.
-- Dar üst çubuk taşması giderildi (pill max-width + aria-label).
 - Dosyalar: `QuickToolDrawer.tsx`, `main.tsx`, `ToolCenter.tsx`, `OfflineStatusPill.tsx`, `styles.css`, `tests/p20-product.spec.ts`, `tests/p20-final.spec.ts`, `tests/quick-drawer.test.ts`, `package.json`, bu hafıza.
 - Kabul: lint PASS · typecheck PASS · 215 unit PASS · p20-product desktop/mobile PASS · build PASS · build:artifact PASS.
 
