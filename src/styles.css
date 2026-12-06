@@ -673,6 +673,40 @@ main input[type="checkbox"] { width: 24px; height: 24px; }
 }
 .tool-badge-batch { background: var(--cat-image-bg); color: var(--cat-image-fg); }
 .tool-badge-pro { background: var(--cat-pdf-bg); color: var(--cat-pdf-fg); }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+.command-palette {
+  width: min(34rem, calc(100vw - 1.5rem)); max-width: 100%; padding: 0; border: 0; background: transparent;
+}
+.command-palette::backdrop { background: rgb(20 22 35 / 45%); }
+.command-palette-panel {
+  display: grid; gap: 10px; padding: 12px;
+  border: 1px solid var(--outline-variant); border-radius: var(--radius-lg);
+  background: var(--surface); box-shadow: var(--shadow); color: var(--text);
+}
+.command-palette-search {
+  display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px;
+  border: 1px solid var(--button-line); border-radius: var(--radius-md); background: var(--surface-container-low);
+}
+.command-palette-search input {
+  flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent; color: var(--text); font-size: 1rem;
+}
+.command-palette-list {
+  display: grid; gap: 4px; max-height: min(50vh, 22rem); overflow: auto; padding-right: 2px;
+}
+.command-palette-list button {
+  display: flex; width: 100%; min-height: 48px; padding: 8px 10px; text-align: start;
+  border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--text);
+}
+.command-palette-list button span { display: grid; gap: 2px; min-width: 0; }
+.command-palette-list button small { color: var(--muted); font: var(--font-label-sm); }
+.command-palette-list button.active,
+.command-palette-list button[aria-selected="true"] {
+  background: var(--primary-container); color: var(--on-primary-container);
+}
+.command-palette-hint { margin: 0; color: var(--muted); font: var(--font-label-sm); }
 .advanced-image-options > :not(summary) { margin-top:12px; }
 .archive-secondary { margin-top:16px; }
 .archive-smart-lists {

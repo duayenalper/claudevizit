@@ -87,7 +87,7 @@ function badge(id:string):'batch'|'pro'|undefined{
  if(!standard.has(id))return 'pro'
  return undefined
 }
-export function ToolCenter({t,open,home=false,ocrStatus,prepareOcr,ocrLoading}:{t:T;open:(id:string)=>void;home?:boolean;ocrStatus:string;prepareOcr:()=>void;ocrLoading:boolean}){
+export function ToolCenter({t,open,home=false,ocrStatus,prepareOcr,ocrLoading,onCommand}:{t:T;open:(id:string)=>void;home?:boolean;ocrStatus:string;prepareOcr:()=>void;ocrLoading:boolean;onCommand?:()=>void}){
  const [query,setQuery]=useState(''),[chip,setChip]=useState<ChipId>('all'),[favorites,setFavorites]=useState(()=>load('claudevizit-tool-favorites')),[recent,setRecent]=useState(()=>load('claudevizit-tool-recent'))
  const [pdf,setPdf]=useState(''),[pdfBusy,setPdfBusy]=useState(false)
  const searchRef=useRef<HTMLInputElement>(null)
@@ -124,7 +124,7 @@ export function ToolCenter({t,open,home=false,ocrStatus,prepareOcr,ocrLoading}:{
     <p className="home-bento-kicker">{t('Dijital Kimliğin ve Belge Stüdyon — Tamamen Cihazında','Your digital identity and document studio — entirely on-device')}</p>
     <div className="home-bento-cta daily-actions">
      <button type="button" className="primary daily-primary" aria-label={t('Kartvizit tara Kamerayla çek veya fotoğraf seç.','Scan business card Take or choose a photo.')} onClick={()=>select('scan')}><ScanLine/><span><strong>{t('Kartvizit Tara','Scan business card')}</strong><small>{t('Kamerayla çek veya fotoğraf seç.','Take or choose a photo.')}</small></span></button>
-     <button type="button" className="soft" onClick={()=>searchRef.current?.focus()}><Keyboard/><span><strong>{t('Hızlı Araç Aç','Open quick tool')}</strong><small>Cmd/Ctrl+K</small></span></button>
+     <button type="button" className="soft" onClick={()=>onCommand?onCommand():searchRef.current?.focus()}><Keyboard/><span><strong>{t('Hızlı Araç Aç','Open quick tool')}</strong><small>Cmd/Ctrl+K</small></span></button>
     </div>
     <label className="tool-search home-bento-search"><Search size={20}/><input ref={searchRef} type="search" aria-label={t('Araç ara','Search tools')} placeholder={t('Tüm araçlarda ara','Search all tools')} value={query} onChange={e=>{setQuery(e.target.value);setChip('all')}}/></label>
    </div>
