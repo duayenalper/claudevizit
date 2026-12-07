@@ -13,31 +13,26 @@ async function themeVars(page:Page){
  })
 }
 
-test('P21 identity shell: card-first home, tools grid, theme/lang, legacy studio deep link',async({page})=>{
+test('P21 identity shell: single-screen card + tools, theme/lang, scan deep link',async({page})=>{
  await page.goto('/claudevizit/?lang=tr')
  await expect(page.getByRole('banner')).toContainText('Claudevizit')
- await expect(page.getByRole('navigation',{name:'Ana navigasyon'}).getByRole('button',{name:'Kartvizitim',exact:true})).toBeVisible()
- await expect(page.getByRole('navigation',{name:'Ana navigasyon'}).getByRole('button',{name:'Araçlar',exact:true})).toBeVisible()
+ await expect(page.getByRole('navigation',{name:'Ana navigasyon'})).toHaveCount(0)
  await expect(page.getByRole('button',{name:'Rehbere Kaydet (.vcf)',exact:true})).toBeVisible()
  await expect(page.getByText(/Verileriniz cihazınızda saklanır/)).toBeVisible()
  await expect(page.getByRole('button',{name:'Düzenle',exact:true})).toBeVisible()
  await expect(page.getByRole('button',{name:'Tam Ekran QR'})).toBeVisible()
  await expect(page.getByRole('button',{name:'Kart Tara'})).toBeVisible()
+ await expect(page.getByRole('button',{name:'Akıllı QR'})).toBeVisible()
+ await expect(page.getByRole('button',{name:'E-posta imzası'})).toBeVisible()
+ await expect(page.getByRole('button',{name:'vCard (.vcf)'})).toHaveCount(0)
+ await expect(page.getByRole('button',{name:'Profil & Logo'})).toHaveCount(0)
 
  await page.getByRole('button',{name:'Düzenle',exact:true}).click()
  await expect(page.getByRole('dialog',{name:'Kartı düzenle'})).toBeVisible()
  await expect(page.getByText(/Değişiklikler anında kaydedilir/)).toBeVisible()
  await page.getByRole('dialog',{name:'Kartı düzenle'}).getByRole('button',{name:'Kapat',exact:true}).click()
 
- await page.getByRole('navigation',{name:'Ana navigasyon'}).getByRole('button',{name:'Araçlar',exact:true}).click()
- await expect(page).toHaveURL(/tool=id-tools/)
- await expect(page.getByRole('button',{name:'Kartvizit Tara'})).toBeVisible()
- await expect(page.getByRole('button',{name:'Akıllı QR'})).toBeVisible()
- await expect(page.getByRole('button',{name:'E-posta imzası'})).toBeVisible()
- await expect(page.getByRole('button',{name:'vCard (.vcf)'})).toBeVisible()
- await expect(page.getByRole('button',{name:'Profil & Logo'})).toBeVisible()
-
- await page.getByRole('button',{name:'Kartvizit Tara'}).click()
+ await page.getByRole('button',{name:'Kart Tara'}).click()
  await expect(page).toHaveURL(/tool=card-scan/)
  await expect(page.getByRole('button',{name:'Yerel Hızlı'})).toBeVisible()
  await expect(page.getByRole('button',{name:/Claude AI/})).toBeVisible()
@@ -47,7 +42,8 @@ test('P21 identity shell: card-first home, tools grid, theme/lang, legacy studio
  await page.getByRole('button',{name:'Tema'}).click()
  await expect(page.locator('html')).toHaveAttribute('data-theme',/(light|dark|system)/)
  await page.getByRole('button',{name:'Dil'}).click()
- await expect(page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'My card',exact:true})).toBeVisible()
+ await expect(page.getByRole('banner')).toContainText('Claudevizit')
+ await expect(page.getByRole('button',{name:'Language'})).toBeVisible()
 })
 
 test('P21 legacy chrome + studio remain on deep links (home catalog / my-card)',async({page},info)=>{
