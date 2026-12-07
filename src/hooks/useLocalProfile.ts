@@ -3,37 +3,43 @@ import {liveQuery} from 'dexie'
 import {accents,newPersonal,type PersonalCard} from '../services/my-card-contract'
 import {personalCards,savePersonal} from '../services/my-card-store'
 
-const SAMPLE_KEY='claudevizit-identity-sample-v1'
+const SAMPLE_KEY='claudevizit-identity-sample-v2'
 
 function sampleProfile():PersonalCard{
   const p=newPersonal()
-  p.label='Kartvizitim'
+  p.label='Ben'
   p.isDefault=true
   p.template='minimal'
   p.accent=accents[0]
+  p.showPhoto=false
   p.contact={
-    firstName:'Ada',
-    lastName:'Yılmaz',
-    fullName:'Ada Yılmaz',
-    company:'Claudevizit',
-    jobTitle:'Ürün Tasarımcısı',
-    department:'Design',
-    phoneNumbers:[{number:'+90 532 000 00 00',kind:'mobile'}],
-    emailAddresses:['ada@example.com'],
-    websites:['https://claudevizit.example'],
-    addresses:[{street:'Levent, İstanbul',city:'İstanbul',country:'Türkiye',postalCode:''}],
-    socialLinks:['https://linkedin.com/in/example'],
+    firstName:'',
+    lastName:'',
+    fullName:'Ben',
+    company:'',
+    jobTitle:'',
+    department:'',
+    phoneNumbers:[],
+    emailAddresses:[],
+    websites:[],
+    addresses:[],
+    socialLinks:[],
     notes:'',
   }
-  p.phones=[true]
-  p.emails=[true]
+  p.phones=[]
+  p.emails=[]
   return p
+}
+
+function isLegacyAda(p:PersonalCard){
+  return p.contact.fullName==='Ada Yılmaz'||p.contact.emailAddresses[0]==='ada@example.com'
 }
 
 export function useLocalProfile(){
   const [profiles,setProfiles]=useState<PersonalCard[]>()
   const [error,setError]=useState(false)
   const seeding=useRef(false)
+  const migrating=useRef(false)
   const latest=useRef<PersonalCard|undefined>(undefined)
 
   useEffect(()=>{
@@ -49,12 +55,23 @@ export function useLocalProfile(){
   },[])
 
   useEffect(()=>{
-    if(profiles===undefined||profiles.length||seeding.current)return
-    try{if(localStorage.getItem(SAMPLE_KEY)==='skip')return}catch{/* private mode */}
-    seeding.current=true
-    void savePersonal(sampleProfile(),false)
+    if(profiles===undefined||seeding.current)return
+    if(!profiles.length){
+      try{if(localStorage.getItem(SAMPLE_KEY)==='skip')return}catch{/* private mode */}
+      seeding.current=true
+      void savePersonal(sampleProfile(),false)
+        .then(()=>{try{localStorage.setItem(SAMPLE_KEY,'seeded')}catch{/* */}})
+        .catch(()=>{seeding.current=false})
+      return
+    }
+    if(migrating.current||profiles.length!==1)return
+    const only=profiles[0]
+    if(!isLegacyAda(only))return
+    migrating.current=true
+    const next=sampleProfile()
+    void savePersonal({...next,id:only.id,createdAt:only.createdAt,updatedAt:only.updatedAt,isDefault:true},true)
       .then(()=>{try{localStorage.setItem(SAMPLE_KEY,'seeded')}catch{/* */}})
-      .catch(()=>{seeding.current=false})
+      .catch(()=>{migrating.current=false})
   },[profiles])
 
   const profile=profiles?.find(p=>p.isDefault)??profiles?.[0]

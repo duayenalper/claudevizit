@@ -5,12 +5,13 @@ Card-first digital identity UI for the default app entry (`/claudevizit/` with n
 ## Primary surface
 
 - `src/IdentityApp.tsx` + `src/components/{layout,card,tools}` + `src/hooks/useLocalProfile.ts`
-- TopNav: brand + theme cycle + TR/EN (single screen; no Kartvizitim/Araçlar tabs)
-- Default view: share-ready `BusinessCardView` + compact tools (Smart QR, Email signature) on one screen
-- Card actions: full-screen QR, copy, scan; VCF CTA on the card
-- Persistence: existing Dexie `personalCards` (not bare localStorage for the card). Settings remain `kartvizit-settings`.
+- TopNav: brand + theme cycle + TR/EN
+- BottomNav (5): **Ben · QR · Tara (oval center) · İmza · Daha**
+- Home: compact **Ben** card (no profile photo) + scrollable **Kartvizitler** directory from Dexie `cards`
+- Contact row opens a side/bottom sheet with prev/next; scan save returns to home and opens the new card
+- Default seed profile is **Ben** (`claudevizit-identity-sample-v2`); legacy Ada sample migrates when it is the only personal card
+- Persistence: existing Dexie `personalCards` + archive `cards`. Settings remain `kartvizit-settings`.
 - Claude Mode B: **no Vision API key / automatic upload** — same Artifact link + paste JSON contract as `ClaudeScan`
-- Removed from identity tools: vCard micro-tool, Avatar/logo optimizer (VCF remains on the card CTA)
 
 ## Legacy deep links (CI / advanced)
 
@@ -22,7 +23,7 @@ Card-first digital identity UI for the default app entry (`/claudevizit/` with n
 | `?incoming=ready\|error` | Legacy shell + IncomingContent (share-target) |
 | engines (`target`, `pdf-*`, …) | Unchanged lazy tools |
 
-After share-target handoff, IncomingContent rewrites the URL to `?tool=home` so reload stays on the legacy shell. Identity micro-routes: `id-tools` (same single screen), `card-scan`, `qr-tool`, `email-sig`. Legacy `vcard-tool` / `avatar-opt` stay on the identity shell but open the home screen.
+After share-target handoff, IncomingContent rewrites the URL to `?tool=home` so reload stays on the legacy shell. Identity micro-routes: `id-tools` (home), `card-scan`, `qr-tool`, `email-sig`. Legacy `vcard-tool` / `avatar-opt` stay on the identity shell but open home.
 
 ## Gates
 
