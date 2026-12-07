@@ -1056,6 +1056,7 @@ dialog.share-backup-dialog {
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--id-line);
 }
+.id-topnav-simple { grid-template-columns: auto 1fr auto; }
 .id-topnav-brand {
   font-family: "Segoe UI", "Avenir Next", "Trebuchet MS", sans-serif;
   font-weight: 700; letter-spacing: -0.03em; font-size: 1.05rem;
@@ -1064,6 +1065,17 @@ dialog.share-backup-dialog {
   display: inline-flex; gap: 2px; padding: 3px;
   background: color-mix(in srgb, var(--id-line) 70%, transparent);
   border-radius: 999px;
+  justify-self: center;
+}
+.id-topnav-hint {
+  background: transparent;
+  padding: 0;
+}
+.id-topnav-pill {
+  display: inline-flex; align-items: center;
+  padding: 6px 12px; border-radius: 999px;
+  font-size: 0.78rem; font-weight: 600; color: var(--id-muted);
+  background: color-mix(in srgb, var(--id-line) 55%, transparent);
 }
 .id-topnav-tabs button {
   border: 0; background: transparent; color: var(--id-muted);
@@ -1083,7 +1095,95 @@ dialog.share-backup-dialog {
 .id-lang { font-size: 0.7rem; font-weight: 700; }
 .id-main {
   max-width: 720px; margin: 0 auto;
-  padding: 20px max(16px, env(safe-area-inset-left)) 48px max(16px, env(safe-area-inset-right));
+  padding: 14px max(14px, env(safe-area-inset-left)) 40px max(14px, env(safe-area-inset-right));
+}
+.id-hub { display: grid; gap: 14px; }
+.id-section-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  margin-bottom: 10px;
+}
+.id-section-head h2, .id-section-head h3 { margin: 0; font-size: 1rem; letter-spacing: -0.02em; }
+.id-section-head p { margin: 2px 0 0; color: var(--id-muted); font-size: 0.8rem; }
+.id-profile {
+  background: var(--id-surface); border: 1px solid var(--id-line);
+  border-radius: 18px; padding: 12px 14px; display: grid; gap: 10px;
+}
+.id-profile-main { display: flex; align-items: flex-start; gap: 8px; }
+.id-profile-text { flex: 1; min-width: 0; }
+.id-profile-text h1 {
+  margin: 0; font-size: 1.15rem; letter-spacing: -0.03em; line-height: 1.25;
+}
+.id-profile-text p { margin: 2px 0 0; color: var(--id-muted); font-size: 0.86rem; }
+.id-profile-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.id-profile-edit { flex-shrink: 0; border: 1px solid var(--id-line); border-radius: 12px; }
+.id-profile-actions {
+  display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: stretch;
+}
+.id-profile-vcf { min-height: 42px; border-radius: 12px; font-size: 0.9rem; }
+.id-soft-btn {
+  border: 1px solid var(--id-line); background: color-mix(in srgb, var(--id-bg) 55%, var(--id-surface));
+  color: var(--id-ink); border-radius: 12px; min-height: 42px; padding: 0 12px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-weight: 600; font-size: 0.82rem; cursor: pointer;
+}
+.id-soft-btn:disabled, .id-primary:disabled { opacity: .45; cursor: not-allowed; }
+.id-text-btn {
+  border: 0; background: transparent; color: var(--id-accent);
+  font-weight: 700; font-size: 0.82rem; cursor: pointer; padding: 4px 0; white-space: nowrap;
+}
+.id-actions, .id-collected, .id-transfer-card {
+  background: var(--id-surface); border: 1px solid var(--id-line);
+  border-radius: 18px; padding: 12px 14px;
+}
+.id-action-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+}
+.id-action-tile {
+  text-align: start; border: 1px solid var(--id-line);
+  background: color-mix(in srgb, var(--id-bg) 45%, var(--id-surface));
+  border-radius: 14px; padding: 12px; display: grid; gap: 4px; cursor: pointer; color: inherit;
+  min-height: 92px;
+}
+.id-action-tile strong { font-size: 0.92rem; }
+.id-action-tile span:last-child { color: var(--id-muted); font-size: 0.78rem; }
+.id-search input {
+  width: 100%; box-sizing: border-box; border: 1px solid var(--id-line); border-radius: 12px;
+  background: color-mix(in srgb, var(--id-bg) 70%, var(--id-surface)); color: var(--id-ink);
+  padding: 10px 12px; font: inherit;
+}
+.id-card-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; max-height: 280px; overflow: auto; }
+.id-card-row {
+  display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px;
+  border: 1px solid var(--id-line); border-radius: 12px; cursor: pointer;
+}
+.id-card-row input { margin-top: 3px; }
+.id-card-row-body { display: grid; gap: 2px; min-width: 0; }
+.id-card-row-body strong { font-size: 0.92rem; }
+.id-card-row-body span {
+  color: var(--id-muted); font-size: 0.78rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.id-collected-actions {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;
+}
+.id-empty { margin: 8px 0 0; color: var(--id-muted); font-size: 0.88rem; }
+.id-hub-privacy { margin: 0; text-align: start; }
+.id-lead { margin: 0 0 10px; color: var(--id-muted); font-size: 0.88rem; }
+.id-tips { margin: 0 0 12px; padding-left: 18px; color: var(--id-muted); font-size: 0.84rem; display: grid; gap: 4px; }
+.id-transfer-grid { display: grid; gap: 10px; margin-bottom: 10px; }
+.id-transfer-card h3 { margin: 0 0 4px; font-size: 0.95rem; }
+.id-transfer-card > p { margin: 0 0 10px; color: var(--id-muted); font-size: 0.82rem; }
+.id-file-btn {
+  position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--id-line); background: color-mix(in srgb, var(--id-bg) 55%, var(--id-surface));
+  color: var(--id-ink); border-radius: 12px; min-height: 42px; padding: 0 12px;
+  font-weight: 600; font-size: 0.82rem; cursor: pointer;
+}
+.id-file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.id-check { display: flex; align-items: center; gap: 8px; color: var(--id-muted); font-size: 0.85rem; margin: 8px 0; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
 }
 .id-card-screen { display: grid; justify-items: center; gap: 18px; }
 .id-card {

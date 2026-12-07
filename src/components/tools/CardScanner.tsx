@@ -3,8 +3,9 @@ import {ArrowLeft,Settings2} from 'lucide-react'
 import type {Translate} from '../../i18n'
 import {ocr,ocrReady,prepareOcr} from '../../services/ocr'
 import {artifactUrl} from '../../services/claude-capabilities'
-import {applyClaudeJson,emptyFields,extractionPrompt,fieldsFromOcrText,fieldsToVcf,type ScanFields} from '../../utils/claudeScanner'
+import {applyClaudeJson,cardFromFields,emptyFields,extractionPrompt,fieldsFromOcrText,fieldsToVcf,type ScanFields} from '../../utils/claudeScanner'
 import {deliver} from '../../services/file-contract'
+import {cards} from '../../services/cards'
 
 const ARTIFACT_KEY='kartvizit-claude-artifact'
 
@@ -75,6 +76,18 @@ export function CardScanner({t,onBack,language}:Props){
     }catch{setStatus(t('İndirme başarısız.','Download failed.'))}
   }
 
+  async function saveArchive(){
+    try{
+      const card=cardFromFields(fields)
+      if(!card.fullName&&!card.phoneNumbers.length&&!card.emailAddresses.length){
+        setStatus(t('Kaydetmek için ad, telefon veya e-posta girin.','Enter a name, phone or email to save.'))
+        return
+      }
+      await cards.put(card)
+      setStatus(t('Toplananlara kaydedildi.','Saved to collected cards.'))
+    }catch{setStatus(t('Arşive yazılamadı.','Could not save to archive.'))}
+  }
+
   const url=artifactUrl(artifact)
 
   return (
@@ -133,7 +146,10 @@ export function CardScanner({t,onBack,language}:Props){
           <label key={key}>{label}<input value={fields[key]} onChange={e=>setFields({...fields,[key]:e.target.value})}/></label>
         ))}
       </div>
-      <button type="button" className="id-primary" onClick={()=>void downloadVcf()}>{t('Rehbere Kaydet (.vcf)','Save to contacts (.vcf)')}</button>
+      <div className="id-collected-actions">
+        <button type="button" className="id-primary" onClick={()=>void downloadVcf()}>{t('Rehbere Kaydet (.vcf)','Save to contacts (.vcf)')}</button>
+        <button type="button" className="id-soft-btn" onClick={()=>void saveArchive()}>{t('Toplananlara kaydet','Save to collected')}</button>
+      </div>
       {status&&<p className="id-status" role="status">{status}</p>}
     </section>
   )

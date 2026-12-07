@@ -70,25 +70,28 @@ export function CardEditorDrawer({open,profile,t,onClose,onChange}:Props){
           <label>{t('E-posta','Email')}<input type="email" value={profile.contact.emailAddresses[0]??''} onChange={e=>setEmail(e.target.value)} autoComplete="email"/></label>
           <label>{t('Web','Website')}<input type="url" value={profile.contact.websites[0]??''} onChange={e=>setWebsite(e.target.value)} autoComplete="url"/></label>
           <label>LinkedIn<input type="url" value={linkedIn} onChange={e=>setLinkedIn(e.target.value)}/></label>
-          <label>{t('Profil fotoğrafı','Profile photo')}
-            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const f=e.currentTarget.files?.[0];e.currentTarget.value='';void onPhoto(f)}}/>
-          </label>
-          <fieldset>
-            <legend>{t('Şablon','Template')}</legend>
-            <div className="id-chip-row">
-              {templates.map(tpl=>(
-                <button key={tpl} type="button" className={profile.template===tpl?'is-active':undefined} onClick={()=>onChange({...profile,template:tpl})}>{tpl}</button>
-              ))}
-            </div>
-          </fieldset>
-          <fieldset>
-            <legend>{t('Renk','Accent')}</legend>
-            <div className="id-chip-row id-accents">
-              {accents.map(color=>(
-                <button key={color} type="button" className={profile.accent===color?'is-active':undefined} style={{background:color}} aria-label={color} onClick={()=>onChange({...profile,accent:color})}/>
-              ))}
-            </div>
-          </fieldset>
+          <details>
+            <summary>{t('İsteğe bağlı görünüm','Optional appearance')}</summary>
+            <label>{t('Profil fotoğrafı','Profile photo')}
+              <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const f=e.currentTarget.files?.[0];e.currentTarget.value='';void onPhoto(f)}}/>
+            </label>
+            <fieldset>
+              <legend>{t('Şablon','Template')}</legend>
+              <div className="id-chip-row">
+                {templates.map(tpl=>(
+                  <button key={tpl} type="button" className={profile.template===tpl?'is-active':undefined} onClick={()=>onChange({...profile,template:tpl})}>{tpl}</button>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>{t('Renk','Accent')}</legend>
+              <div className="id-chip-row id-accents">
+                {accents.map(color=>(
+                  <button key={color} type="button" className={profile.accent===color?'is-active':undefined} style={{background:color}} aria-label={color} onClick={()=>onChange({...profile,accent:color})}/>
+                ))}
+              </div>
+            </fieldset>
+          </details>
         </div>
       </aside>
     </div>

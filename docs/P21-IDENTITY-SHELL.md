@@ -1,15 +1,18 @@
-# P21 Identity shell
+# P21 Identity shell — one-screen hub
 
-Card-first digital identity UI for the default app entry (`/claudevizit/` with no `tool`).
+Practical digital-identity home for the default app entry (`/claudevizit/` with no `tool`).
 
 ## Primary surface
 
-- `src/IdentityApp.tsx` + `src/components/{layout,card,tools}` + `src/hooks/useLocalProfile.ts`
-- TopNav: **Kartvizitim | Araçlar**, theme cycle, TR/EN
-- Default view: share-ready `BusinessCardView` (single filled CTA = VCF); edit via drawer only
-- Tools grid (5): CardScanner (local OCR + Claude manual Artifact/JSON), Smart QR, Email signature, vCard, Avatar optimizer
-- Persistence: existing Dexie `personalCards` (not bare localStorage for the card). Settings remain `kartvizit-settings`.
-- Claude Mode B: **no Vision API key / automatic upload** — same Artifact link + paste JSON contract as `ClaudeScan`
+- `src/IdentityApp.tsx` + `src/components/{layout,hub,card,tools}` + `useLocalProfile` / `useArchiveCards`
+- Sticky TopNav: brand · **Kimlik merkezi** · theme · TR/EN (no tab split)
+- Single hub screen:
+  1. **Compact own card** (no hero photo) — VCF + QR + edit drawer
+  2. **Quick tools** — Scan · Smart QR · Email signature · Import/Export
+  3. **Collected cards** — local archive list, multi-select → VCF to phone contacts
+- Transfer panel (`?tool=id-transfer`): iPhone/Android tips, open VCF/CSV/XLSX or contact picker, export VCF/share, optional archive write (existing Contact Bridge services)
+- Persistence: Dexie `personalCards` + `cards`. Settings remain `kartvizit-settings`.
+- Claude Mode B: **no Vision API key / automatic upload** — Artifact link + paste JSON
 
 ## Legacy deep links (CI / advanced)
 
@@ -18,12 +21,13 @@ Card-first digital identity UI for the default app entry (`/claudevizit/` with n
 | `?tool=home` | Previous ToolCenter home / bento |
 | `?tool=tools` | Full tools catalog |
 | `?tool=my-card` | Full studio (MyBusinessCard) |
+| `?tool=bridge` | Full Contact Bridge |
 | `?incoming=ready\|error` | Legacy shell + IncomingContent (share-target) |
 | engines (`target`, `pdf-*`, …) | Unchanged lazy tools |
 
-After share-target handoff, IncomingContent rewrites the URL to `?tool=home` so reload stays on the legacy shell. Identity micro-routes: `id-tools`, `card-scan`, `qr-tool`, `email-sig`, `vcard-tool`, `avatar-opt`.
+Identity micro-routes: `id-tools` (hub), `card-scan`, `qr-tool`, `email-sig`, `vcard-tool`, `avatar-opt`, `id-transfer`.
 
 ## Gates
 
 - Unit: `tests/identity-shell.test.ts`
-- E2E: `tests/p21-acceptance.spec.ts` (identity + legacy deep-link checks)
+- E2E: `tests/p21-acceptance.spec.ts` (hub + legacy deep-link checks)
