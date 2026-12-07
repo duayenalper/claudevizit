@@ -3,19 +3,21 @@ import {ArrowLeft,Settings2} from 'lucide-react'
 import type {Translate} from '../../i18n'
 import {ocr,ocrReady,prepareOcr} from '../../services/ocr'
 import {artifactUrl} from '../../services/claude-capabilities'
-import {applyClaudeJson,emptyFields,extractionPrompt,fieldsFromOcrText,fieldsToVcf,type ScanFields} from '../../utils/claudeScanner'
+import {applyClaudeJson,cardFromFields,emptyFields,extractionPrompt,fieldsFromOcrText,fieldsToVcf,type ScanFields} from '../../utils/claudeScanner'
 import {deliver} from '../../services/file-contract'
+import {cards} from '../../services/cards'
+import type {Card} from '../../services/card-contract'
 
 const ARTIFACT_KEY='kartvizit-claude-artifact'
 
 type Mode='local'|'claude'
-type Props={t:Translate;onBack:()=>void;language:'tur+eng'|'tur'|'eng'}
+type Props={t:Translate;onBack:()=>void;language:'tur+eng'|'tur'|'eng';onSaved?:(card:Card)=>void}
 
 function loadArtifact(){
   try{return localStorage.getItem(ARTIFACT_KEY)??''}catch{return ''}
 }
 
-export function CardScanner({t,onBack,language}:Props){
+export function CardScanner({t,onBack,language,onSaved}:Props){
   const [mode,setMode]=useState<Mode>('local')
   const [fields,setFields]=useState<ScanFields>(emptyFields)
   const [busy,setBusy]=useState(false)
@@ -49,7 +51,7 @@ export function CardScanner({t,onBack,language}:Props){
       }
       const result=await ocr.recognize(file,language,()=>{},ctrl.signal)
       setFields(fieldsFromOcrText(result.text||''))
-      setStatus(t('Alanları kontrol edin, sonra VCF indirin.','Review fields, then download VCF.'))
+      setStatus(t('Alanları kontrol edin, sonra kartvizitlere kaydedin.','Review fields, then save to cards.'))
     }catch(e){
       if(e instanceof DOMException&&e.name==='AbortError')return
       setStatus(e instanceof Error&&e.message==='offline'
@@ -73,6 +75,23 @@ export function CardScanner({t,onBack,language}:Props){
       await deliver(new File([fieldsToVcf(fields)],'claudevizit-scan.vcf',{type:'text/vcard'}),false)
       setStatus(t('VCF indirildi.','VCF downloaded.'))
     }catch{setStatus(t('İndirme başarısız.','Download failed.'))}
+  }
+
+  async function saveArchive(){
+    const has=fields.fullName.trim()||fields.company.trim()||fields.email.trim()||fields.phone.trim()
+    if(!has){setStatus(t('Kaydetmek için en az bir alan girin.','Enter at least one field to save.'));return}
+    setBusy(true)
+    try{
+      const card=cardFromFields(fields)
+      card.sourceType='scan'
+      card.scanEngine=mode==='claude'?'claude':'tesseract'
+      card.needsReview=true
+      await cards.put(card)
+      setStatus(t('Kartvizitlere eklendi.','Added to business cards.'))
+      onSaved?.(card)
+    }catch{
+      setStatus(t('Arşive kaydedilemedi.','Could not save to archive.'))
+    }finally{setBusy(false)}
   }
 
   const url=artifactUrl(artifact)
@@ -133,7 +152,10 @@ export function CardScanner({t,onBack,language}:Props){
           <label key={key}>{label}<input value={fields[key]} onChange={e=>setFields({...fields,[key]:e.target.value})}/></label>
         ))}
       </div>
-      <button type="button" className="id-primary" onClick={()=>void downloadVcf()}>{t('Rehbere Kaydet (.vcf)','Save to contacts (.vcf)')}</button>
+      <div className="id-scan-actions">
+        <button type="button" className="id-primary" disabled={busy} onClick={()=>void saveArchive()}>{t('Kartvizitlere kaydet','Save to cards')}</button>
+        <button type="button" className="id-secondary" disabled={busy} onClick={()=>void downloadVcf()}>{t('VCF indir','Download VCF')}</button>
+      </div>
       {status&&<p className="id-status" role="status">{status}</p>}
     </section>
   )

@@ -1,7 +1,6 @@
 import {useEffect,useRef} from 'react'
 import type {Translate} from '../../i18n'
 import {accents,templates,type PersonalCard} from '../../services/my-card-contract'
-import {preparePersonalImage} from '../../services/my-card-render'
 
 type Props={
   open:boolean
@@ -41,13 +40,6 @@ export function CardEditorDrawer({open,profile,t,onClose,onChange}:Props){
     const rest=profile.contact.socialLinks.filter(s=>!/linkedin\.com/i.test(s))
     setContact('socialLinks',value.trim()?[value.trim(),...rest]:rest)
   }
-  async function onPhoto(file:File|undefined){
-    if(!file)return
-    try{
-      const data=await preparePersonalImage(file)
-      onChange({...profile,profileImage:data,showPhoto:true})
-    }catch{/* ignore invalid image */}
-  }
 
   const linkedIn=profile.contact.socialLinks.find(s=>/linkedin\.com/i.test(s))??''
 
@@ -70,9 +62,6 @@ export function CardEditorDrawer({open,profile,t,onClose,onChange}:Props){
           <label>{t('E-posta','Email')}<input type="email" value={profile.contact.emailAddresses[0]??''} onChange={e=>setEmail(e.target.value)} autoComplete="email"/></label>
           <label>{t('Web','Website')}<input type="url" value={profile.contact.websites[0]??''} onChange={e=>setWebsite(e.target.value)} autoComplete="url"/></label>
           <label>LinkedIn<input type="url" value={linkedIn} onChange={e=>setLinkedIn(e.target.value)}/></label>
-          <label>{t('Profil fotoğrafı','Profile photo')}
-            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const f=e.currentTarget.files?.[0];e.currentTarget.value='';void onPhoto(f)}}/>
-          </label>
           <fieldset>
             <legend>{t('Şablon','Template')}</legend>
             <div className="id-chip-row">
