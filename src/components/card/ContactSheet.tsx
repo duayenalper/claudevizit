@@ -53,10 +53,10 @@ export function ContactSheet({cards,card,t,onClose,onSelect,onEdit}:Props){
           <h2>{labelOf(card)||t('Adsız kart','Untitled card')}</h2>
           {(card.jobTitle||card.company)&&<p className="id-card-role">{[card.jobTitle,card.company].filter(Boolean).join(' · ')}</p>}
           <dl className="id-contact-fields">
-            {phone&&<div><dt>{t('Telefon','Phone')}</dt><dd>{dial?<a href={`tel:${dial}`}>{phone}</a>:phone}</dd></div>}
-            {email&&<div><dt>{t('E-posta','Email')}</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div>}
-            {web&&<div><dt>{t('Web','Web')}</dt><dd>{webUrl?<a href={webUrl} target="_blank" rel="noopener noreferrer">{web}</a>:web}</dd></div>}
-            {card.addresses[0]&&<div><dt>{t('Adres','Address')}</dt><dd>{[card.addresses[0].street,card.addresses[0].city,card.addresses[0].country].filter(Boolean).join(', ')}</dd></div>}
+            {card.phoneNumbers.filter(p=>p.number.trim()).map((p,i)=>{const number=dialablePhone(p.number);return <div key={'phone'+i}><dt>{t('Telefon','Phone')} {i>0?i+1:''}</dt><dd>{number?<a href={`tel:${number}`}>{p.number}</a>:p.number}</dd></div>})}
+            {card.emailAddresses.filter(Boolean).map((value,i)=><div key={'email'+i}><dt>{t('E-posta','Email')} {i>0?i+1:''}</dt><dd><a href={`mailto:${value}`}>{value}</a></dd></div>)}
+            {[...card.websites,...card.socialLinks].filter(Boolean).map((value,i)=>{const link=safeUrl(value);return <div key={'web'+i}><dt>{t('Web / sosyal bağlantı','Web / social link')}</dt><dd>{link?<a href={link} target="_blank" rel="noopener noreferrer">{value}</a>:value}</dd></div>})}
+            {card.addresses.map((address,i)=><div key={'address'+i}><dt>{t('Adres','Address')}</dt><dd>{[address.street,address.city,address.postalCode,address.country].filter(Boolean).join(', ')}</dd></div>)}
             {card.notes&&<div><dt>{t('Not','Note')}</dt><dd>{card.notes}</dd></div>}
           </dl>
           <div className="id-card-actions">

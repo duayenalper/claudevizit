@@ -95,3 +95,25 @@
 .batch-output progress::-webkit-progress-bar{background:var(--surface-container-high);border-radius:999px}
 .batch-output progress::-webkit-progress-value{background:var(--primary);border-radius:999px}
 .batch-output progress::-moz-progress-bar{background:var(--primary);border-radius:999px}
+.id-value-list{display:grid;gap:8px;min-width:0}
+.id-value-row{display:flex;align-items:end;gap:8px;min-width:0}
+.id-value-row label{flex:1;min-width:0}
+.id-value-row .id-icon-btn{flex:0 0 44px}
+.id-add-value{min-height:40px;justify-self:start;width:auto;padding-inline:14px;font-size:.8rem}
+.id-review-source{display:grid;gap:10px;padding:16px;background:var(--surface-container-low);border:1px solid var(--outline-variant);border-radius:20px;min-width:0}
+.id-review-source h3{font:var(--font-title-md)}
+.id-review-source img{width:100%;max-height:280px;object-fit:contain;background:#fff;border-radius:12px}
+.id-review-source pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;margin-top:8px;background:var(--surface);border-radius:12px;font:var(--font-body-md);color:var(--on-surface)}
+.id-tool-panel>details{border:1px solid var(--outline-variant);border-radius:14px;padding:10px}
+.id-tool-panel>details>button{margin-top:8px}
+.doc-ocr-details{padding:12px;border:1px solid var(--outline-variant);border-radius:16px}
+.doc-ocr-details>summary{padding:4px}
+.doc-ocr-details>div{margin-top:14px}
+.batch-compare{display:grid;gap:10px;min-width:0}
+.batch-compare h3{font:var(--font-title-md)}
+.batch-compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.batch-compare-grid figure{margin:0;min-width:0;display:grid;gap:7px;align-content:start;background:var(--surface);border:1px solid var(--outline-variant);border-radius:16px;padding:9px}
+.batch-compare-grid figcaption{font:var(--font-label-lg);overflow-wrap:anywhere}
+.batch-compare-grid img{width:100%;height:180px;object-fit:contain;background:var(--surface-container-high);border-radius:8px}
+.batch-compare-grid p{overflow-wrap:anywhere;font:var(--font-label-sm)}
+@media(max-width:380px){.batch-compare-grid img{height:125px}}

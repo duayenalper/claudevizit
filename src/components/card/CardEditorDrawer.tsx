@@ -1,4 +1,5 @@
 import {useEffect,useRef} from 'react'
+import {ContactValues} from './ContactValues'
 import type {Translate} from '../../i18n'
 import {accents,type PersonalCard} from '../../services/my-card-contract'
 
@@ -29,16 +30,12 @@ export function CardEditorDrawer({open,profile,t,onClose,onChange,onSave,saving,
   function setContact<K extends keyof PersonalCard['contact']>(key:K,value:PersonalCard['contact'][K]){
     onChange({...profile,contact:{...profile.contact,[key]:value}})
   }
-  function setPhone(value:string){
-    const phones=[{number:value,kind:profile.contact.phoneNumbers[0]?.kind??'mobile' as const},...profile.contact.phoneNumbers.slice(1)]
-    onChange({...profile,contact:{...profile.contact,phoneNumbers:phones},phones:[profile.phones[0]??true,...profile.phones.slice(1)]})
+  function setPhones(values:string[],indices:number[]){
+    const phones=values.map((number,i)=>({number,kind:profile.contact.phoneNumbers[indices[i]]?.kind??'mobile' as const}))
+    onChange({...profile,contact:{...profile.contact,phoneNumbers:phones},phones:indices.map(i=>profile.phones[i]??true)})
   }
-  function setEmail(value:string){
-    const emails=[value,...profile.contact.emailAddresses.slice(1)]
-    onChange({...profile,contact:{...profile.contact,emailAddresses:emails},emails:[profile.emails[0]??true,...profile.emails.slice(1)]})
-  }
-  function setWebsite(value:string){
-    setContact('websites',[value,...profile.contact.websites.slice(1)])
+  function setEmails(values:string[],indices:number[]){
+    onChange({...profile,contact:{...profile.contact,emailAddresses:values},emails:indices.map(i=>profile.emails[i]??true)})
   }
   function setLinkedIn(value:string){
     const rest=profile.contact.socialLinks.filter(s=>!/linkedin\.com/i.test(s))
@@ -60,9 +57,9 @@ export function CardEditorDrawer({open,profile,t,onClose,onChange,onSave,saving,
           <label>{t('Ad soyad','Full name')}<input maxLength={300} value={profile.contact.fullName||[profile.contact.firstName,profile.contact.lastName].filter(Boolean).join(' ')} onChange={e=>onChange({...profile,contact:{...profile.contact,fullName:e.target.value,firstName:'',lastName:''}})} autoComplete="name"/></label>
           <label>{t('Ünvan','Title')}<input value={profile.contact.jobTitle} onChange={e=>setContact('jobTitle',e.target.value)}/></label>
           <label>{t('Şirket','Company')}<input value={profile.contact.company} onChange={e=>setContact('company',e.target.value)} autoComplete="organization"/></label>
-          <label>{t('Telefon','Phone')}<input type="tel" value={profile.contact.phoneNumbers[0]?.number??''} onChange={e=>setPhone(e.target.value)} autoComplete="tel"/></label>
-          <label>{t('E-posta','Email')}<input type="email" value={profile.contact.emailAddresses[0]??''} onChange={e=>setEmail(e.target.value)} autoComplete="email"/></label>
-          <label>{t('Web','Website')}<input inputMode="url" value={profile.contact.websites[0]??''} onChange={e=>setWebsite(e.target.value)} autoComplete="url"/></label>
+          <ContactValues label={t('Telefon','Phone')} type="tel" values={profile.contact.phoneNumbers.map(p=>p.number)} onChange={setPhones} t={t} limit={8} maxLength={300} disabled={saving}/>
+          <ContactValues label={t('E-posta','Email')} type="email" values={profile.contact.emailAddresses} onChange={setEmails} t={t} limit={8} maxLength={300} disabled={saving}/>
+          <ContactValues label={t('Web','Website')} values={profile.contact.websites} onChange={websites=>setContact('websites',websites)} t={t} limit={8} maxLength={300} disabled={saving}/>
           <label>LinkedIn<input inputMode="url" value={linkedIn} onChange={e=>setLinkedIn(e.target.value)}/></label>
           <fieldset>
             <legend>{t('Renk','Accent')}</legend>

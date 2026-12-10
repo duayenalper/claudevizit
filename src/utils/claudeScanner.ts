@@ -3,6 +3,7 @@
  * Local-first: never upload images or API keys. Mode B uses the same
  * Claude Artifact / Claude.ai transfer contract as ClaudeScan (manual paste).
  */
+import {BusinessCardParser} from '../services/parser'
 import {newCard,type Card} from '../services/card-contract'
 import {extractionDrafts,extractionPrompt} from '../services/claude-extraction'
 
@@ -51,26 +52,9 @@ export function applyClaudeJson(text:string):{fields:ScanFields;warnings:string[
   return {fields:fieldsFromCard(first.card),warnings:first.uncertain}
 }
 
-/** Heuristic local OCR → structured fields (same spirit as card OCR parsers). */
+/** Compatibility projection only. The card editor uses the complete parser result. */
 export function fieldsFromOcrText(raw:string):ScanFields{
-  const text=raw.replace(/\r/g,'\n').trim()
-  const lines=text.split(/\n+/).map(l=>l.trim()).filter(Boolean)
-  const email=text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i)?.[0]??''
-  const phone=text.match(/(?:\+?\d[\d\s().-]{7,}\d)/)?.[0]?.replace(/\s+/g,' ').trim()??''
-  const website=text.match(/(?:https?:\/\/|www\.)[^\s<>"']+/i)?.[0]??''
-  const skip=new Set([email.toLowerCase(),phone.toLowerCase(),website.toLowerCase()].filter(Boolean))
-  const nameLine=lines.find(l=>!skip.has(l.toLowerCase())&&!/@/.test(l)&&!/^\+?\d/.test(l)&&l.length<60)||''
-  const company=lines.find(l=>l!==nameLine&&!skip.has(l.toLowerCase())&&!/@/.test(l)&&l.length<80)||''
-  const title=lines.find(l=>l!==nameLine&&l!==company&&!skip.has(l.toLowerCase())&&/(manager|director|engineer|founder|ceo|cto|lead|uzman|müdür|mühendis)/i.test(l))||''
-  return {
-    fullName:nameLine,
-    jobTitle:title,
-    company:company===title?'':company,
-    phone,
-    email,
-    website:website.replace(/^www\./i,'https://www.'),
-    address:lines.find(l=>/\d/.test(l)&&/(st|street|cad|sok|mah|avenue|blvd|road|ilçe|istanbul|ankara)/i.test(l))||'',
-  }
+  return fieldsFromCard(new BusinessCardParser().parse({text:raw,confidence:0,lines:[]}))
 }
 
 export function fieldsToVcf(fields:ScanFields):string{

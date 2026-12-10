@@ -1,6 +1,7 @@
 import {lazy,Suspense,useEffect,useState} from 'react'
 import {liveQuery} from 'dexie'
 import {registerSW} from 'virtual:pwa-register'
+import {confirmDiscard} from './services/temporary-work'
 import {loadSettings,type Settings} from './i18n'
 import {useLocalProfile} from './hooks/useLocalProfile'
 import {TopNav} from './components/layout/TopNav'
@@ -94,10 +95,10 @@ export function IdentityApp(){
   }
 
   useEffect(()=>{
-    const onPop=()=>{setTab(toolFromSearch());setSelected(undefined);setEditing(undefined)}
+    const onPop=()=>{const next=toolFromSearch();if(next===tab)return;if(!confirmDiscard(t)){syncUrl(tab);return}setTab(next);setSelected(undefined);setEditing(undefined)}
     window.addEventListener('popstate',onPop)
     return()=>window.removeEventListener('popstate',onPop)
-  },[])
+  },[tab,t])
 
   async function persist(next:PersonalCard){
     await update(next)

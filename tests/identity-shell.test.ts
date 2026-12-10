@@ -35,3 +35,10 @@ describe('identity shell helpers',()=>{
     expect(file.name).toContain('.vcf')
   })
 })
+
+it('uses the shared parser for company-first cards',()=>{
+ const fields=fieldsFromOcrText('EXAMPLE STUDIO\nDENIZ KAYA\nPRODUCT MANAGER\n+90 532 123 45 67\ndeniz@example.com')
+ expect(fields.fullName).toBe('DENIZ KAYA')
+ expect(fields.company).toBe('EXAMPLE STUDIO')
+ expect(fields.jobTitle).toBe('PRODUCT MANAGER')
+})
