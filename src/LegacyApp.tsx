@@ -324,5 +324,3 @@ export default function App(){
     </Modal>}
   </div>
 }
-
-

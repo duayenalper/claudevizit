@@ -85,3 +85,13 @@
 @media(max-width:860px){.product-grid{grid-template-columns:1fr}.product-card{min-height:220px;gap:18px}.product-main{padding-top:30px}.product-hero{margin-top:8px}.batch-layout{grid-template-columns:1fr}}
 @media(max-width:600px){.product-bar{min-height:64px;padding:8px 12px}.product-brand{gap:4px}.product-brand-label{display:none}.product-brand-name{font:var(--font-title-md)}.product-actions{gap:0}.product-main{padding:24px 16px 32px}.product-hero{margin:0 0 24px;gap:12px}.product-card{padding:20px;min-height:220px}.product-panel{padding:16px}.doc-tool-grid{grid-template-columns:1fr}.batch-metrics{gap:6px}.batch-metrics>div{padding:10px}.batch-metrics strong{font:var(--font-title-md)}.id-topnav{height:64px}.product-file-list li{padding-inline:0}.file-actions{max-width:96px}}
 @media(prefers-reduced-motion:reduce){.product-card{transition:none}.product-card:hover{transform:none}}
+/* Outlined Material text fields use a full-width control below its persistent label. */
+.batch-form label:not(.check){display:grid;gap:6px;font:var(--font-label-lg);color:var(--muted);min-width:0}
+.batch-form :is(input:not([type="checkbox"],[type="range"]),select){width:100%;min-width:0;min-height:48px;border:1px solid var(--outline);border-radius:var(--radius-sm);padding:10px 14px;background:var(--surface);color:var(--on-surface);font:400 1rem/1.35 var(--body-font)}
+.batch-form input[type="range"]{width:100%;min-height:36px;accent-color:var(--primary)}
+.batch-form .check{min-height:48px;align-items:center;display:flex;gap:10px}
+.batch-form input[type="number"]{appearance:auto}
+.batch-output progress{appearance:none;border:0;border-radius:999px;background:var(--surface-container-high);overflow:hidden}
+.batch-output progress::-webkit-progress-bar{background:var(--surface-container-high);border-radius:999px}
+.batch-output progress::-webkit-progress-value{background:var(--primary);border-radius:999px}
+.batch-output progress::-moz-progress-bar{background:var(--primary);border-radius:999px}

@@ -60,3 +60,18 @@ test('DocPrep generates PDF from two images and extracts text from a new PDF',as
  await page.getByRole('button',{name:'Extract text',exact:true}).click()
  await expect(page.getByLabel('Editable text')).toHaveValue(/Product acceptance sample/)
 })
+
+test('DocPrep tool catalog opens each supported operation on its own URL',async({page})=>{
+ await page.goto(root+'docprep/?lang=en')
+ for(const [label,mode,heading] of [
+  ['Scan document','document','Document scanner'],['Merge PDFs','pdf-merge','Merge PDF'],['Split PDF','pdf-split','Split PDF'],
+  ['Edit pages','pdf-edit','Edit PDF pages'],['Reduce PDF size','pdf-compress','Reduce PDF size'],['Image to text','text-ocr','Extract text from image'],
+  ['PDF to image','pdf-render','PDF to images'],['Two-sided document','two-sided','Two-sided document'],
+ ]){
+  await page.getByRole('button',{name:new RegExp('^'+label)}).click()
+  await expect(page).toHaveURL(new RegExp('mode='+mode))
+  await expect(page.getByRole('heading',{name:new RegExp(heading,'i')})).toBeVisible()
+  await page.getByRole('button',{name:/^Back to tools$|^Document tools$/}).click()
+  await expect(page.getByRole('heading',{name:'Prepare documents and PDFs'})).toBeVisible()
+ }
+})

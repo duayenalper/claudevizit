@@ -129,7 +129,7 @@ export function IdentityApp(){
         {tab==='qr'&&<QrGenerator t={t} onBack={()=>go('home')} profile={profile}/>}
         {tab==='signature'&&<EmailSignature t={t} onBack={()=>go('home')} profile={profile}/>}
         </Suspense>
-        <footer className="id-footer">{t('Veriler yalnızca bu cihazda saklanır.','Data stays on this device.')} <a href={`${import.meta.env.BASE_URL}?tool=settings&lang=${settings.language}`}>{t('Yedekleme','Backup')}</a></footer>
+        <footer className="id-footer">{t('Veriler yalnızca bu cihazda saklanır.','Data stays on this device.')} <a href={`${import.meta.env.BASE_URL}?tool=settings&lang=${settings.language}`}>{t('Yedekleme','Backup')}</a> <a href={`${import.meta.env.BASE_URL}?tool=bridge&lang=${settings.language}`}>{t('Rehber aktar','Import contacts')}</a></footer>
       </main>
       {selected&&archive&&(
         <ContactSheet
