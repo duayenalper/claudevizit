@@ -1,8 +1,14 @@
 # Claudevizit
 
-Claudevizit, fotoğraf, PDF, belge, kartvizit ve profesyonel iş akışlarını cihazınızda hazırlamanıza yardımcı olan gizlilik odaklı, çevrimdışı çalışabilen, mobil öncelikli bir PWA’dır. Hesap gerekmez.
+Claudevizit, hesap veya sunucu gerektirmeyen üç ürünün ortak giriş noktasıdır. Ana sayfa istediğiniz uygulamayı seçmenizi sağlar. Her ürün aynı yerel motorları paylaşır; dosyalar otomatik olarak yüklenmez.
 
-**Ana sayfa** dört günlük işlemle açılır. **Kartvizitler** yerel arşivi, **Araçlar** Standart ve Gelişmiş kataloğu açar. Tüm araçlarda arama iki görünümde de kullanılabilir. Eski kayıtlar ve doğrudan araç adresleri korunur; arşiv için `?tool=archive` kullanılabilir. Favori ve son kullanılan araçlar yalnız araç kimliklerini saklar. OCR/PDF kaynakları ayrı hazırlanabilir; harici Claude işlemleri internet ve açık kullanıcı seçimi gerektirir.
+| Ürün | Adres | Kullanım |
+|---|---|---|
+| Claudevizit | [cards/](https://duayenalper.github.io/claudevizit/cards/) | Kişisel kartvizit, QR/VCF, yerel OCR ve rehber |
+| ImageBatch | [imagebatch/](https://duayenalper.github.io/claudevizit/imagebatch/) | Toplu boyutlandırma, sıkıştırma, format dönüşümü, metadata temizleme ve ZIP |
+| DocPrep | [docprep/](https://duayenalper.github.io/claudevizit/docprep/) | Belge tarama, PDF oluşturma/birleştirme/ayırma/düzenleme, OCR ve metin |
+
+Üç uygulama gerçek çok sayfalı statik Vite girişleridir; GitHub Pages üzerinde doğrudan URL ile açılır. Türkçe/İngilizce ve açık/koyu tema ortak ayarlardan gelir. Eski URL'ler ve IndexedDB, PWA kimliği, yedekleme sözleşmeleri uyumluluk için korunur. Aşağıdaki tarihsel ayrıntılar eski araç adreslerini de kapsar.
 
 - [Kaynak deposu](https://github.com/duayenalper/claudevizit)
 - [GitHub Pages yayın hedefi](https://duayenalper.github.io/claudevizit/)

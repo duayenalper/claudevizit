@@ -1,5 +1,7 @@
-import {useEffect,useRef} from 'react'
+import {useEffect,useRef,useState} from 'react'
 import {ChevronLeft,ChevronRight,Globe,Mail,Phone,X} from 'lucide-react'
+import {trashContacts} from '../../services/archive-store'
+import {deliver,vcard} from '../../services/file-contract'
 import type {Translate} from '../../i18n'
 import {dialablePhone,labelOf,safeUrl,type Card} from '../../services/card-contract'
 
@@ -9,9 +11,12 @@ type Props={
   t:Translate
   onClose:()=>void
   onSelect:(card:Card)=>void
+  onEdit:(card:Card)=>void
 }
 
-export function ContactSheet({cards,card,t,onClose,onSelect}:Props){
+export function ContactSheet({cards,card,t,onClose,onSelect,onEdit}:Props){
+  const [status,setStatus]=useState('')
+  const [busy,setBusy]=useState(false)
   const panel=useRef<HTMLElement>(null)
   const index=Math.max(0,cards.findIndex(c=>c.id===card.id))
   const prev=index>0?cards[index-1]:undefined
@@ -60,6 +65,12 @@ export function ContactSheet({cards,card,t,onClose,onSelect}:Props){
             {webUrl&&<a className="id-chip-icon" href={webUrl} target="_blank" rel="noopener noreferrer" aria-label={t('Web','Web')}><Globe size={18}/></a>}
           </div>
         </article>
+        <div className="id-sheet-actions">
+          <button className="id-primary" disabled={busy} onClick={()=>onEdit(card)}>{t('Düzenle','Edit')}</button>
+          <button className="id-secondary" disabled={busy} onClick={async()=>{try{await deliver(new File([vcard([card])],'kartvizit.vcf',{type:'text/vcard'}),true)}catch{setStatus(t('Paylaşılamadı.','Could not share.'))}}}>{t('Rehbere kaydet / paylaş','Save to contacts / share')}</button>
+          <button className="id-secondary id-delete" disabled={busy} onClick={async()=>{if(!confirm(t('Kartvizit çöp kutusuna taşınsın mı?','Move this card to trash?')))return;setBusy(true);try{await trashContacts([card.id]);onClose()}catch{setStatus(t('Silinemedi.','Could not delete.'));setBusy(false)}}}>{t('Sil','Delete')}</button>
+          {status&&<p role="alert">{status}</p>}
+        </div>
       </aside>
     </div>
   )

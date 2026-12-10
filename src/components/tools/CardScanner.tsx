@@ -3,23 +3,22 @@ import {ArrowLeft,Settings2} from 'lucide-react'
 import type {Translate} from '../../i18n'
 import {ocr,ocrReady,prepareOcr} from '../../services/ocr'
 import {artifactUrl} from '../../services/claude-capabilities'
-import {applyClaudeJson,cardFromFields,emptyFields,extractionPrompt,fieldsFromOcrText,fieldsToVcf,type ScanFields} from '../../utils/claudeScanner'
-import {deliver} from '../../services/file-contract'
-import {cards} from '../../services/cards'
-import type {Card} from '../../services/card-contract'
+import {applyClaudeJson,cardFromFields,fieldsFromCard,emptyFields,extractionPrompt,fieldsFromOcrText,type ScanFields} from '../../utils/claudeScanner'
+import {cards,db} from '../../services/cards'
+import {cardSchema,type Card} from '../../services/card-contract'
 
 const ARTIFACT_KEY='kartvizit-claude-artifact'
 
-type Mode='local'|'claude'
-type Props={t:Translate;onBack:()=>void;language:'tur+eng'|'tur'|'eng';onSaved?:(card:Card)=>void}
+type Mode='manual'|'local'|'claude'
+type Props={t:Translate;onBack:()=>void;language:'tur+eng'|'tur'|'eng';onSaved?:(card:Card)=>void;editing?:Card}
 
 function loadArtifact(){
   try{return localStorage.getItem(ARTIFACT_KEY)??''}catch{return ''}
 }
 
-export function CardScanner({t,onBack,language,onSaved}:Props){
-  const [mode,setMode]=useState<Mode>('local')
-  const [fields,setFields]=useState<ScanFields>(emptyFields)
+export function CardScanner({t,onBack,language,onSaved,editing}:Props){
+  const [mode,setMode]=useState<Mode>('manual')
+  const [fields,setFields]=useState<ScanFields>(()=>editing?fieldsFromCard(editing):emptyFields())
   const [busy,setBusy]=useState(false)
   const [status,setStatus]=useState('')
   const [settingsOpen,setSettingsOpen]=useState(false)
@@ -50,6 +49,7 @@ export function CardScanner({t,onBack,language,onSaved}:Props){
         await prepareOcr(()=>{})
       }
       const result=await ocr.recognize(file,language,()=>{},ctrl.signal)
+      if(ctrl.signal.aborted)return
       setFields(fieldsFromOcrText(result.text||''))
       setStatus(t('Alanları kontrol edin, sonra kartvizitlere kaydedin.','Review fields, then save to cards.'))
     }catch(e){
@@ -70,25 +70,27 @@ export function CardScanner({t,onBack,language,onSaved}:Props){
     }
   }
 
-  async function downloadVcf(){
-    try{
-      await deliver(new File([fieldsToVcf(fields)],'claudevizit-scan.vcf',{type:'text/vcard'}),false)
-      setStatus(t('VCF indirildi.','VCF downloaded.'))
-    }catch{setStatus(t('İndirme başarısız.','Download failed.'))}
-  }
-
   async function saveArchive(){
     const has=fields.fullName.trim()||fields.company.trim()||fields.email.trim()||fields.phone.trim()
     if(!has){setStatus(t('Kaydetmek için en az bir alan girin.','Enter at least one field to save.'));return}
     setBusy(true)
     try{
       const card=cardFromFields(fields)
-      card.sourceType='scan'
-      card.scanEngine=mode==='claude'?'claude':'tesseract'
-      card.needsReview=true
-      await cards.put(card)
-      setStatus(t('Kartvizitlere eklendi.','Added to business cards.'))
-      onSaved?.(card)
+      card.sourceType=mode==='manual'?'manual':'scan'
+      card.scanEngine=mode==='manual'?'manual':mode==='claude'?'claude':'tesseract'
+      delete card.importSource
+      card.needsReview=false
+      const next=editing?{...editing,...(fields.fullName===fieldsFromCard(editing).fullName?{}:{fullName:card.fullName,firstName:'',lastName:''}),jobTitle:card.jobTitle,company:card.company,
+        phoneNumbers:fields.phone===fieldsFromCard(editing).phone?editing.phoneNumbers:[...card.phoneNumbers,...editing.phoneNumbers.slice(1)],
+        emailAddresses:[...card.emailAddresses,...editing.emailAddresses.slice(1)],
+        websites:[...card.websites,...editing.websites.slice(1)],
+        addresses:fields.address===fieldsFromCard(editing).address?editing.addresses:[...card.addresses,...editing.addresses.slice(1)],
+        updatedAt:new Date().toISOString(),needsReview:false}:card
+      await db.transaction('rw',cards,async()=>{
+        if(editing&&(await cards.get(editing.id))?.updatedAt!==editing.updatedAt)throw new Error('stale')
+        await cards.put(cardSchema.parse(next))
+      })
+      onSaved?.(next)
     }catch{
       setStatus(t('Arşive kaydedilemedi.','Could not save to archive.'))
     }finally{setBusy(false)}
@@ -99,17 +101,18 @@ export function CardScanner({t,onBack,language,onSaved}:Props){
   return (
     <section className="id-tool-panel" aria-label={t('Kartvizit tarayıcı','Card scanner')}>
       <header className="id-tool-head">
-        <button type="button" className="id-icon-btn" onClick={onBack} aria-label={t('Geri','Back')}><ArrowLeft size={18}/></button>
-        <h2>{t('Kartvizit Tara','Scan card')}</h2>
-        <button type="button" className="id-icon-btn" onClick={()=>setSettingsOpen(v=>!v)} aria-label={t('Ayarlar','Settings')}><Settings2 size={18}/></button>
+        <button type="button" className="id-icon-btn" onClick={()=>{if(!Object.values(fields).some(v=>v.trim())||confirm(t('Kaydedilmemiş bilgiler silinsin mi?','Discard unsaved details?')))onBack()}} aria-label={t('Geri','Back')}><ArrowLeft size={18}/></button>
+        <h2>{editing?t('Kartviziti düzenle','Edit contact'):t('Kartvizit ekle','Add contact')}</h2>
+        {mode==='claude'&&!editing&&<button type="button" className="id-icon-btn" onClick={()=>setSettingsOpen(v=>!v)} aria-label={t('Ayarlar','Settings')}><Settings2 size={18}/></button>}
       </header>
 
-      <div className="id-mode-toggle" role="group" aria-label={t('Tarama modu','Scan mode')}>
-        <button type="button" className={mode==='local'?'is-active':undefined} onClick={()=>setMode('local')}>{t('Yerel Hızlı','Local Fast')}</button>
-        <button type="button" className={mode==='claude'?'is-active':undefined} onClick={()=>setMode('claude')}>{t('Claude AI','Claude AI')} ✨</button>
-      </div>
+      {!editing&&<div className="id-mode-toggle" role="group" aria-label={t('Tarama modu','Scan mode')}>
+        <button type="button" className={mode==='manual'?'is-active':undefined} disabled={busy} onClick={()=>setMode('manual')}>{t('Elle gir','Manual')}</button>
+        <button type="button" disabled={busy} className={mode==='local'?'is-active':undefined} onClick={()=>setMode('local')}>{t('Fotoğraf tara','Scan photo')}</button>
+        <button type="button" disabled={busy} className={mode==='claude'?'is-active':undefined} onClick={()=>setMode('claude')}>{t('Claude AI','Claude AI')} ✨</button>
+      </div>}
 
-      {settingsOpen&&(
+      {mode==='claude'&&settingsOpen&&(
         <div className="id-scan-settings panel">
           <p>{t('Claude Yapıtı bağlantısı bu cihazda saklanır. API anahtarı veya otomatik yükleme yok.','Claude Artifact link is stored on this device. No API key or automatic upload.')}</p>
           <label>{t('Claude Artifact / endpoint','Claude Artifact / endpoint')}
@@ -124,7 +127,7 @@ export function CardScanner({t,onBack,language,onSaved}:Props){
           <input ref={input} hidden type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={e=>{const f=e.currentTarget.files?.[0];e.currentTarget.value='';if(f)void runLocal(f)}}/>
           <button type="button" className="id-primary" disabled={busy} onClick={()=>input.current?.click()}>{busy?t('Okunuyor…','Reading…'):t('Görsel seç / çek','Choose / capture')}</button>
         </div>
-      ):(
+      ):mode==='claude'?(
         <div className="id-scan-claude">
           <p>{t('Görseli yalnızca siz Claude’a yüklersiniz. Claudevizit otomatik göndermez. Sonuç JSON’unu yapıştırın.','You upload the image to Claude yourself. Claudevizit never sends it. Paste the result JSON.')}</p>
           {url?<a className="button primary" href={url} target="_blank" rel="noopener noreferrer">{t('Claude Artifact’ı aç','Open Claude Artifact')}</a>:<a className="button" href="https://claude.ai/" target="_blank" rel="noopener noreferrer">{t('Claude’u aç','Open Claude')}</a>}
@@ -137,7 +140,7 @@ export function CardScanner({t,onBack,language,onSaved}:Props){
           </label>
           <button type="button" className="id-primary" disabled={!paste.trim()} onClick={applyPaste}>{t('JSON uygula','Apply JSON')}</button>
         </div>
-      )}
+      ):null}
 
       <div className="id-scan-fields">
         {([
@@ -149,12 +152,11 @@ export function CardScanner({t,onBack,language,onSaved}:Props){
           ['website',t('Web','Web')],
           ['address',t('Adres','Address')],
         ] as const).map(([key,label])=>(
-          <label key={key}>{label}<input value={fields[key]} onChange={e=>setFields({...fields,[key]:e.target.value})}/></label>
+          <label key={key}>{label}<input maxLength={1500} disabled={busy} value={fields[key]} onChange={e=>setFields({...fields,[key]:e.target.value})}/></label>
         ))}
       </div>
       <div className="id-scan-actions">
-        <button type="button" className="id-primary" disabled={busy} onClick={()=>void saveArchive()}>{t('Kartvizitlere kaydet','Save to cards')}</button>
-        <button type="button" className="id-secondary" disabled={busy} onClick={()=>void downloadVcf()}>{t('VCF indir','Download VCF')}</button>
+        <button type="button" className="id-primary" disabled={busy} onClick={()=>void saveArchive()}>{t('Kaydet','Save')}</button>
       </div>
       {status&&<p className="id-status" role="status">{status}</p>}
     </section>

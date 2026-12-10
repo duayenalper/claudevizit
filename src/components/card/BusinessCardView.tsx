@@ -1,45 +1,45 @@
-import {useEffect,useRef,useState} from 'react'
+import {useState} from 'react'
 import {Globe,Link,Mail,MessageCircle,Pencil,Phone} from 'lucide-react'
 import type {Translate} from '../../i18n'
-import {publicContact,publicName,publicVcf,personalFilename,type PersonalCard} from '../../services/my-card-contract'
+import {newPersonal,publicContact,publicName,publicVcf,personalFilename,publicLines,type PersonalCard} from '../../services/my-card-contract'
 import {deliver} from '../../services/file-contract'
-import {safeUrl} from '../../services/card-contract'
+import {dialablePhone,safeUrl} from '../../services/card-contract'
 import {CardEditorDrawer} from './CardEditorDrawer'
 
 type Props={
   profile:PersonalCard|undefined
   ready:boolean
   t:Translate
-  onChange:(next:PersonalCard)=>void
+  onChange:(next:PersonalCard)=>Promise<void>
+  onQr:()=>void
 }
 
-function digits(phone:string){return phone.replace(/[^\d+]/g,'')}
 
-export function BusinessCardView({profile,ready,t,onChange}:Props){
+export function BusinessCardView({profile,ready,t,onChange,onQr}:Props){
   const [edit,setEdit]=useState(false)
   const [status,setStatus]=useState('')
   const [draft,setDraft]=useState<PersonalCard>()
-  const timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined)
-
-  useEffect(()=>()=>{if(timer.current)clearTimeout(timer.current)},[])
-  useEffect(()=>{if(!edit)setDraft(undefined)},[edit])
-
-  const live=draft??profile
-
-  function autoSave(next:PersonalCard){
-    setDraft(next)
-    if(timer.current)clearTimeout(timer.current)
-    timer.current=setTimeout(()=>{void onChange(next)},220)
+  const [saving,setSaving]=useState(false)
+  const [error,setError]=useState('')
+  function openEditor(){
+    setDraft(profile??{...newPersonal(),label:'Ben',isDefault:true})
+    setError('')
+    setEdit(true)
   }
-
   function closeEditor(){
-    if(timer.current){clearTimeout(timer.current);timer.current=undefined}
-    if(draft)void onChange(draft)
-    setEdit(false)
+    if(draft&&JSON.stringify(draft)!==JSON.stringify(profile)&&!confirm(t('Kaydedilmemiş bilgiler silinsin mi?','Discard unsaved details?')))return
+    setEdit(false);setDraft(undefined)
   }
-
+  async function save(){
+    if(!draft)return
+    setSaving(true);setError('')
+    try{await onChange(draft);setEdit(false);setDraft(undefined)}
+    catch{setError(t('Kaydedilemedi. Adı ve web adreslerini kontrol edin.','Could not save. Check name and website fields.'))}
+    finally{setSaving(false)}
+  }
   if(!ready)return <p className="id-status" role="status">{t('Yükleniyor…','Loading…')}</p>
-  if(!live)return <p className="id-status" role="status">{t('Kart hazırlanıyor…','Preparing card…')}</p>
+  const live=profile
+  if(!live)return <section className="id-card-screen"><article className="id-card"><p className="id-card-kicker">{t('Kartvizitim','My card')}</p><h1>{t('Kartvizitinizi oluşturun','Create your business card')}</h1><p className="id-card-role">{t('Bilgilerinizi ekleyin, her zaman yanınızda olsun.','Add your details and keep them with you.')}</p><button className="id-primary" onClick={openEditor}>{t('Kartvizit oluştur','Create card')}</button></article>{draft&&<CardEditorDrawer open={edit} profile={draft} t={t} onClose={closeEditor} onChange={setDraft} onSave={save} saving={saving} error={error}/>}</section>
 
   const c=publicContact(live)
   const name=publicName(c)
@@ -47,36 +47,38 @@ export function BusinessCardView({profile,ready,t,onChange}:Props){
   const email=c.emailAddresses[0]
   const web=c.websites[0]
   const linkedIn=c.socialLinks.find(s=>/linkedin\.com/i.test(s))??c.socialLinks[0]
-  const wa=phone?`https://wa.me/${digits(phone).replace(/^\+/,'')}`:undefined
+  const dial=phone?dialablePhone(phone):undefined
+  const wa=dial?.startsWith('+')?`https://wa.me/${dial.slice(1)}`:undefined
 
   async function saveVcf(){
     setStatus('')
     try{
-      await deliver(new File([publicVcf(live!)],personalFilename(live!,'.vcf'),{type:'text/vcard'}),false)
-      setStatus(t('VCF indirildi.','VCF downloaded.'))
+      const result=await deliver(new File([publicVcf(live!)],personalFilename(live!,'.vcf'),{type:'text/vcard'}),true)
+      setStatus(result==='cancelled'?'':result==='shared'?t('Paylaşıldı.','Shared.'):t('VCF indirildi.','VCF downloaded.'))
     }catch{setStatus(t('İndirme başarısız.','Download failed.'))}
   }
 
   return (
     <section className="id-card-screen" aria-label={t('Kartvizitim','My card')}>
-      <article className={`id-card id-card-compact id-card-${live.template}`} style={{['--id-accent' as string]:live.accent}}>
-        <button type="button" className="id-card-edit" onClick={()=>setEdit(true)} aria-label={t('Düzenle','Edit')}>
+      <article className={`id-card`} style={{['--id-accent' as string]:live.accent}}>
+        <button type="button" className="id-card-edit" onClick={openEditor} aria-label={t('Düzenle','Edit')}>
           <Pencil size={16} strokeWidth={1.75}/>
         </button>
-        <p className="id-card-kicker">{t('Ben','Me')}</p>
+        <p className="id-card-kicker">{t('Kartvizitim','My card')}</p>
         <h1>{name||t('Ben','Me')}</h1>
         {(c.jobTitle||c.company)&&<p className="id-card-role">{[c.jobTitle,c.company].filter(Boolean).join(' · ')}</p>}
+        <div className="id-my-lines">{publicLines(live).filter(v=>v!==name&&v!==c.jobTitle&&v!==c.company).map((v,i)=><span key={i}>{v}</span>)}</div>
         <div className="id-card-actions" aria-label={t('İletişim','Contact')}>
-          {phone&&<a className="id-chip-icon" href={`tel:${digits(phone)}`} aria-label={t('Telefon','Phone')}><Phone size={18}/></a>}
+          {dial&&<a className="id-chip-icon" href={`tel:${dial}`} aria-label={t('Telefon','Phone')}><Phone size={18}/></a>}
           {wa&&<a className="id-chip-icon" href={wa} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><MessageCircle size={18}/></a>}
           {email&&<a className="id-chip-icon" href={`mailto:${email}`} aria-label={t('E-posta','Email')}><Mail size={18}/></a>}
           {linkedIn&&safeUrl(linkedIn)&&<a className="id-chip-icon" href={safeUrl(linkedIn)!} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Link size={18}/></a>}
           {web&&safeUrl(web)&&<a className="id-chip-icon" href={safeUrl(web)!} target="_blank" rel="noopener noreferrer" aria-label={t('Web','Web')}><Globe size={18}/></a>}
         </div>
-        <button type="button" className="id-primary id-primary-compact" onClick={()=>void saveVcf()}>{t('Rehbere Kaydet (.vcf)','Save to contacts (.vcf)')}</button>
+        <div className="id-card-buttons"><button type="button" className="id-primary id-primary-compact" onClick={()=>void saveVcf()}>{t('Kartviziti paylaş (.vcf)','Share card (.vcf)')}</button><button type="button" className="id-secondary" onClick={onQr}>QR</button></div>
         {status&&<p className="id-status" role="status">{status}</p>}
       </article>
-      <CardEditorDrawer open={edit} profile={live} t={t} onClose={closeEditor} onChange={autoSave}/>
+      {draft&&<CardEditorDrawer open={edit} profile={draft} t={t} onClose={closeEditor} onChange={setDraft} onSave={save} saving={saving} error={error}/>}
     </section>
   )
 }

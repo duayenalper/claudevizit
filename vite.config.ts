@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite'
+import {resolve} from 'node:path'
 import react from '@vitejs/plugin-react'
 import tailwind from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -7,7 +8,7 @@ const base=process.env.VITE_DEPLOY_ROOT==='1'?'/':'/claudevizit/'
 export default defineConfig({
   base,
   worker: {format:'es'},
-  build: {rollupOptions:{output:{manualChunks(id){if(id.includes('/node_modules/pdf-lib/')||id.includes('/node_modules/@pdf-lib/'))return 'pdf-writer';if(id.includes('/node_modules/pdfjs-dist/'))return 'pdf-reader';if(id.includes('/node_modules/dexie/'))return 'storage';if(id.includes('/node_modules/zod/'))return 'validation';if(id.includes('/node_modules/libphonenumber-js/'))return 'phone'}}}},
+  build: {rollupOptions:{input:{main:resolve('index.html'),cards:resolve('cards/index.html'),imagebatch:resolve('imagebatch/index.html'),docprep:resolve('docprep/index.html')},output:{manualChunks(id){if(id.includes('/node_modules/pdf-lib/')||id.includes('/node_modules/@pdf-lib/'))return 'pdf-writer';if(id.includes('/node_modules/pdfjs-dist/'))return 'pdf-reader';if(id.includes('/node_modules/dexie/'))return 'storage';if(id.includes('/node_modules/zod/'))return 'validation';if(id.includes('/node_modules/libphonenumber-js/'))return 'phone'}}}},
   plugins: [react(), tailwind(), VitePWA({
     registerType: 'prompt',
     strategies: 'injectManifest', srcDir: 'src', filename: 'sw.ts',

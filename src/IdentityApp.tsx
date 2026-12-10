@@ -1,19 +1,20 @@
-import {useEffect,useState} from 'react'
+import {lazy,Suspense,useEffect,useState} from 'react'
 import {liveQuery} from 'dexie'
 import {registerSW} from 'virtual:pwa-register'
 import {loadSettings,type Settings} from './i18n'
 import {useLocalProfile} from './hooks/useLocalProfile'
 import {TopNav} from './components/layout/TopNav'
-import {BottomNav,type BottomTab} from './components/layout/BottomNav'
 import {BusinessCardView} from './components/card/BusinessCardView'
 import {ContactDirectory} from './components/card/ContactDirectory'
 import {ContactSheet} from './components/card/ContactSheet'
-import {CardScanner} from './components/tools/CardScanner'
-import {QrGenerator} from './components/tools/QrGenerator'
-import {EmailSignature} from './components/tools/EmailSignature'
 import {cards} from './services/cards'
 import type {Card} from './services/card-contract'
 import type {PersonalCard} from './services/my-card-contract'
+
+type BottomTab='home'|'scan'|'qr'|'signature'
+const CardScanner=lazy(()=>import('./components/tools/CardScanner').then(m=>({default:m.CardScanner})))
+const QrGenerator=lazy(()=>import('./components/tools/QrGenerator').then(m=>({default:m.QrGenerator})))
+const EmailSignature=lazy(()=>import('./components/tools/EmailSignature').then(m=>({default:m.EmailSignature})))
 
 /** Primary identity shell routes. Legacy ToolCenter / studio stay on ?tool=tools|my-card for deep links & e2e. */
 const identityTools=new Set(['','id-tools','card-scan','qr-tool','email-sig','vcard-tool','avatar-opt'])
@@ -41,11 +42,15 @@ export function IdentityApp(){
   const [tab,setTab]=useState<BottomTab>(toolFromSearch)
   const [archive,setArchive]=useState<Card[]>()
   const [selected,setSelected]=useState<Card>()
-  const {profile,ready,update}=useLocalProfile()
+  const [editing,setEditing]=useState<Card>()
+  const [archiveError,setArchiveError]=useState(false)
+  const {profile,ready,update,error:profileError}=useLocalProfile()
   const t=(tr:string,en:string)=>settings.language==='tr'?tr:en
 
   useEffect(()=>{
     document.documentElement.lang=settings.language
+    const url=new URL(location.href)
+    if(url.searchParams.has('lang')&&url.searchParams.get('lang')!==settings.language){url.searchParams.set('lang',settings.language);history.replaceState(null,'',url)}
     try{localStorage.setItem('kartvizit-settings',JSON.stringify(settings))}catch{/* */}
   },[settings])
 
@@ -64,8 +69,8 @@ export function IdentityApp(){
       const rows=await cards.toArray()
       return rows.sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)||b.createdAt.localeCompare(a.createdAt))
     }).subscribe({
-      next:rows=>setArchive(rows),
-      error:()=>setArchive([]),
+      next:rows=>{setArchive(rows);setArchiveError(false)},
+      error:()=>setArchiveError(true),
     })
     return()=>sub.unsubscribe()
   },[])
@@ -83,22 +88,24 @@ export function IdentityApp(){
   function go(next:BottomTab){
     setTab(next)
     setSelected(undefined)
+    setEditing(undefined)
     syncUrl(next)
     window.scrollTo(0,0)
   }
 
   useEffect(()=>{
-    const onPop=()=>setTab(toolFromSearch())
+    const onPop=()=>{setTab(toolFromSearch());setSelected(undefined);setEditing(undefined)}
     window.addEventListener('popstate',onPop)
     return()=>window.removeEventListener('popstate',onPop)
   },[])
 
   async function persist(next:PersonalCard){
-    try{await update(next)}catch{/* stale retries inside hook */}
+    await update(next)
   }
 
   function onScanSaved(card:Card){
     setSelected(card)
+    setEditing(undefined)
     setTab('home')
     syncUrl('home')
   }
@@ -108,7 +115,8 @@ export function IdentityApp(){
       <TopNav settings={settings} onSettings={setSettings} t={t}/>
       <main className="id-main">
         {tab==='home'&&<>
-          <BusinessCardView profile={profile} ready={ready} t={t} onChange={persist}/>
+          {profileError?<p role="alert">{t('Kartvizitiniz yüklenemedi. Sayfayı yenileyin.','Could not load your card. Refresh the page.')}</p>:<BusinessCardView profile={profile} ready={ready} t={t} onChange={persist} onQr={()=>go('qr')}/>}
+          {archiveError&&<p role="alert">{t('Kartvizitler yüklenemedi. Sayfayı yenileyin.','Could not load cards. Refresh the page.')}</p>}
           <ContactDirectory
             cards={archive}
             t={t}
@@ -116,19 +124,13 @@ export function IdentityApp(){
             onScan={()=>go('scan')}
           />
         </>}
-        {tab==='scan'&&<CardScanner t={t} onBack={()=>go('home')} language={settings.ocr} onSaved={onScanSaved}/>}
+        <Suspense fallback={<p role="status">{t('Yükleniyor…','Loading…')}</p>}>
+        {tab==='scan'&&<CardScanner t={t} onBack={()=>go('home')} language={settings.ocr} onSaved={onScanSaved} editing={editing}/>}
         {tab==='qr'&&<QrGenerator t={t} onBack={()=>go('home')} profile={profile}/>}
         {tab==='signature'&&<EmailSignature t={t} onBack={()=>go('home')} profile={profile}/>}
-        {tab==='more'&&(
-          <section className="id-more-panel" aria-label={t('Daha fazla','More')}>
-            <h1>{t('Daha fazla','More')}</h1>
-            <p>{t('Tema ve dil üst çubuktan değişir. Gelişmiş stüdyo ve araç kataloğu ayrı ekranda açılır.','Theme and language change from the top bar. Advanced studio and tool catalog open on a separate screen.')}</p>
-            <a className="id-primary" href="?tool=home">{t('Gelişmiş ana menü','Advanced home')}</a>
-            <a className="id-secondary" href="?tool=my-card">{t('Tam kartvizit stüdyosu','Full card studio')}</a>
-          </section>
-        )}
+        </Suspense>
+        <footer className="id-footer">{t('Veriler yalnızca bu cihazda saklanır.','Data stays on this device.')} <a href={`${import.meta.env.BASE_URL}?tool=settings&lang=${settings.language}`}>{t('Yedekleme','Backup')}</a></footer>
       </main>
-      <BottomNav tab={tab} onTab={go} t={t}/>
       {selected&&archive&&(
         <ContactSheet
           cards={archive}
@@ -136,6 +138,7 @@ export function IdentityApp(){
           t={t}
           onClose={()=>setSelected(undefined)}
           onSelect={setSelected}
+          onEdit={card=>{go('scan');setEditing(card)}}
         />
       )}
     </div>
