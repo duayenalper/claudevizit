@@ -11,4 +11,4 @@ const params=new URLSearchParams(location.search)
 const tool=params.get('tool')??''
 const legacy=params.has('incoming')||!!tool&&!['id-tools','card-scan','qr-tool','email-sig','vcard-tool','avatar-opt'].includes(tool)
 const cards=path==='cards'||!!tool&&['id-tools','card-scan','qr-tool','email-sig','vcard-tool','avatar-opt'].includes(tool)
-createRoot(document.getElementById('root')!).render(<Suspense fallback={<p role="status" className="product-loading">…</p>}>{legacy?<LegacyApp/>:cards?<IdentityApp/>:<ProductApp product={path==='imagebatch'?'imagebatch':path==='docprep'?'docprep':'hub'}/>}</Suspense>)
+createRoot(document.getElementById('root')!).render(<Suspense fallback={<p role="status" className="product-loading">…</p>}>{legacy?<LegacyApp/>:cards?<IdentityApp/>:<ProductApp product={path==='imagebatch'?'imagebatch':path==='docprep'?'docprep':path==='questionprep'?'questionprep':'hub'}/>}</Suspense>)

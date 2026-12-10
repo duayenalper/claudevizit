@@ -1,19 +1,22 @@
 # Claudevizit
 
-Claudevizit, hesap veya sunucu gerektirmeyen üç ürünün ortak giriş noktasıdır. Ana sayfa istediğiniz uygulamayı seçmenizi sağlar. Her ürün aynı yerel motorları paylaşır; dosyalar otomatik olarak yüklenmez.
+Claudevizit, hesap veya sunucu gerektirmeyen dört ürünün ortak giriş noktasıdır. Ana sayfa istediğiniz uygulamayı seçmenizi sağlar. Her ürün aynı yerel motorları paylaşır; dosyalar otomatik olarak yüklenmez.
 
 | Ürün | Adres | Kullanım |
 |---|---|---|
 | Claudevizit | [cards/](https://duayenalper.github.io/claudevizit/cards/) | Kişisel kartvizit, QR/VCF, yerel OCR ve rehber |
 | ImageBatch | [imagebatch/](https://duayenalper.github.io/claudevizit/imagebatch/) | Toplu boyutlandırma, sıkıştırma, format dönüşümü, metadata temizleme ve ZIP |
 | DocPrep | [docprep/](https://duayenalper.github.io/claudevizit/docprep/) | Belge tarama, PDF oluşturma/birleştirme/ayırma/düzenleme, OCR ve metin |
+| QuestionPrep | [questionprep/](https://duayenalper.github.io/claudevizit/questionprep/) | PDF soru bölgesi, OCR, manuel/otomatik cevap anahtarı ve doğrulanmış DuayenPDF ZIP v1 |
 
-Üç uygulama gerçek çok sayfalı statik Vite girişleridir; GitHub Pages üzerinde doğrudan URL ile açılır. Türkçe/İngilizce ve açık/koyu tema ortak ayarlardan gelir. Eski URL'ler ve IndexedDB, PWA kimliği, yedekleme sözleşmeleri uyumluluk için korunur. Aşağıdaki tarihsel ayrıntılar eski araç adreslerini de kapsar.
+Dört uygulama gerçek çok sayfalı statik Vite girişleridir; GitHub Pages üzerinde doğrudan URL ile açılır. Türkçe/İngilizce ve açık/koyu tema ortak ayarlardan gelir. Eski URL'ler ve IndexedDB, PWA kimliği, yedekleme sözleşmeleri uyumluluk için korunur. Aşağıdaki tarihsel ayrıntılar eski araç adreslerini de kapsar.
 
 - [Kaynak deposu](https://github.com/duayenalper/claudevizit)
 - [GitHub Pages yayın hedefi](https://duayenalper.github.io/claudevizit/)
 
 ## Kullanım
+
+QuestionPrep için [PDF soru bankası hazırlama ve DuayenPDF aktarımı](docs/QUESTIONPREP.md) rehberine bakın.
 
 1. **Kartvizit Tara** ile kamerayı açın veya galeriden JPEG, PNG ya da WebP seçin. Masaüstünde dosya bırakabilir, birden fazla kartvizit ekleyebilir ve her karta arka yüz ekleyebilirsiniz.
 2. Gerekirse kenarları kırpın, fotoğrafı döndürün ve taramayı başlatın. Düşük güvenli alanları ham OCR metniyle karşılaştırın.

@@ -4,14 +4,14 @@ const base=process.env.VITE_PUBLIC_URL||'https://duayenalper.github.io/claudeviz
 const pathBase=new URL(base).pathname
 const sitemap=await readFile('dist/sitemap.xml','utf8')
 const urls=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1])
-assert.equal(urls.length,92);assert.equal(new Set(urls).size,92)
+assert.equal(urls.length,93);assert.equal(new Set(urls).size,93)
 const descriptions=new Set()
 for(const url of urls){
  assert.ok(url.startsWith(base))
  const file='dist/'+url.slice(base.length)+'index.html',html=await readFile(file,'utf8')
  assert.ok(html.includes('rel="canonical" href="'+url+'"'))
  if(url===base)continue
- if(['cards/','imagebatch/','docprep/'].includes(url.slice(base.length))){assert.ok(html.includes('name="description"'));continue}
+ if(['cards/','imagebatch/','docprep/','questionprep/'].includes(url.slice(base.length))){assert.ok(html.includes('name="description"'));continue}
  const description=html.match(/name="description" content="([^"]+)"/)?.[1]
  assert.ok(description&&!descriptions.has(description));descriptions.add(description)
  const alternates=[...html.matchAll(/hreflang="(tr|en)" href="([^"]+)"/g)]
@@ -23,4 +23,4 @@ for(const url of urls){
  const image=html.match(/property="og:image" content="([^"]+)"/)?.[1];assert.ok(image?.startsWith(base));assert.ok((await stat('dist/'+image.slice(base.length))).isFile())
 }
 assert.ok((await readFile('dist/robots.txt','utf8')).includes(base+'sitemap.xml'))
-console.log('SEO: 92 canonical URLs, 88 unique descriptions, reciprocal languages and internal links verified')
+console.log('SEO: 93 canonical URLs, 88 unique descriptions, reciprocal languages and internal links verified')

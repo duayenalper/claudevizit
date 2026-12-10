@@ -94,7 +94,7 @@ const recognizeSerial:OcrProvider['recognize']=async(image,language,progress,sig
       phase?.('reading')
       const {data}=await Promise.race([worker.recognize(image,undefined,{text:true,blocks:true}),aborted])
       return {text:data.text,confidence:data.confidence,lines:(data.blocks??[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines.map(l=>({
-        text:l.text, confidence:l.confidence, height:l.bbox.y1-l.bbox.y0,
+        text:l.text, confidence:l.confidence, height:l.bbox.y1-l.bbox.y0, box:{x0:l.bbox.x0,y0:l.bbox.y0,x1:l.bbox.x1,y1:l.bbox.y1},
       }))))}
     } catch (error) {
       if (!signal.aborted) {

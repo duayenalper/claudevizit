@@ -1,0 +1,25 @@
+<!doctype html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="color-scheme" content="light dark">
+<meta name="theme-color" data-appearance="light" content="#fcfbfd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" data-appearance="dark" content="#121218" media="(prefers-color-scheme: dark)">
+<style>
+  :where(html) { color-scheme: light; background: #fcfbfd; color: #1c1b1f; }
+  :where(html[data-theme="dark"]) { color-scheme: dark; background: #121218; color: #e5e1e6; }
+  @media (prefers-color-scheme: dark) {
+    :where(html:not([data-theme="light"])) { color-scheme: dark; background: #121218; color: #e5e1e6; }
+  }
+</style>
+<script>
+  // Apply the saved appearance before the application bundle paints.
+  (() => {
+    let theme;
+    try { theme = JSON.parse(localStorage.getItem('kartvizit-settings') || 'null')?.theme; } catch {}
+    if (theme !== 'dark' && theme !== 'light') theme = 'system';
+    document.documentElement.dataset.theme = theme;
+    if (theme !== 'system') {
+      for (const meta of document.querySelectorAll('meta[data-appearance]')) {
+        meta.media = meta.dataset.appearance === theme ? 'all' : 'not all';
+      }
+    }
+  })();
+</script>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="PDF’den otomatik ve manuel soru bölgeleri, cevap anahtarı doğrulaması ve DuayenPDF ZIP."><link rel="apple-touch-icon" href="%BASE_URL%icons/apple.png"><link rel="icon" href="%BASE_URL%icons/192.png"><link rel="canonical" href="%VITE_PUBLIC_URL%questionprep/"><meta property="og:title" content="QuestionPrep — PDF’den test hazırlama"><meta property="og:description" content="Yerel görsel, PDF, belge, kartvizit ve profesyonel araçlar"><meta property="og:url" content="%VITE_PUBLIC_URL%questionprep/"><meta property="og:image" content="%VITE_PUBLIC_URL%icons/512.png"><meta name="twitter:card" content="summary"><title>QuestionPrep — PDF’den test hazırlama</title></head><body><div id="root"><h1>Claudevizit</h1><p>Yerel görsel, PDF, belge, kartvizit ve profesyonel araçlar.</p><a href="%BASE_URL%">Tüm uygulamalar</a></div><script type="module" src="/src/main.tsx"></script></body></html>

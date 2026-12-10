@@ -1,6 +1,6 @@
 import { fold, newCard, normalizePhone, type Card } from './card-contract'
 import {parsePhoneNumberFromString} from 'libphonenumber-js'
-export interface OcrLine { text:string; confidence:number; height?:number }
+export interface OcrLine { text:string; confidence:number; height?:number; box?:{x0:number;y0:number;x1:number;y1:number} }
 export interface OcrResult { text:string; confidence:number; lines:OcrLine[] }
 const title = /\b(genel mudur|yonetim kurulu baskani|satis muduru|bilgisayar muhendisi|mimar|avukat|doktor|kurucu|yonetici|mudur|muhendis|ceo|cto|cfo|founder|manager|director|engineer|architect|designer|tasarimci(?:si)?|attorney|president|head of|coordinator|specialist|uzman|koordinator)\b/
 const organization = /\b(ltd|llc|inc|corp|gmbh|sirketi|holding|group|studio|teknoloji|technology|teknolojileri|ajans|agency|a\s?\.\s?s)\b/

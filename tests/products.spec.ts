@@ -7,7 +7,7 @@ const root='/claudevizit/'
 test('product hub links to independent pages, adapts and opens offline',async({page,context})=>{
  await page.goto(root+'?lang=en')
  await expect(page.getByRole('heading',{name:'What would you like to do today?'})).toBeVisible()
- for(const id of ['cards','imagebatch','docprep']){
+ for(const id of ['cards','imagebatch','docprep','questionprep']){
   const link=page.locator('.product-grid a[href="'+root+id+'/"]')
   await expect(link).toBeVisible()
   await link.click()
@@ -19,7 +19,7 @@ test('product hub links to independent pages, adapts and opens offline',async({p
  }
  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller))
  await context.setOffline(true)
- for(const id of ['cards','imagebatch','docprep']){
+ for(const id of ['cards','imagebatch','docprep','questionprep']){
   await page.goto(root+id+'/')
   await expect(page.getByRole('link',{name:'All apps'})).toBeVisible()
  }
