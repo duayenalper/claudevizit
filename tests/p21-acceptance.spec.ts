@@ -15,7 +15,7 @@ async function themeVars(page:Page){
 
 test('Identity home: create, share, add, search, edit and remove contacts',async({page})=>{
  await page.goto('/claudevizit/cards/?lang=tr')
- await expect(page.getByRole('banner')).toContainText('Duayen Tools')
+ await expect(page.getByRole('banner')).toContainText('Duayen Cards')
  await expect(page.getByRole('navigation',{name:'Alt menü'})).toHaveCount(0)
  await page.getByRole('button',{name:'Kartvizit oluştur'}).click()
  const editor=page.getByRole('dialog',{name:'Kartı düzenle'})
