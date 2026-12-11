@@ -1294,3 +1294,5 @@ dialog.share-backup-dialog {
 .id-mode-toggle { flex-wrap:wrap; }
 
 .id-qr-download { display:flex; gap:8px; align-items:center; justify-content:center; }
+
+.product-logo{display:inline-block;flex:none;vertical-align:middle;margin-inline-end:8px;border-radius:6px}

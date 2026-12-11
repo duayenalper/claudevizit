@@ -15,7 +15,7 @@ async function themeVars(page:Page){
 
 test('Identity home: create, share, add, search, edit and remove contacts',async({page})=>{
  await page.goto('/claudevizit/cards/?lang=tr')
- await expect(page.getByRole('banner')).toContainText('Claudevizit')
+ await expect(page.getByRole('banner')).toContainText('Duayen Tools')
  await expect(page.getByRole('navigation',{name:'Alt menü'})).toHaveCount(0)
  await page.getByRole('button',{name:'Kartvizit oluştur'}).click()
  const editor=page.getByRole('dialog',{name:'Kartı düzenle'})
@@ -35,7 +35,7 @@ test('Identity home: create, share, add, search, edit and remove contacts',async
  await expect(page.getByRole('button',{name:'Fotoğraf tara'})).toBeVisible()
  await page.getByText('Gelişmiş seçenekler',{exact:true}).click()
  await page.getByRole('button',{name:'Claude JSON aktarımı (manuel)'}).click()
- await expect(page.getByText(/Claudevizit otomatik göndermez/)).toBeVisible()
+ await expect(page.getByText(/Duayen Tools otomatik göndermez/)).toBeVisible()
  await page.getByRole('button',{name:'Elle gir'}).click()
  await page.getByLabel('Ad',{exact:true}).fill('Ece Yılmaz')
  await page.getByLabel('Şirket').fill('Atölye')

@@ -1,6 +1,6 @@
 import { readdir, readFile, writeFile } from 'node:fs/promises'
 const lock=JSON.parse(await readFile('package-lock.json','utf8'))
-const parts=['Claudevizit · Third-party licenses','OCR trained data: Tesseract OCR project, Apache-2.0 (see Tesseract.js Core below).']
+const parts=['Duayen Tools · Third-party licenses','OCR trained data: Tesseract OCR project, Apache-2.0 (see Tesseract.js Core below).']
 for (const [path,info] of Object.entries(lock.packages)) {
   if(!path || info.dev && !path.startsWith('node_modules/workbox-')) continue
   let entries
