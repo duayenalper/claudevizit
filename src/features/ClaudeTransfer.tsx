@@ -31,7 +31,7 @@ export function ClaudeScan({t, online,notify,local}:{t:Translate;online:boolean;
   const [copied,setCopied]=useState(false)
   return <section className="panel screen-flow claude-transfer" aria-label={t('Claude taraması','Claude scan')}>
     <h2>{t('Claude ile kartvizit tara','Scan a business card with Claude')}</h2>
-    <p>{t('Görseli yalnızca siz seçip Claude’a yüklediğinizde harici hizmette işlenir. İnternet, hesap erişimi ve kullanım kotası gerekebilir. Claudevizit kendiliğinden veri göndermez.','Images are processed externally only when you choose to upload them to Claude. Internet, account access and usage limits may apply. Claudevizit sends nothing automatically.')}</p>
+    <p>{t('Görseli yalnızca siz seçip Claude’a yüklediğinizde harici hizmette işlenir. İnternet, hesap erişimi ve kullanım kotası gerekebilir. Duayen Tools kendiliğinden veri göndermez.','Images are processed externally only when you choose to upload them to Claude. Internet, account access and usage limits may apply. Duayen Tools sends nothing automatically.')}</p>
     <label>{t('Özel Claude Yapıtı bağlantısı','Private Claude Artifact link')}
       <input type="url" value={link} onChange={event=>{
         const value = event.target.value

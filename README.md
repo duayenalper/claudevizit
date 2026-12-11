@@ -1,10 +1,14 @@
-# Claudevizit
+# Duayen Tools
 
-Claudevizit, hesap veya sunucu gerektirmeyen dört ürünün ortak giriş noktasıdır. Ana sayfa istediğiniz uygulamayı seçmenizi sağlar. Her ürün aynı yerel motorları paylaşır; dosyalar otomatik olarak yüklenmez.
+**Powerful everyday tools. Private by design.** — Local-first Productivity Suite.
+
+Günlük işleriniz için güçlü, gizlilik odaklı araçlar.
+
+Duayen Tools, hesap veya sunucu gerektirmeyen dört ürünün ortak giriş noktasıdır. Ana sayfa istediğiniz uygulamayı seçmenizi sağlar. Her ürün aynı yerel motorları paylaşır; dosyalar otomatik olarak yüklenmez.
 
 | Ürün | Adres | Kullanım |
 |---|---|---|
-| Claudevizit | [cards/](https://duayenalper.github.io/claudevizit/cards/) | Kişisel kartvizit, QR/VCF, yerel OCR ve rehber |
+| Duayen Cards | [cards/](https://duayenalper.github.io/claudevizit/cards/) | Kişisel kartvizit, QR/VCF, yerel OCR ve rehber |
 | ImageBatch | [imagebatch/](https://duayenalper.github.io/claudevizit/imagebatch/) | Toplu boyutlandırma, sıkıştırma, format dönüşümü, metadata temizleme ve ZIP |
 | DocPrep | [docprep/](https://duayenalper.github.io/claudevizit/docprep/) | Belge tarama, PDF oluşturma/birleştirme/ayırma/düzenleme, OCR ve metin |
 | QuestionPrep | [questionprep/](https://duayenalper.github.io/claudevizit/questionprep/) | PDF soru bölgesi, OCR, manuel/otomatik cevap anahtarı ve doğrulanmış DuayenPDF ZIP v1 |
@@ -67,6 +71,8 @@ npm run e2e
 Geliştirme ve önizleme adresi `/claudevizit/` altındadır. Playwright üretim önizlemesinde masaüstü ve mobil Chromium profilleriyle çalışır. Sentetik Türkçe ve İngilizce kartvizitler test sırasında Canvas ile üretilir. `PLAYWRIGHT_CHROMIUM_EXECUTABLE` mevcut bir Chromium ikilisine işaret edebilir.
 
 ## Yayın
+
+Hedef alan adı: `https://tools.duayenalper.com/`. Alan adı geçişi [güvenli geçiş planına](docs/releases/DOMAIN-MIGRATION.md) tabidir; eski origin üzerinde yedek alınmadan yönlendirme yapılmaz.
 
 GitHub Pages kaynağı **GitHub Actions** olarak ayarlandığında `main` dalına yapılan push, kilitli kurulum, lint, TypeScript, Vitest, üretim derlemesi, Playwright ve Pages dağıtımı adımlarını çalıştırır. Depo görünürlüğü ve Pages erişimi GitHub hesabının planına bağlıdır. Uygulama içi gezinme aynı `/claudevizit/` sayfasında yürür.
 

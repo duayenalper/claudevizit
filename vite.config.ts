@@ -12,10 +12,10 @@ export default defineConfig({
   plugins: [react(), tailwind(), VitePWA({
     registerType: 'prompt',
     strategies: 'injectManifest', srcDir: 'src', filename: 'sw.ts',
-    includeAssets: ['icons/apple.png'],
+    includeAssets: ['icons/apple.png','icons/logo.svg'],
     manifest: {
       // Keep the installed app identity when the project URL changes on the same origin.
-      id: base==='/'?'/':'/kartvizit/', name: 'Claudevizit', short_name: 'Claudevizit', lang: 'tr',
+      id: base==='/'?'/':'/kartvizit/', name: 'Duayen Tools', short_name: 'Duayen Tools', description: 'Local-first Productivity Suite — digital cards, images, PDFs and question banks.', lang: 'tr',
       start_url: base, scope: base, display: 'standalone',
       share_target:{action:base+'share-target/',method:'POST',enctype:'multipart/form-data',params:{title:'title',text:'text',url:'url',files:[{name:'files',accept:['image/jpeg','image/png','image/webp','image/heic','image/heif','.heic','.heif','text/vcard','text/x-vcard','text/csv','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/json','text/plain','.vcf','.csv','.xlsx','.json','.cvault','.txt']}]}},
       theme_color: '#fcfbfd', background_color: '#fcfbfd',

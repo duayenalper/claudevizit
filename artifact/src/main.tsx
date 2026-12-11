@@ -152,7 +152,7 @@ export function App({ports={}}:{ports?:Ports}){
   }
   async function download(value:string,filename:string,type:string){try{await deliver(new File([value],filename,{type}))}catch{setError(t('Dosya indirilemedi.','Download failed.'))}}
   return <main>
-    <header><div><h1>{t('Claudevizit çalışma alanı','Claudevizit workspace')}</h1><p>{status}</p></div>
+    <header><div><h1>{t('Duayen Tools çalışma alanı','Duayen Tools workspace')}</h1><p>{status}</p></div>
       <div className="actions"><button onClick={()=>setLang(lang==='tr'?'en':'tr')} aria-label={t('Switch to English','Türkçeye geç')}>{lang==='tr'?'EN':'TR'}</button><button onClick={()=>setThemeOverride(!dark)} aria-pressed={dark}>{t('Koyu tema','Dark mode')}</button></div></header>
     <nav aria-label={t('Çalışma alanı','Workspace')}>{(['scan','archive','transfer'] as const).map(key=><button key={key} aria-current={pane===key?'page':undefined} onClick={()=>{setPane(key);setMessage('');setError('')}}>{({scan:t('Tara','Scan'),archive:t('Arşiv','Archive'),transfer:t('JSON aktarımı','JSON transfer')})[key]}</button>)}</nav>
     {message&&<p role="status" className="notice">{message}</p>}{error&&<p role="alert" className="notice error">{error}</p>}
@@ -206,7 +206,7 @@ export function App({ports={}}:{ports?:Ports}){
         <div className="actions"><button disabled={!ready||working||!!conflict||!transfer?.cards.length} onClick={()=>void commit()}>{t('Arşive kaydet','Save to archive')}</button><button disabled={working} onClick={()=>{setTransfer(undefined);setDecisions(new Map())}}>{t('İptal','Cancel')}</button></div>
       </article>}
     </section>}
-    <footer><a href="https://duayenalper.github.io/claudevizit/" target="_blank" rel="noopener noreferrer">{t('Claudevizit PWA’ya dön','Return to Claudevizit PWA')} ↗</a></footer>
+    <footer><a href="https://duayenalper.github.io/claudevizit/" target="_blank" rel="noopener noreferrer">{t('Duayen Tools PWA’ya dön','Return to Duayen Tools PWA')} ↗</a></footer>
   </main>
 }
 

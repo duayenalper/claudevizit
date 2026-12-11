@@ -1,7 +1,7 @@
 {
   "name": "claudevizit",
   "version": "1.0.0",
-  "description": "Cihazda çalışan kartvizit tarayıcı ve arşiv",
+  "description": "Duayen Tools — Local-first Productivity Suite",
   "scripts": {
     "predev": "node scripts/ocr-assets.mjs && node scripts/licenses.mjs && node scripts/seo.mjs && node scripts/pdf-assets.mjs",
     "dev": "vite",
