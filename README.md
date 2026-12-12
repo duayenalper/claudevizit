@@ -8,15 +8,15 @@ Duayen Tools, hesap veya sunucu gerektirmeyen dört ürünün ortak giriş nokta
 
 | Ürün | Adres | Kullanım |
 |---|---|---|
-| Duayen Cards | [cards/](https://duayenalper.github.io/claudevizit/cards/) | Kişisel kartvizit, QR/VCF, yerel OCR ve rehber |
-| ImageBatch | [imagebatch/](https://duayenalper.github.io/claudevizit/imagebatch/) | Toplu boyutlandırma, sıkıştırma, format dönüşümü, metadata temizleme ve ZIP |
-| DocPrep | [docprep/](https://duayenalper.github.io/claudevizit/docprep/) | Belge tarama, PDF oluşturma/birleştirme/ayırma/düzenleme, OCR ve metin |
-| QuestionPrep | [questionprep/](https://duayenalper.github.io/claudevizit/questionprep/) | PDF soru bölgesi, OCR, manuel/otomatik cevap anahtarı ve doğrulanmış DuayenPDF ZIP v1 |
+| Duayen Cards | [cards/](https://tools.duayenalper.com/cards/) | Kişisel kartvizit, QR/VCF, yerel OCR ve rehber |
+| ImageBatch | [imagebatch/](https://tools.duayenalper.com/imagebatch/) | Toplu boyutlandırma, sıkıştırma, format dönüşümü, metadata temizleme ve ZIP |
+| DocPrep | [docprep/](https://tools.duayenalper.com/docprep/) | Belge tarama, PDF oluşturma/birleştirme/ayırma/düzenleme, OCR ve metin |
+| QuestionPrep | [questionprep/](https://tools.duayenalper.com/questionprep/) | PDF soru bölgesi, OCR, manuel/otomatik cevap anahtarı ve doğrulanmış DuayenPDF ZIP v1 |
 
 Dört uygulama gerçek çok sayfalı statik Vite girişleridir; GitHub Pages üzerinde doğrudan URL ile açılır. Türkçe/İngilizce ve açık/koyu tema ortak ayarlardan gelir. Eski URL'ler ve IndexedDB, PWA kimliği, yedekleme sözleşmeleri uyumluluk için korunur. Aşağıdaki tarihsel ayrıntılar eski araç adreslerini de kapsar.
 
-- [Kaynak deposu](https://github.com/duayenalper/claudevizit)
-- [GitHub Pages yayın hedefi](https://duayenalper.github.io/claudevizit/)
+- [Kaynak deposu](https://github.com/duayenalper/duayen-tools)
+- [GitHub Pages yayın hedefi](https://tools.duayenalper.com/)
 
 ## Kullanım
 
@@ -72,9 +72,9 @@ Geliştirme ve önizleme adresi `/claudevizit/` altındadır. Playwright üretim
 
 ## Yayın
 
-Hedef alan adı: `https://tools.duayenalper.com/`. Alan adı geçişi [güvenli geçiş planına](docs/releases/DOMAIN-MIGRATION.md) tabidir; eski origin üzerinde yedek alınmadan yönlendirme yapılmaz.
+Yayın alan adı: `https://tools.duayenalper.com/`. 12 Aralık 2026 tarihinde, henüz kullanıcı bulunmadığına ilişkin ürün sahibi onayıyla doğrudan geçiş başlatıldı; [alan adı geçiş notları](docs/releases/DOMAIN-MIGRATION.md).
 
-GitHub Pages kaynağı **GitHub Actions** olarak ayarlandığında `main` dalına yapılan push, kilitli kurulum, lint, TypeScript, Vitest, üretim derlemesi, Playwright ve Pages dağıtımı adımlarını çalıştırır. Depo görünürlüğü ve Pages erişimi GitHub hesabının planına bağlıdır. Uygulama içi gezinme aynı `/claudevizit/` sayfasında yürür.
+GitHub Pages kaynağı **GitHub Actions** olarak ayarlandığında `main` dalına yapılan push, kilitli kurulum, lint, TypeScript, Vitest, üretim derlemesi, Playwright ve Pages dağıtımı adımlarını çalıştırır. Depo görünürlüğü ve Pages erişimi GitHub hesabının planına bağlıdır. Üretim derlemesi özel alan adının kökünde (`/`) yayınlanır. Yerel geliştirme ve eski test yolları uyumluluk için korunur.
 
 ## Bilinen kısıtlamalar
 
@@ -105,7 +105,7 @@ Hazır/özel WhatsApp ve e-posta taslakları, manuel görüşmeler, takip merkez
 
 - P5: Yerel Rehber Sağlığı, kontrollü mükerrer inceleme, gelişmiş arşiv filtreleri, akıllı listeler ve 30 günlük çöp kutusu. [Arşiv yönetimi](docs/ARCHIVE-MANAGEMENT.md).
 
-- Yerel istatistikler ve sayısal raporlar; [Türkçe ürün kılavuzu](https://duayenalper.github.io/claudevizit/hakkinda/) · [English guide](https://duayenalper.github.io/claudevizit/en/).
+- Yerel istatistikler ve sayısal raporlar; [Türkçe ürün kılavuzu](https://tools.duayenalper.com/hakkinda/) · [English guide](https://tools.duayenalper.com/en/).
 
 Roadmap 1 stabilization: [acceptance matrix](docs/ROADMAP-1-ACCEPTANCE.md), [quality audit](docs/ROADMAP-1-QUALITY-AUDIT.md), [physical device checklist](docs/DEVICE-ACCEPTANCE-TESTS.md), [technical debt](docs/TECHNICAL-DEBT.md). Automatic verification is not a substitute for physical-device acceptance.
 

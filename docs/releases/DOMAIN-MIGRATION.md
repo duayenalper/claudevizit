@@ -35,3 +35,8 @@ backup/restore path indefinitely or until an explicit retirement decision.
 Use a user-initiated link to the matching new route (including query parameters),
 not an unconditional cross-origin redirect. An installed PWA at the old origin
 will remain a separate installation.
+
+
+## 2026-12-12 — owner-approved direct cutover
+
+The product owner confirmed that the site has no users and authorized the direct migration of the existing Pages site. The repository was renamed to `duayen-tools` and its Pages custom domain was set to `tools.duayenalper.com`. The earlier independent-hosting requirement applied to the previous user-data preservation scenario; browser storage and legacy identifiers are not deleted or silently migrated. Complete the new-host deployment and DNS/TLS verification before declaring the cutover complete.

@@ -1,5 +1,5 @@
 {
-  "name": "claudevizit",
+  "name": "duayen-tools",
   "version": "1.0.0",
   "description": "Duayen Tools — Local-first Productivity Suite",
   "scripts": {
@@ -29,14 +29,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/duayenalper/claudevizit.git"
+    "url": "git+https://github.com/duayenalper/duayen-tools.git"
   },
   "license": "UNLICENSED",
   "type": "module",
   "bugs": {
-    "url": "https://github.com/duayenalper/claudevizit/issues"
+    "url": "https://github.com/duayenalper/duayen-tools/issues"
   },
-  "homepage": "https://github.com/duayenalper/claudevizit#readme",
+  "homepage": "https://github.com/duayenalper/duayen-tools#readme",
   "dependencies": {
     "@tesseract.js-data/eng": "1.0.0",
     "@tesseract.js-data/tur": "1.0.0",

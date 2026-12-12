@@ -1,4 +1,4 @@
-name: Claudevizit Pages
+name: Duayen Tools Pages
 on:
   push:
     branches: [main]
